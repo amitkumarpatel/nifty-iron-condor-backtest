@@ -1,0 +1,136 @@
+"""Double calendar: cycles, strike selection, download list and backtest (shared by the three entry scripts)."""
+from datetime import datetime, timedelta
+from types import SimpleNamespace
+
+import pandas as pd
+
+from strategies.double_calendar import config as C
+from shared.calendar import cache_file, contract_key, load_calendar, time_exit_day, lot_size
+from shared.options_math import bs, implied_vol
+from shared.pricing import price_at, order_costs
+
+ND = pd.read_csv(C.DATA_DIR / "shared" / "nifty_daily.csv", parse_dates=["date"]).set_index("date")
+
+
+def expiries():
+    ex = set()
+    for f in C.EXPIRY_FILES:
+        if f.exists():
+            ex |= set(pd.read_csv(f, parse_dates=["expiry"]).expiry.dt.date)
+    return sorted(ex)
+
+
+def cycles(first="2021-01-01", last="2026-12-31"):
+    """[(id, entry_day, front_expiry, back_expiry)]; id = front expiry YYMM."""
+    ex = expiries(); out = []
+    for prev, fr, bk in zip(ex, ex[1:], ex[2:]):
+        cal = load_calendar(prev + timedelta(days=1), fr)
+        if not cal:
+            continue
+        e = cal[0]
+        if pd.Timestamp(first).date() <= e <= pd.Timestamp(last).date():
+            out.append((int(fr.strftime("%y%m")), e, fr, bk))
+    return out
+
+
+def years(day, expiry, t):
+    return (datetime.combine(expiry, datetime.strptime("15:30", "%H:%M").time())
+            - datetime.combine(day, datetime.strptime(t, "%H:%M").time())) / timedelta(days=365)
+
+
+def spot(day):
+    p = price_at(C.SPOT_KEY, day, C.ENTRY_TIME)[0]
+    if p:
+        return p
+    r = ND.loc[pd.Timestamp(day)] if pd.Timestamp(day) in ND.index else None
+    return None if r is None else (r.open + r.close) / 2
+
+
+def key(exp, k, opt):
+    return contract_key(exp.strftime("%Y-%m-%d"), int(k), opt)
+
+
+def leg(exp, k, opt):
+    return SimpleNamespace(expiry=exp.strftime("%Y-%m-%d"), opt_type=opt, strike=int(k), key=key(exp, k, opt))
+
+
+def candidates(cyc):
+    """Entry-day candidate strikes per side around the Black-Scholes ~SHORT_DELTA estimate (13% IV first guess)."""
+    cid, e, fr, bk = cyc
+    s = spot(e)
+    T = years(e, fr, C.ENTRY_TIME)
+    out = {}
+    for opt in ("CE", "PE"):
+        grid = range(int(s * 0.85) // 50 * 50, int(s * 1.15), 50)
+        c = min(grid, key=lambda k: abs(abs(bs(s, k, T, 0.13, opt)[1]) - C.SHORT_DELTA))
+        out[opt] = list(range(c - C.SEARCH_AROUND * 50, c + C.SEARCH_AROUND * 50 + 1, 50))
+    return s, T, out
+
+
+def pick(cyc):
+    """{opt: (strike, front delta)} nearest SHORT_DELTA with a usable 11:16 price in BOTH expiries; None if a side fails."""
+    cid, e, fr, bk = cyc
+    s, T, cand = candidates(cyc)
+    res = {}
+    for opt, ks in cand.items():
+        rows = []
+        for k in ks:
+            pf, qf, _ = price_at(key(fr, k, opt), e, C.ENTRY_TIME)
+            pb, qb, _ = price_at(key(bk, k, opt), e, C.ENTRY_TIME)
+            if pf and pb and qf in ("EXACT", "FFILL") and qb in ("EXACT", "FFILL") and pb > pf:
+                v = implied_vol(pf, s, k, T, opt)
+                if v:
+                    d = abs(bs(s, k, T, v, opt)[1])
+                    rows.append((abs(d - C.SHORT_DELTA), k, d, pf, pb))
+        if not rows:
+            return None
+        _, k, d, pf, pb = min(rows)
+        res[opt] = (k, round(d, 4), pf, pb)
+    return res
+
+
+def legs_of(row):
+    fr, bk = row.front_expiry.date(), row.back_expiry.date()
+    return [(-1, fr, row.ce, "CE"), (-1, fr, row.pe, "PE"), (1, bk, row.ce, "CE"), (1, bk, row.pe, "PE")]
+
+
+def run(row, tp=None, sl=None, exit_dte=None, detail=False):
+    """Simulate one cycle. Returns dict or None (no price)."""
+    tp = C.TP_PCT if tp is None else tp
+    sl = C.SL_PCT if sl is None else sl
+    exit_dte = C.EXIT_DTE if exit_dte is None else exit_dte
+    e, fr = row.entry_date.date(), row.front_expiry.date()
+    L = legs_of(row)
+    p0 = [price_at(key(x, k, o), e, C.ENTRY_TIME)[0] for _, x, k, o in L]
+    if None in p0:
+        return None
+    debit = sum(-p if q < 0 else p for (q, *_), p in zip(L, p0))      # long minus short
+    qty = lot_size(fr)
+    cal = load_calendar(e, fr)
+    tx = time_exit_day(fr, cal, exit_dte)
+    reason, val, xd, path = "TIME", None, tx, []
+    for d in [c for c in cal if e <= c <= tx]:
+        now = [price_at(key(x, k, o), d, C.CHECK_TIME)[0] for _, x, k, o in L]
+        if None in now:
+            continue
+        v = sum(-p if q < 0 else p for (q, *_), p in zip(L, now))
+        pnl = v - debit
+        val, xd = v, d
+        path.append((d, pnl * qty, round(nd_close(d), 1) if nd_close(d) else None))
+        if pnl <= -sl / 100 * debit:
+            reason = "STOPLOSS"; break
+        if pnl >= tp / 100 * debit:
+            reason = "TARGET"; break
+    if val is None:
+        return None
+    fills = [("SELL" if q < 0 else "BUY", p) for (q, *_), p in zip(L, p0)]
+    cost = order_costs(fills, qty, True) + order_costs(fills, qty, False)
+    out = dict(id=row.id, entry=e, exit=xd, reason=reason, debit=debit, pnl_pts=val - debit, qty=qty,
+               gross=(val - debit) * qty, cost=cost, net=(val - debit) * qty - cost, days=(xd - e).days)
+    if detail:
+        out["path"] = path
+    return out
+
+
+def nd_close(d):
+    return ND.close.get(pd.Timestamp(d))

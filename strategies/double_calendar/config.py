@@ -1,0 +1,30 @@
+"""Double calendar settings (strategy agreed with the user 19-Nov-2026, NOT adopted – forward-test candidate against the condor rulebook).
+Shared settings (folders, calendar, holidays, lot sizes, price rules, Breeze limits, costs, ENTRY_TIME / CHECK_TIME) come from
+shared/config.py and are re-exported here.
+
+Version 1 rules:
+  entry  = first trading day after the previous monthly expiry, 11:16 (front month ≈ 28–30 DTE)
+  legs   = sell the front-month ~30Δ call and ~30Δ put, buy the SAME strikes in the next monthly expiry (≈ 58–60 DTE); 1 lot each
+  exits  = one check a day at 15:16 incl. the entry day: stop if P&L <= −SL_PCT of the net debit, else target if P&L >= +TP_PCT,
+           else time exit on the last trading day on/before front expiry − EXIT_DTE days
+"""
+import os
+from pathlib import Path
+
+from shared.config import *            # noqa: F401,F403
+from shared.config import ROOT, OUTPUT_ROOT, DATA_DIR
+
+STRATEGY   = "double_calendar"
+OUTPUT_DIR = OUTPUT_ROOT / STRATEGY                       # output/double_calendar/
+STRIKE_SETS_DIR = DATA_DIR / STRATEGY / "strike_sets"     # data/double_calendar/strike_sets/strikes_<name>.csv
+
+SHORT_DELTA = float(os.environ.get("DC_DELTA", 0.30))    # front-month delta of both strikes (Black-Scholes at 11:16)
+TP_PCT      = float(os.environ.get("DC_TP", 25))         # target, % of the net debit
+SL_PCT      = float(os.environ.get("DC_SL", 25))         # stop, % of the net debit
+EXIT_DTE    = int(os.environ.get("DC_EXIT_DTE", 7))      # time exit: front expiry − 7 calendar days (previous trading day if needed)
+STRIKE_SET  = os.environ.get("DC_STRIKE_SET", f"dc{int(round(SHORT_DELTA * 100))}")
+SEARCH_AROUND = 4                                         # candidate strikes each side of the Black-Scholes estimate (50-pt steps)
+
+# monthly expiries come from the condor's trade lists (2019 .. 2026)
+EXPIRY_FILES = [ROOT / "data/iron_condor/reference" / f for f in
+                ("ic_trades_2019_2020.csv", "ic_reference_trades.csv", "ic_trades_apr26.csv", "ic_trades_w4.csv")]
