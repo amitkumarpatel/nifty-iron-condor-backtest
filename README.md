@@ -1809,6 +1809,13 @@ EMA OPTION C RE-RUN WITH THE RULEBOOK FALLBACK (26-Nov-2026; 9 Breeze calls; pri
 then hedge 250/300). 2021–26: option C 56 / ₹5,711 / −₹13,809 (puts 39 / ₹8,491; calls 17 / −₹2,780); option A ₹4,175 / −₹17,573; puts every month 66 / ₹9,864 / −₹8,207;
 calls every month 65 / −₹1,581 / −₹21,704. 2019–20: option C 21 / ₹7,328 / −₹4,630; option A ₹11,028; puts every month ₹7,844. Only Dec-2022 (24) and trade 2's call
 have no usable spread. Conclusion unchanged – not adopted.
+EMA OPTION C WITH 30Δ CREDIT SPREADS (26-Nov-2026, user request; same script --delta 30 --width 200|300, strikes = the condor's 30Δ sold strikes (strikes_d30_ref.csv,
+2019–20 d30_2019_2020), rulebook fallback, 45 Breeze calls; output/iron_condor/ema_credit_spread_option_c_d30_w200/_w300.xlsx; n / net / max DD / worst / PF / losing years).
+30Δ/200: option C 2021–26 56 / ₹24 / −₹17,251 / −₹4,837 / 1.00 / 4 (puts above both 39 / −₹2,621; calls below both 17 / +₹2,645); option A −₹12,003 / −₹25,781; puts every month
+−₹7,801; calls every month ₹3,861 / −₹24,041; 2019–20 option C 21 / ₹6,635 / −₹7,655. 30Δ/300: option C 2021–26 56 / ₹20,692 / −₹18,469 / −₹7,008 / 1.35 / 2 (puts ₹14,880,
+calls ₹5,812 / DD −₹13,724); option A ₹5,642 / −₹28,611; puts every month ₹10,598 / −₹18,546; calls every month ₹1,949 / −₹39,091; 2019–20 option C ₹9,446 / −₹11,123 (2019 +₹8.9k,
+2020 +₹0.5k). 30Δ is closer, so more stops: at 200 pts it is break-even, at 300 pts it earns ≈ ₹3.4k/yr with a ≈ ₹18k drawdown – worse per rupee of risk than 20Δ/200
+and far behind the condor rulebook (₹1,03,880 / −₹5,523). Not adopted; the EMA side-picking idea is closed (20Δ and 30Δ, widths 200/300).
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give

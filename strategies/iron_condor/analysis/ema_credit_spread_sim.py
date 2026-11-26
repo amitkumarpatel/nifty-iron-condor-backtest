@@ -16,7 +16,12 @@ def cached_full(x,k,o,e,tx):
     key=contract_key(x.strftime('%Y-%m-%d'),k,o); cal=load_calendar(e,x)
     return all(cache_file(key,d).exists() for d in cal if e<=d<=tx)
 NEED=set()      # (expiry, strike, opt, day) contract-days to download
-TRIES=[(0,200),(-50,200),(50,200),(-100,200),(100,200),(0,250),(0,300)]   # rulebook fallback: move the spread, then widen the hedge
+import argparse
+_ap=argparse.ArgumentParser(); _ap.add_argument('--download',action='store_true'); _ap.add_argument('--delta',type=int,default=20); _ap.add_argument('--width',type=int,default=200)
+ARGS=_ap.parse_args()
+W=ARGS.width
+TRIES=[(0,W),(-50,W),(50,W),(-100,W),(100,W),(0,W+50),(0,W+100)]   # rulebook fallback: move the spread, then widen the hedge
+SETS={20:(['d20_all'],['d20_2019_2020','d20_icm_2019_2020']),30:(['d30_ref'],['d30_2019_2020'])}[ARGS.delta]
 
 
 def px_ok(x,k,o,d):
@@ -41,7 +46,7 @@ def spread(tid,e,x,o,k):
         cr=ps-ph; q=lot_size(x)
         r=spread_sim.run(e,x,[(-1,o,ks),(1,o,kh)],q,tp_pts=0.5*cr,sl_pts=1.0*cr,exit_dte=18)
         if r is None: continue
-        note='' if (sh,w)==(0,200) else f'fallback: spread {sh:+d}, hedge {w}'
+        note='' if (sh,w)==(0,W) else f'fallback: spread {sh:+d}, hedge {w}'
         return dict(tid=tid,entry=e,expiry=x,side=o,sold=ks,hedge=kh,width=w,credit=round(cr,2),lot=q,exit=r['exit_day'],reason=r['reason'],net=round(r['net']),note=note)
     return None
 
@@ -84,15 +89,15 @@ def stats(name,df,col):
     w=d[col][d[col]>0].sum(); l=-d[col][d[col]<=0].sum()
     return dict(rule=name,n=len(d),net=round(d[col].sum()),max_dd=round(dd),worst=round(d[col].min()),W=int((d[col]>0).sum()),PF=round(w/l,2) if l else None,losing_years=int((y<0).sum()),by_year={int(k):int(v) for k,v in y.items()})
 if __name__=='__main__':
-    if '--download' in sys.argv:
+    if ARGS.download:
         for rnd in range(6):
             NEED.clear()
-            build('data/iron_condor/reference/ic_reference_trades.csv',['d20_all']); build('data/iron_condor/reference/ic_trades_2019_2020.csv',['d20_2019_2020','d20_icm_2019_2020'])
+            build('data/iron_condor/reference/ic_reference_trades.csv',SETS[0]); build('data/iron_condor/reference/ic_trades_2019_2020.csv',SETS[1])
             print('round',rnd,'contract-days missing',len(NEED))
             if not NEED: break
             download()
     out={}
-    for per,ref,sets in (('2021-26','data/iron_condor/reference/ic_reference_trades.csv',['d20_all']),('2019-20','data/iron_condor/reference/ic_trades_2019_2020.csv',['d20_2019_2020','d20_icm_2019_2020'])):
+    for per,ref,sets in (('2021-26','data/iron_condor/reference/ic_reference_trades.csv',SETS[0]),('2019-20','data/iron_condor/reference/ic_trades_2019_2020.csv',SETS[1])):
         df=build(ref,sets)
         df['C_net']=np.where(df.state=='UP',df.PE_net,np.where(df.state=='DOWN',df.CE_net,np.nan))
         df['C_exit']=np.where(df.state=='UP',df.PE_exit,np.where(df.state=='DOWN',df.CE_exit,None))
@@ -109,7 +114,8 @@ if __name__=='__main__':
         print('=====',per,'states',df.state.value_counts().to_dict()); pd.set_option('display.width',300); pd.set_option('display.max_colwidth',200)
         print(pd.DataFrame(R).to_string())
         print('notes:',df[['tid','PE_note','CE_note']][(df.PE_note!='')|(df.CE_note!='')].to_string(index=False))
-    with pd.ExcelWriter('output/iron_condor/ema_credit_spread_option_c.xlsx') as w:
+    fn='output/iron_condor/ema_credit_spread_option_c.xlsx' if (ARGS.delta,W)==(20,200) else f'output/iron_condor/ema_credit_spread_option_c_d{ARGS.delta}_w{W}.xlsx'
+    with pd.ExcelWriter(fn) as w:
         pd.DataFrame({'Read me':["Option C (user, 26-Nov-2026): every condor cycle (Monday 11:16, 43 DTE). NIFTY's NSE close before entry vs its 20- and 50-day EMA (NSE closes): above both → sell ~20Δ put, buy 200 lower; below both → sell ~20Δ call, buy 200 higher; in between → no trade. TP 50% / SL 100% of the spread's own credit, one 15:16 check incl. entry day, time exit 18 DTE, 1 lot at the actual lot size, approximate costs.",
           "Strikes: 2021–26 20Δ puts/calls from strike sets d20_skip / d20_rest / d20_icm + the Batman 20Δ calls (d20_all); 2019–20 d20_2019_2020 / d20_icm_2019_2020. A 'hedge 250/300' note = the 200-pt hedge strike was not downloaded (re-run after downloading)."]}).to_excel(w,sheet_name='Read me',index=False)
         for per,(R,df) in out.items():
