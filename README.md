@@ -1825,6 +1825,16 @@ PUT SPREAD – MORE FILTERS ON THE RULEBOOK PCS (26-Nov-2026, user request; the 
 13 ₹6,946 −₹4,487. Down days in last 5 <= 3 ₹12,381 | ₹5,847. VERDICT: no filter beats the base in BOTH periods by more than ≈ ₹0.5k (base 2019–26 ₹19,177; best
 VIX >= 13 ₹19,133, gap >= −0.5% ₹19,693, VIX − RV >= 0 ₹18,459); the worst 2019–20 loser (2009, Sep-2020 −5.8% fall) passes every filter. Only 6 losers in 40 trades –
 any filter would be fitted to 1–3 trades. Not adopted; keep the rulebook PCS (5-day filter only). Do not re-test these.
+DOUBLE CALENDAR HELD TO THE FRONT EXPIRY – 'MONTH START TO MONTH END' (26-Nov-2026, user request; same entries/strikes dc30, 515 Breeze calls for the last week;
+report --exit-dte 0 → output/double_calendar/DC_backtest_dc30_x0.xlsx, combinations output/double_calendar/DC_exit7_vs_expiry_combinations.xlsx; NOTE: the earlier DC run was
+already month start → front − 7 DTE, not 43 → 18). n / net / max DD / worst / losing years, exit at expiry (exit 7 DTE in brackets): base TP25 SL25 65 / ₹15,520 / −₹35,729 /
+−₹10,574 / 2 (₹2,445 / −₹36,478); TP15 SL25 ₹15,906 / −₹26,483; TP25 SL50 ₹46,370 / −₹39,536 (₹27,188); TP50 SL50 ₹65,809 / −₹37,663 (₹23,753); no TP/SL ₹58,216 / −₹51,508 /
+worst −₹25,313 (₹26,633); TP25 no stop ₹44,341 / −₹54,814 (₹43,088); TP15 no stop 65 / ₹65,428 / −₹25,313 / 1 (₹46,659); TP35 no stop ₹42,113 / −₹52,219. WITH VIX >= 13 (44 tr):
+no TP/SL ₹93,365 / −₹25,313 / 2; TP35 no stop ₹86,880 / −₹25,313; TP50 SL50 ₹85,187 / −₹20,644 / 1; TP25 no stop ₹80,657 / −₹25,313 / 1 (₹58,660 at 7 DTE); TP25 SL50 ₹66,917 /
+−₹18,996 / 1; TP15 no stop ₹60,750. Filters on the base: ±2% ₹12,507 / −₹25,368; VIX <= 15 −₹38,212; VIX >= 13 ₹36,706 / −₹16,397. By year (base): 2021 +₹21.5k, 2022 +₹3.0k,
+2023 +₹7.4k, 2024 +₹11.2k, 2025 −₹7.8k, 2026 −₹19.8k. Holding the last week adds ₹13–40k (the front month's fastest decay) but deepens the worst trade: 2603 (Mar-2026 fall)
+−₹25,313 > its ₹16.8k debit, 2507 −₹17,604. Best versions ₹85–93k are about the condor rulebook's profit (₹1,03,880) with ≈ 4× its drawdown (−₹19k…−₹25k vs −₹5,523), a worst
+trade ≈ 1.5× the debit, and settings picked after seeing the data; 2026 loses in most versions. 2019–20 not tested. Not adopted.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give

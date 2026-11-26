@@ -49,7 +49,8 @@ def main():
             base.append(dict(x, ce=r.ce, pe=r.pe, ce_delta=r.ce_delta, pe_delta=r.pe_delta, **F.loc[r.id].round(2).to_dict()))
     T = pd.DataFrame(base)
     rows = [dict(variant=f"base TP {a.tp:g}% SL {a.sl:g}% exit {a.exit_dte} DTE", **stats(T))]
-    for tp, sl, xd in ((15, 25, 7), (25, 50, 7), (50, 50, 7), (25, 25, 10), (999, 999, 7), (25, 999, 7)):
+    X = a.exit_dte
+    for tp, sl, xd in ((15, 25, X), (25, 50, X), (50, 50, X), (999, 999, X), (25, 999, X), (15, 999, X), (35, 999, X)):
         V = pd.DataFrame([x for r in S.itertuples() if (x := run(r, tp, sl, xd))])
         rows.append(dict(variant=f"TP {'none' if tp > 500 else f'{tp}%'} SL {'none' if sl > 500 else f'{sl}%'} exit {xd} DTE", **stats(V)))
     for name, f in (("|10-day move| <= 2%", lambda x: abs(x.move_10d) <= 2), ("|10-day move| <= 2.5%", lambda x: abs(x.move_10d) <= 2.5),
@@ -59,7 +60,7 @@ def main():
     R = pd.DataFrame(rows)
     by = T.groupby(pd.to_datetime(T.exit).dt.year).agg(trades=("net", "size"), net=("net", "sum"), worst=("net", "min")).round(0)
     C.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = C.OUTPUT_DIR / f"DC_backtest_{a.name}.xlsx"
+    out = C.OUTPUT_DIR / (f"DC_backtest_{a.name}.xlsx" if a.exit_dte == 7 else f"DC_backtest_{a.name}_x{a.exit_dte}.xlsx")
     with pd.ExcelWriter(out) as w:
         pd.DataFrame({"Read me": [
             "Double calendar (NIFTY, 1 lot): first trading day after the previous monthly expiry at 11:16, sell the front-month ~30Δ call and put, "
