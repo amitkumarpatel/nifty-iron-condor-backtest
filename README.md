@@ -1845,6 +1845,16 @@ features weak (|r| <= 0.29: rv20 +0.29, front IV +0.24, width +0.25, VIX +0.21; 
 Plateau 12–13 (27 months skipped at 12.5). Remaining worst trades: 2406 −₹10,551 (election result 4-Jun-2024, stop), 2205 −₹8,394, 2207 −₹7,746. VERSUS THE CONDOR
 RULEBOOK (₹1,03,880 / −₹5,523 / worst −₹5,523): DC front IV >= 12.5 + TP50 SL50 to expiry ≈ +₹20k profit for ≈ 2× the drawdown and worst trade; same 'sell only when
 premium is rich' idea as the condor's credit test. FITTED on 2021–26 – the 2019–20 out-of-sample test (≈ 1,300 calls) is the next step before any decision. Not adopted yet.
+DOUBLE CALENDAR 2019–20 OUT OF SAMPLE – FRONT-IV FILTER FAILS (26-Nov-2026, user request; strike set dc30_2019_2020, 955 Breeze calls; 17 of 22 cycles
+(1906, 2004, 2005, 2006, 2012 no usable strikes); lot 75; held to the front expiry; output/double_calendar/DC_backtest_dc30_2019_2020_x0.xlsx and
+DC_front_iv_filter_2019_2020.xlsx; n / net / max DD / worst / losing years). THE FITTED RULE (front IV >= 12.5 + TP 50% SL 50%): 15 / −₹16,238 / −₹26,702 / −₹11,273 / 1
+(2021–26: 38 / ₹1,23,402 / −₹10,551 / 0). No filter TP50 SL50 17 / −₹18,857 / −₹26,702 / 2; no TP/SL −₹16,929 / −₹33,505 (IV >= 12.5 −₹18,346). The 2019–20 losers had
+HIGH front IV: 2009 Sep-2020 fall −₹11,273 (IV 16.5), 2003 COVID −₹9,175 (20.6), 2011 Nov-2020 rally −₹6,258 (23.6), 1907 −₹6,719 (14.2), 1905 −₹5,388 (21.4) – the filter only
+removes 1908 (11.9) and 2001 (10.7, a winner). Every IV line 11–14 is about equal to no filter. Other versions 2019–20: base TP25 SL25 ₹11,394 / −₹9,595 / 0; TP25 SL50
+₹14,143 / −₹17,823; TP25 no stop ₹23,987 / −₹10,408; TP15 no stop 17 / ₹25,701 / −₹6,258 / worst −₹6,258 / 0 losing years (2021–26 the same version ₹65,428 / −₹25,313 / 1).
+VERDICT: the front-IV filter was fitted to 2021–26 (low-IV entries before falls) and does not carry over – in 2019–20 the big losses came from high-IV months. TP50 SL50
+loses out of sample. The only version positive in both periods is TP 15% no stop (2019–26 ≈ ₹91k, worst −₹25,313, DD ≈ −₹25k), still ≈ 4–5× the condor rulebook's
+drawdown (2019–26 ₹1,16,843 / −₹5,523; 2019–20 rulebook ₹12,963). DOUBLE CALENDAR NOT ADOPTED; do not re-test the front-IV filter.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
