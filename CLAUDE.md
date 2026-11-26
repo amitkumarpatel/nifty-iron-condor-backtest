@@ -394,6 +394,18 @@ TP 15 / 35% (VIX >= 13, no stop) ₹40,761 / ₹65,839, DD −₹21,748; TP 25% 
 filter TP 15% no stop ₹46,659 / −₹21,748 / 0 losing years. Bumpy across neighbours and chosen after seeing the data. VERSUS THE CONDOR RULEBOOK (₹1,03,880 / −₹5,523):
 the best DC makes ≈ 55% of the profit with ≈ 4× the drawdown. Not adopted.
 
+EMA-BASED CREDIT SPREAD EVERY MONTH – OPTION C (26-Nov-2026, user request; strategies/iron_condor/analysis/ema_credit_spread_sim.py ->
+output/iron_condor/ema_credit_spread_option_c.xlsx; strike set data/iron_condor/strike_sets/strikes_d20_all.csv = d20_skip/rest/icm + Batman 20Δ calls). Every condor cycle
+(Monday 11:16, 43 DTE): NSE close before entry above BOTH its 20- and 50-day EMA → 20Δ put credit spread (200-pt); below both → 20Δ call credit spread (200-pt); in
+between → skip. TP 50% / SL 100% of own credit, 15:16 check, 18 DTE, actual lots. 2021–26 states: 40 UP / 17 DOWN / 10 MIXED (n / net / max DD / worst / PF / losing
+years): OPTION C 56 / ₹5,828 / −₹13,692 / −₹4,067 / 1.18 / 2 (puts above both 39 / ₹8,491 / −₹5,931; calls below both 17 / −₹2,663 / −₹8,771); puts only when above both
+39 / ₹8,491; option A (20 EMA > 50 EMA → put, else call) 66 / ₹4,254 / −₹17,494 / 3 losing years; put spread every month 66 / ₹9,735 / −₹8,336; call spread every month 60 /
+₹2,047 / −₹21,917; MIXED months put ₹2,338 / call ₹5,581 (10 / 9 tr). 2019–20 (states 17 / 4 / 3): option C 21 / ₹7,328 / −₹4,630 / 0 losing years (puts 17 / ₹7,191, calls
+4 / ₹137); option A 22 / ₹9,905 / −₹4,487; puts every month ₹4,388; calls every month ₹7,536. Hedge 250 used where the 200-pt call hedge was not cached (39, 59);
+some months have no priced spread (2021–26 CE: 2, 24, 29, 33, 43, 44, 58; PE: 24). VERDICT: the EMA trend does not pick the side – calls below both EMAs lose in
+2021–26 (bounces) and the whole rule makes ₹5.8k in six years vs the condor rulebook's ₹1,03,880 / −₹5,523; the rulebook's own PCS (skipped months + 5-day filter,
+24 tr ₹13,212 / −₹1,891) is better than any EMA version. A 20Δ/200 credit spread is a small trade (credit ≈ 30–40 pts); it cannot replace the condor. Not adopted.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
