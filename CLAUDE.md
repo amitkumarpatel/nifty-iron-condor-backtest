@@ -385,6 +385,15 @@ fall, so the put calendar collapses (term structure inverts) – VIX rising did 
 entry→exit NIFTY move (|move| < 1% +₹22k; 1–2% −₹18k) and falls when VIX jumps > 15% (5 tr −₹16.2k). Report variant 'exit 3 DTE' removed – data only to 7 DTE.
 VERSUS THE CONDOR RULEBOOK (₹1,03,880 / DD −₹5,523): every DC version makes far less with a 3–7× drawdown. 2019–20 not downloaded yet (≈ 1,100 calls).
 
+DOUBLE CALENDAR – VIX >= 13 + TARGET 25% + NO STOP (26-Nov-2026, user request; same strike set dc30, 2021–26; n / net / max DD / worst / W / PF / losing years).
+VIX >= 13, TP 25%, no stop 44 / ₹58,660 / −₹21,748 / −₹21,748 / 30 / 2.14 / 1 (2021 +₹13.7k, 2022 +₹9.2k, 2023 +₹4.4k, 2024 +₹12.7k, 2025 +₹24.0k, 2026 −₹5.3k). The whole DD is
+trade 2603 (entry 25-Feb-2026, March-2026 fall NIFTY 25,483 → 22,513): put strike 25,200 went 2,700 pts in the money, the calendar's value fell below zero (back
+put priced 90–140 pts under the front put – genuine for deep-ITM European puts: the later expiry discounts the strike more; thin back-month volume) → −₹21,748 at
+the time exit, MORE than the ₹16.8k debit. A calendar can lose more than its debit when one side goes deep in the money. Neighbours: VIX >= 12 / 14 ₹51,537 / ₹37,121;
+TP 15 / 35% (VIX >= 13, no stop) ₹40,761 / ₹65,839, DD −₹21,748; TP 25% + SL 50% VIX >= 13 ₹42,759 / −₹18,996, VIX >= 14 ₹48,749 / −₹16,702 / 0 losing years; no VIX
+filter TP 15% no stop ₹46,659 / −₹21,748 / 0 losing years. Bumpy across neighbours and chosen after seeing the data. VERSUS THE CONDOR RULEBOOK (₹1,03,880 / −₹5,523):
+the best DC makes ≈ 55% of the profit with ≈ 4× the drawdown. Not adopted.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
