@@ -1774,6 +1774,18 @@ USER DECISION 19-Nov-2026 – COVERED CALL NOT ADOPTED. Final CC rule (16Δ, 43 
 lot 65): 2019 ₹6,394 / 2020 ₹12,743 / 2021 ₹12,198 / 2022 ₹5,522 / 2023 ₹14,931 / 2024 ₹26,879 / 2025 ₹21,683 / 2026 (to Sep) ₹20,469 = 58 tr ₹1,20,820, 55 wins, no losing
 year, yield ≈ 0.5–1.9% (avg ≈ 1.3%) a year on 65 NIFTY units of BEES (₹7–17L). User: needs a full lot of BEES for ≈ 1%/yr – not worth the capital and risk; the condor
 rulebook (₹1.5L margin, ≈ 11–12%/yr on it) stays the strategy. Do not propose covered calls again unless the user asks.
+DOUBLE CALENDAR 2021–26, FIRST RESULT (19/26-Nov-2026, user request; strategies/double_calendar/, strike set data/double_calendar/strike_sets/strikes_dc30.csv,
+2,323 Breeze calls; output/double_calendar/DC_backtest_dc30.xlsx). Rules v1: first trading day after the previous monthly expiry 11:16, sell front-month ~30Δ CE + PE
+(≈ 30 DTE), buy the same strikes next month (≈ 60 DTE), 1 lot; 15:16 check incl. entry day; stop −25% of debit, target +25%, time exit front − 7 DTE. 65 of 68 cycles
+(2101, 2212, 2301 no strike priced in both months). Debit avg 269 pts ≈ ₹14.6k. n / net / max DD / worst / W / targets / stops / PF / losing years: BASE 65 / ₹2,445 /
+−₹36,478 / −₹10,574 / 34 / 26 / 21 / 1.02 / 2; TP15 SL25 ₹4,416 / −₹26,483; TP25 SL50 ₹27,188 / −₹35,156; TP50 SL50 ₹23,773 / −₹30,764; exit 10 DTE ₹21,446 / −₹30,963;
+no TP/SL ₹26,653 / −₹30,807 / worst −₹21,748; TP25 no stop ₹43,088 / −₹35,200 (best profit). Filters on the base: ±2% 10-day 33 / ₹368 / −₹25,409; ±2.5% −₹7,552; VIX <= 15
+−₹31,931; VIX <= 18 −₹11,566; VIX >= 13 44 / ₹20,275 / −₹17,631 (best DD); skip after a VIX fall > 10% ₹17,822 / −₹34,275. By year (base): 2021 +₹0.6k, 2022 +₹9.1k,
+2023 +₹9.3k, 2024 +₹9.8k, 2025 −₹8.3k, 2026 −₹18.0k. Prices checked (EXACT candles): losers are real one-day moves – 2602 Budget 1-Feb-2026 (−2%: front put 185 → 423,
+back 252 → 453, calendar 252 → 153, stopped, recovered to +32% two days later), 2504 Apr-2025 tariff crash; the front month's IV jumps more than the back's in a sharp
+fall, so the put calendar collapses (term structure inverts) – VIX rising did NOT help. The 25% stop overshoots to −30…−45% with one check a day. P&L tracks the
+entry→exit NIFTY move (|move| < 1% +₹22k; 1–2% −₹18k) and falls when VIX jumps > 15% (5 tr −₹16.2k). Report variant 'exit 3 DTE' removed – data only to 7 DTE.
+VERSUS THE CONDOR RULEBOOK (₹1,03,880 / DD −₹5,523): every DC version makes far less with a 3–7× drawdown. 2019–20 not downloaded yet (≈ 1,100 calls).
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
