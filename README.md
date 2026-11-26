@@ -1835,6 +1835,16 @@ no TP/SL ₹93,365 / −₹25,313 / 2; TP35 no stop ₹86,880 / −₹25,313; TP
 2023 +₹7.4k, 2024 +₹11.2k, 2025 −₹7.8k, 2026 −₹19.8k. Holding the last week adds ₹13–40k (the front month's fastest decay) but deepens the worst trade: 2603 (Mar-2026 fall)
 −₹25,313 > its ₹16.8k debit, 2507 −₹17,604. Best versions ₹85–93k are about the condor rulebook's profit (₹1,03,880) with ≈ 4× its drawdown (−₹19k…−₹25k vs −₹5,523), a worst
 trade ≈ 1.5× the debit, and settings picked after seeing the data; 2026 loses in most versions. 2019–20 not tested. Not adopted.
+DOUBLE CALENDAR – FILTER FOR THE BIG LOSERS: FRONT-MONTH IV (26-Nov-2026, user request; held to the front expiry; output/double_calendar/DC_front_iv_filter.xlsx).
+Front IV = average Black-Scholes IV of the two front-month ~30Δ legs at the 11:16 entry price. The big losers were low-premium entries before a fall: 2603 −₹25.3k (IV 11.3,
+Mar-2026 −12%), 2601 −₹18.8k (8.7), 2507 −₹17.6k (11.9), 2410 −₹12.8k (10.9), 2310 −₹12.6k (11.1), 2308 −₹6.7k (10.4); P&L vs entry→expiry NIFTY move corr +0.38 (falls hurt). Other
+features weak (|r| <= 0.29: rv20 +0.29, front IV +0.24, width +0.25, VIX +0.21; VIX >= 13 removes 2601/2507 but not 2603; VIX rise <= 15% removes 2603 only). FRONT IV LADDER
+(n / net / max DD / worst / losing years), TP 50% + SL 50%, to expiry: none 65 / ₹65,809 / −₹37,663 / −₹18,996 / 2; >= 11 ₹72,587 / −₹19,632; >= 11.5 ₹89,909 / −₹19,632; >= 12 39 /
+₹1,18,922 / −₹10,551 / 1; >= 12.5 38 / ₹1,23,402 / −₹10,551 / 0; >= 13 37 / ₹1,24,038 / −₹10,551 / 0; >= 13.5 ₹1,12,187; >= 14 ₹1,07,542; >= 15 ₹93,869 / 1. No TP/SL: >= 12.5 ₹1,07,866 /
+−₹11,201 / 0. TP 25% + SL 50%: >= 12.5 ₹1,00,592 / −₹12,434 / worst −₹8,394 / 0. Base TP25 SL25: >= 12.5 ₹62,350 / −₹16,397. Exit 7 DTE TP50 SL50: >= 12.5 ₹69,072 / −₹16,702 / 0.
+Plateau 12–13 (27 months skipped at 12.5). Remaining worst trades: 2406 −₹10,551 (election result 4-Jun-2024, stop), 2205 −₹8,394, 2207 −₹7,746. VERSUS THE CONDOR
+RULEBOOK (₹1,03,880 / −₹5,523 / worst −₹5,523): DC front IV >= 12.5 + TP50 SL50 to expiry ≈ +₹20k profit for ≈ 2× the drawdown and worst trade; same 'sell only when
+premium is rich' idea as the condor's credit test. FITTED on 2021–26 – the 2019–20 out-of-sample test (≈ 1,300 calls) is the next step before any decision. Not adopted yet.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
