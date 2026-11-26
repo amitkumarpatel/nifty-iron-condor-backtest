@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Backtest summary · 19 Nov 2026 · condor rulebook + Batman and covered-call tests (not adopted)</span>
+  <span class="eyebrow">Backtest summary · 26 Nov 2026 · condor rulebook + Batman, covered-call and double-calendar tests (not adopted)</span>
   <h1>NIFTY Iron Condor Playbook</h1>
   <p class="lede">The rule set chosen for the forward test of a monthly NIFTY iron condor, and the backtest behind it: 68 monthly cycles from January 2021 to August 2026 (61 traded, 5 skipped by the rules, 2 without usable data), replayed on 1-minute option prices from ICICI Breeze and checked against StockMock.</p>
   <div class="meta">
@@ -540,6 +540,33 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   </ul>
 </section>
 
+<section aria-labelledby="h-dc">
+  <div class="sec-head">
+    <span class="eyebrow">Double calendar · 19–26 Nov 2026 · tested 2021–26, not adopted</span>
+    <h2 id="h-dc">Double calendar: at best about half the condor's profit with four times its drawdown</h2>
+    <p>On the first trading day after each monthly expiry (11:16), sell the front-month ~30Δ call and put (≈ 30 DTE) and buy the same strikes in next month's expiry (≈ 60 DTE), 1 lot, paid as a net debit (≈ 269 points ≈ ₹14.6k). One check a day at 15:16; exits measured against the debit; time exit 7 days before the front expiry. 65 of 68 months could be priced.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Version (2021–26)</th><th class="n">Trades</th><th class="n">Net P&amp;L</th><th class="n">Max drawdown</th><th class="n">Worst trade</th><th class="n">Losing years</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">Base: target 25%, stop 25%</td><td class="n">65</td><td class="n">₹2,445</td><td class="n neg">−₹36,478</td><td class="n neg">−₹10,574</td><td class="n">2</td></tr>
+        <tr><td class="lbl">Target 25%, no stop</td><td class="n">65</td><td class="n">₹43,088</td><td class="n neg">−₹35,200</td><td class="n neg">−₹21,748</td><td class="n">1</td></tr>
+        <tr><td class="lbl">Base + 10-day filter ±2%</td><td class="n">33</td><td class="n">₹368</td><td class="n neg">−₹25,409</td><td class="n neg">−₹7,080</td><td class="n">2</td></tr>
+        <tr><td class="lbl">Base + VIX ≥ 13</td><td class="n">44</td><td class="n">₹20,275</td><td class="n neg">−₹17,631</td><td class="n neg">−₹10,574</td><td class="n">1</td></tr>
+        <tr><td class="lbl">VIX ≥ 13 + target 25%, no stop (best)</td><td class="n">44</td><td class="n">₹58,660</td><td class="n neg">−₹21,748</td><td class="n neg">−₹21,748</td><td class="n">1</td></tr>
+        <tr class="hl"><td class="lbl">Condor rulebook (same years)</td><td class="n">61</td><td class="n">₹1,03,880</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td><td class="n">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="risks">
+    <li><b>Sharp falls break it.</b> In a fast drop the front-month put's volatility jumps more than the back month's, so the put calendar loses most of its value within a day or two (Budget day 1 Feb 2026, the April 2025 tariff crash). Months where VIX jumped more than 15% lost money – the textbook "calendars like rising volatility" did not hold. Only months where NIFTY moved less than 1% by the exit made money.</li>
+    <li><b>The stop sells at the worst point.</b> Checked once a day, the 25% stop landed at −30% to −45% of the debit, and some stopped trades recovered within days. Without a stop, one deep fall (March 2026, put 2,700 points in the money) lost ₹21,748 – more than the ₹16.8k debit, because a deep in-the-money back-month put can trade below the front month.</li>
+    <li><b>Fragile settings.</b> Neighbouring VIX levels and targets give ₹37k–66k; the best version was picked after seeing the data. By year (best): 2021 +₹13.7k, 2022 +₹9.2k, 2023 +₹4.4k, 2024 +₹12.7k, 2025 +₹24.0k, 2026 −₹5.3k. 2019–20 not tested yet.</li>
+    <li><b>Verdict:</b> not adopted – even the best version makes about 55% of the condor rulebook's profit with about four times its drawdown. The condor stays the forward-test strategy.</li>
+  </ul>
+</section>
+
 <section aria-labelledby="h-small">
   <div class="sec-head">
     <span class="eyebrow">Small print</span>
@@ -659,6 +686,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>Review the hedge width after 6–12 months</b> (around April–October 2027): 400 against 600 points for the condor and 200 against 300 points for the put spread, with real fills and margin.</li>
     <li><b>Batman:</b> both versions were backtested on 13 Nov 2026 and not adopted (sections above): the unhedged one for its drawdown, the hedged one because the condor makes the same with half the drawdown, wins in its best months too, and no filter or earlier stop changes that.</li>
     <li><b>Covered call:</b> tested 18–19 Nov 2026 and not adopted (section above) – it needs a full lot of NIFTYBEES (≈ ₹15–17L) for ≈ 1% a year.</li>
+    <li><b>Double calendar:</b> tested 19–26 Nov 2026 on 2021–26 and not adopted (section above) – best version ₹58,660 with a −₹21,748 drawdown, against the condor rulebook's ₹1,03,880 / −₹5,523.</li>
   </ol>
 </section>
 
