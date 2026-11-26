@@ -15,18 +15,53 @@ def state(e):
 def cached_full(x,k,o,e,tx):
     key=contract_key(x.strftime('%Y-%m-%d'),k,o); cal=load_calendar(e,x)
     return all(cache_file(key,d).exists() for d in cal if e<=d<=tx)
+NEED=set()      # (expiry, strike, opt, day) contract-days to download
+TRIES=[(0,200),(-50,200),(50,200),(-100,200),(100,200),(0,250),(0,300)]   # rulebook fallback: move the spread, then widen the hedge
+
+
+def px_ok(x,k,o,d):
+    p,q,_=price_at(contract_key(x.strftime('%Y-%m-%d'),k,o),d,'11:16')
+    return p if (p and q in ('EXACT','FFILL')) else None
+
+
 def spread(tid,e,x,o,k):
-    sg=1 if o=='CE' else -1; cal=load_calendar(e,x); tx=time_exit_day(x,cal,18); note=''
-    for w in (200,250,300):
-        if cached_full(x,k+sg*w,o,e,tx): break
-    else: return None
-    if w!=200: note=f'hedge {w} (200 not cached)'
-    ps=price_at(contract_key(x.strftime('%Y-%m-%d'),k,o),e,'11:16')[0]; ph=price_at(contract_key(x.strftime('%Y-%m-%d'),k+sg*w,o),e,'11:16')[0]
-    if not ps or not ph or ph>=ps: return None
-    cr=ps-ph; q=lot_size(x)
-    r=spread_sim.run(e,x,[(-1,o,k),(1,o,k+sg*w)],q,tp_pts=0.5*cr,sl_pts=1.0*cr,exit_dte=18)
-    if r is None: return None
-    return dict(tid=tid,entry=e,expiry=x,side=o,sold=k,hedge=k+sg*w,width=w,credit=round(cr,2),lot=q,exit=r['exit_day'],reason=r['reason'],net=round(r['net']),note=note)
+    """Rulebook fallback: first (shift, width) whose sold and hedge legs have an 11:16 price (EXACT/FFILL) with hedge < sold,
+    and full candles to 18 DTE. Missing files are added to NEED (entry day first, then the whole range for the chosen pair)."""
+    sg=1 if o=='CE' else -1; cal=load_calendar(e,x); tx=time_exit_day(x,cal,18); days=[d for d in cal if e<=d<=tx]
+    for sh,w in TRIES:
+        ks,kh=k+sg*sh,k+sg*(sh+w)
+        miss_entry=[kk for kk in (ks,kh) if not cache_file(contract_key(x.strftime('%Y-%m-%d'),kk,o),e).exists()]
+        if miss_entry:
+            NEED.update((x,kk,o,e) for kk in miss_entry); return None
+        ps,ph=px_ok(x,ks,o,e),px_ok(x,kh,o,e)
+        if not ps or not ph or ph>=ps: continue
+        rest=[(x,kk,o,d) for kk in (ks,kh) for d in days if not cache_file(contract_key(x.strftime('%Y-%m-%d'),kk,o),d).exists()]
+        if rest:
+            NEED.update(rest); return None
+        cr=ps-ph; q=lot_size(x)
+        r=spread_sim.run(e,x,[(-1,o,ks),(1,o,kh)],q,tp_pts=0.5*cr,sl_pts=1.0*cr,exit_dte=18)
+        if r is None: continue
+        note='' if (sh,w)==(0,200) else f'fallback: spread {sh:+d}, hedge {w}'
+        return dict(tid=tid,entry=e,expiry=x,side=o,sold=ks,hedge=kh,width=w,credit=round(cr,2),lot=q,exit=r['exit_day'],reason=r['reason'],net=round(r['net']),note=note)
+    return None
+
+
+def download():
+    from types import SimpleNamespace
+    from shared.breeze_client import connect
+    from shared.breeze_data import Api, fetch_chunk
+    from shared.pricing import candles
+    by={}
+    for x,k,o,d in NEED: by.setdefault((x,k,o),[]).append(d)
+    api=Api(connect())
+    for (x,k,o),ds in by.items():
+        ds=sorted(ds); lg=SimpleNamespace(expiry=x.strftime('%Y-%m-%d'),opt_type=o,strike=int(k),key=contract_key(x.strftime('%Y-%m-%d'),int(k),o))
+        for i in range(0,len(ds),2):
+            st,msg=fetch_chunk(api,lg,ds[i:i+2])
+            if st=='ERROR': print('  error',lg.key,ds[i],msg)
+    candles.cache_clear(); print('API calls',api.calls); return api.calls
+
+
 def build(ref,sets):
     S=pd.concat([pd.read_csv(f'data/iron_condor/strike_sets/strikes_{s}.csv') for s in sets]).drop_duplicates(['trade_id','opt_type']).set_index(['trade_id','opt_type']).strike
     R=pd.read_csv(ref,parse_dates=['entry_date','expiry'])
@@ -49,6 +84,13 @@ def stats(name,df,col):
     w=d[col][d[col]>0].sum(); l=-d[col][d[col]<=0].sum()
     return dict(rule=name,n=len(d),net=round(d[col].sum()),max_dd=round(dd),worst=round(d[col].min()),W=int((d[col]>0).sum()),PF=round(w/l,2) if l else None,losing_years=int((y<0).sum()),by_year={int(k):int(v) for k,v in y.items()})
 if __name__=='__main__':
+    if '--download' in sys.argv:
+        for rnd in range(6):
+            NEED.clear()
+            build('data/iron_condor/reference/ic_reference_trades.csv',['d20_all']); build('data/iron_condor/reference/ic_trades_2019_2020.csv',['d20_2019_2020','d20_icm_2019_2020'])
+            print('round',rnd,'contract-days missing',len(NEED))
+            if not NEED: break
+            download()
     out={}
     for per,ref,sets in (('2021-26','data/iron_condor/reference/ic_reference_trades.csv',['d20_all']),('2019-20','data/iron_condor/reference/ic_trades_2019_2020.csv',['d20_2019_2020','d20_icm_2019_2020'])):
         df=build(ref,sets)

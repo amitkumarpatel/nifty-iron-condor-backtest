@@ -406,6 +406,11 @@ some months have no priced spread (2021–26 CE: 2, 24, 29, 33, 43, 44, 58; PE: 
 2021–26 (bounces) and the whole rule makes ₹5.8k in six years vs the condor rulebook's ₹1,03,880 / −₹5,523; the rulebook's own PCS (skipped months + 5-day filter,
 24 tr ₹13,212 / −₹1,891) is better than any EMA version. A 20Δ/200 credit spread is a small trade (credit ≈ 30–40 pts); it cannot replace the condor. Not adopted.
 
+EMA OPTION C RE-RUN WITH THE RULEBOOK FALLBACK (26-Nov-2026; 9 Breeze calls; prices only EXACT/FFILL at 11:16, hedge < sold, then spread −50/+50/−100/+100,
+then hedge 250/300). 2021–26: option C 56 / ₹5,711 / −₹13,809 (puts 39 / ₹8,491; calls 17 / −₹2,780); option A ₹4,175 / −₹17,573; puts every month 66 / ₹9,864 / −₹8,207;
+calls every month 65 / −₹1,581 / −₹21,704. 2019–20: option C 21 / ₹7,328 / −₹4,630; option A ₹11,028; puts every month ₹7,844. Only Dec-2022 (24) and trade 2's call
+have no usable spread. Conclusion unchanged – not adopted.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.

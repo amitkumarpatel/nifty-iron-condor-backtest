@@ -1805,6 +1805,10 @@ years): OPTION C 56 / ₹5,828 / −₹13,692 / −₹4,067 / 1.18 / 2 (puts abo
 some months have no priced spread (2021–26 CE: 2, 24, 29, 33, 43, 44, 58; PE: 24). VERDICT: the EMA trend does not pick the side – calls below both EMAs lose in
 2021–26 (bounces) and the whole rule makes ₹5.8k in six years vs the condor rulebook's ₹1,03,880 / −₹5,523; the rulebook's own PCS (skipped months + 5-day filter,
 24 tr ₹13,212 / −₹1,891) is better than any EMA version. A 20Δ/200 credit spread is a small trade (credit ≈ 30–40 pts); it cannot replace the condor. Not adopted.
+EMA OPTION C RE-RUN WITH THE RULEBOOK FALLBACK (26-Nov-2026; 9 Breeze calls; prices only EXACT/FFILL at 11:16, hedge < sold, then spread −50/+50/−100/+100,
+then hedge 250/300). 2021–26: option C 56 / ₹5,711 / −₹13,809 (puts 39 / ₹8,491; calls 17 / −₹2,780); option A ₹4,175 / −₹17,573; puts every month 66 / ₹9,864 / −₹8,207;
+calls every month 65 / −₹1,581 / −₹21,704. 2019–20: option C 21 / ₹7,328 / −₹4,630; option A ₹11,028; puts every month ₹7,844. Only Dec-2022 (24) and trade 2's call
+have no usable spread. Conclusion unchanged – not adopted.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
