@@ -419,6 +419,16 @@ calls ₹5,812 / DD −₹13,724); option A ₹5,642 / −₹28,611; puts every 
 2020 +₹0.5k). 30Δ is closer, so more stops: at 200 pts it is break-even, at 300 pts it earns ≈ ₹3.4k/yr with a ≈ ₹18k drawdown – worse per rupee of risk than 20Δ/200
 and far behind the condor rulebook (₹1,03,880 / −₹5,523). Not adopted; the EMA side-picking idea is closed (20Δ and 30Δ, widths 200/300).
 
+PUT SPREAD – MORE FILTERS ON THE RULEBOOK PCS (26-Nov-2026, user request; the official 20Δ/200 put spreads of the rulebook: 2021–26 24 tr ₹13,212 / DD −₹1,891 / 3 losers
+(12 −₹1,891, 33 −₹1,680, 46 −₹968); 2019–20 16 tr ₹5,965 / −₹5,281 / 3 losers (2009 −₹4,487, 1907 −₹3,052, 1909 −₹2,334); features at the close before entry; 2021–26 |
+2019–20 n / net / DD). RSI(14) <= 70 19 ₹9,155 | 14 ₹3,741; >= 45 21 ₹13,086 | 13 ₹5,741 −₹4,487; >= 55 14 ₹9,211 | 9 ₹4,377. Above 200-DMA 19 ₹8,543 | 13 ₹6,979; above 50-DMA 16
+₹11,433 −₹1,680 | 11 ₹6,586 −₹4,487. VIX <= 20 ₹6,296 | ₹4,717; VIX >= 13 17 ₹10,115 | 15 ₹9,018 −₹4,487; >= 15 13 ₹9,230 | 10 ₹6,853. VIX vs its 20-day average (not > 5% below)
+15 ₹10,284 −₹968 | 7 ₹3,313. VIX − RV20 >= 0 18 ₹10,663 −₹1,680 | 11 ₹7,796 −₹4,487. Entry-day gap >= −0.5% 22 ₹11,394 | 15 ₹8,299. Put skew (20Δ put IV − 20Δ call IV) >= 4 15
+₹10,991 | 14 ₹7,976; >= 5 9 ₹9,075 / 0 DD | 10 ₹6,664. Credit / max loss >= 16% 17 ₹12,101 | 9 ₹3,036; >= 18% 8 ₹8,349 | 3 ₹3,963. Sold put >= 3.5% below spot 13 ₹11,532 / 0 DD |
+13 ₹6,946 −₹4,487. Down days in last 5 <= 3 ₹12,381 | ₹5,847. VERDICT: no filter beats the base in BOTH periods by more than ≈ ₹0.5k (base 2019–26 ₹19,177; best
+VIX >= 13 ₹19,133, gap >= −0.5% ₹19,693, VIX − RV >= 0 ₹18,459); the worst 2019–20 loser (2009, Sep-2020 −5.8% fall) passes every filter. Only 6 losers in 40 trades –
+any filter would be fitted to 1–3 trades. Not adopted; keep the rulebook PCS (5-day filter only). Do not re-test these.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
