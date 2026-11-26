@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Backtest summary · 26 Nov 2026 · condor rulebook + Batman, covered-call and double-calendar tests (not adopted)</span>
+  <span class="eyebrow">Backtest summary · 26 Nov 2026 · condor rulebook + Batman, covered-call, double-calendar and credit-spread tests (not adopted)</span>
   <h1>NIFTY Iron Condor Playbook</h1>
   <p class="lede">The rule set chosen for the forward test of a monthly NIFTY iron condor, and the backtest behind it: 68 monthly cycles from January 2021 to August 2026 (61 traded, 5 skipped by the rules, 2 without usable data), replayed on 1-minute option prices from ICICI Breeze and checked against StockMock.</p>
   <div class="meta">
@@ -352,6 +352,48 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>The 5-day filter was chosen on these same 30 months</b>, and only 3 put spreads lost, so the stop is barely tested.</li>
     <li><b>Size: 1 lot (decided 29 Oct).</b> The put spread needs about half the condor's margin, but 2 lots could lose about ₹22,000 (4.4–7.4% of ₹3–5L), outside the 2–3% limit. In the backtest 2 lots add ≈ ₹13k in 2021–26 with the same drawdown, but double the 2019–20 drawdown to −₹10.6k. Revisit at the 6–12 month review; 2 lots fit 3% from an account of about ₹7.4L.</li>
     <li><b>2019–20 out of sample:</b> 16 put spreads +₹5,965, 13 winners, drawdown −₹5,281 (lot 75); with that period's 4 condors 20 trades +₹12,963. The losers were the 3–6% falls of Jul-19, Sep-19 and Sep-20. March 2020 (no price) and April 2020 (unusable prices) could not be tested.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-pcs-filters">
+  <div class="sec-head">
+    <span class="eyebrow">Credit spreads · 26 Nov 2026 · follow-up tests, nothing adopted</span>
+    <h2 id="h-pcs-filters">The put spread stays as it is: no extra filter or trend rule helped</h2>
+    <p>Two follow-ups on credit spreads. (1) A trend rule for every month: NIFTY above both its 20- and 50-day EMA → put credit spread, below both → call credit spread, in between → no trade (same exits as the rulebook's put spread). (2) Extra filters on the rulebook's own put spreads (the condor-skipped months with the 5-day filter: 2021–26 24 trades, 2019–20 16 trades, 3 losers in each).</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>EMA trend rule, every month</th><th class="n">Trades 2021–26</th><th class="n">Net 2021–26</th><th class="n">Drawdown</th><th class="n">Net 2019–20</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">20Δ, 200-pt hedge</td><td class="n">56</td><td class="n">₹5,711</td><td class="n neg">−₹13,809</td><td class="n">₹7,328</td></tr>
+        <tr><td class="lbl">30Δ, 200-pt hedge</td><td class="n">56</td><td class="n">₹24</td><td class="n neg">−₹17,251</td><td class="n">₹6,635</td></tr>
+        <tr><td class="lbl">30Δ, 300-pt hedge</td><td class="n">56</td><td class="n">₹20,692</td><td class="n neg">−₹18,469</td><td class="n">₹9,446</td></tr>
+        <tr><td class="lbl">Put spread every month (20Δ / 200)</td><td class="n">66</td><td class="n">₹9,864</td><td class="n neg">−₹8,207</td><td class="n">₹7,844</td></tr>
+        <tr class="hl"><td class="lbl">Rulebook put spread (skipped months + 5-day filter)</td><td class="n">24</td><td class="n">₹13,212</td><td class="n neg">−₹1,891</td><td class="n">₹5,965</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Extra filter on the rulebook put spread</th><th class="n">2021–26 trades / net</th><th class="n">2019–20 trades / net</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="lbl">None (current rule)</td><td class="n">24 / ₹13,212</td><td class="n">16 / ₹5,965</td></tr>
+        <tr><td class="lbl">RSI(14) ≤ 70</td><td class="n">19 / ₹9,155</td><td class="n">14 / ₹3,741</td></tr>
+        <tr><td class="lbl">NIFTY above its 50-day average</td><td class="n">16 / ₹11,433</td><td class="n">11 / ₹6,586</td></tr>
+        <tr><td class="lbl">NIFTY above its 200-day average</td><td class="n">19 / ₹8,543</td><td class="n">13 / ₹6,979</td></tr>
+        <tr><td class="lbl">VIX ≥ 13</td><td class="n">17 / ₹10,115</td><td class="n">15 / ₹9,018</td></tr>
+        <tr><td class="lbl">VIX above realised volatility</td><td class="n">18 / ₹10,663</td><td class="n">11 / ₹7,796</td></tr>
+        <tr><td class="lbl">Entry-day gap no worse than −0.5%</td><td class="n">22 / ₹11,394</td><td class="n">15 / ₹8,299</td></tr>
+        <tr><td class="lbl">Put skew ≥ 4 IV points</td><td class="n">15 / ₹10,991</td><td class="n">14 / ₹7,976</td></tr>
+        <tr><td class="lbl">Credit ≥ 16% of the maximum loss</td><td class="n">17 / ₹12,101</td><td class="n">9 / ₹3,036</td></tr>
+        <tr><td class="lbl">Sold put ≥ 3.5% below NIFTY</td><td class="n">13 / ₹11,532</td><td class="n">13 / ₹6,946</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="risks">
+    <li><b>The EMA trend does not pick the side.</b> Call spreads below both EMAs lost in 2021–26 (NIFTY usually bounced), and a 20–30Δ credit spread collects only 30–80 points, so even a good rule earns a few thousand rupees a year – far below the condor rulebook's ₹1,03,880.</li>
+    <li><b>No extra filter wins in both periods.</b> Over 2019–26 the best are about equal to the current rule (₹19,177): entry-day gap ₹19,693, VIX ≥ 13 ₹19,133. With only 6 losers in 40 trades, any filter is fitted to one or two trades, and the worst loser (Sep 2020, a 5.8% fall after entry) passes every filter.</li>
+    <li><b>Decision:</b> keep the rulebook put spread unchanged – ~20Δ / 200 points, only in the condor-skipped months, skipping after a stalled rally.</li>
   </ul>
 </section>
 
