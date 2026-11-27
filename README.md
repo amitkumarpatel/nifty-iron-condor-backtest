@@ -1879,6 +1879,15 @@ Losers: 2003 (entry 17-Feb-2020, COVID crash, IV 12.8 – passes the filter) −
 14 / ₹14,872 / −₹20,361. 2019–26 with the fixed rule 55 trades ≈ ₹60.8k with a drawdown of at least −₹21.9k vs the condor rulebook ₹1,16,843 / −₹5,523. VERDICT: like the
 month-start version, the IV filter does not carry over and a crash month with ordinary IV takes ≈ 8× the target. Double calendar (all versions: month start → 7 DTE /
 expiry, Monday 43 → 11, Monday 36 → 4; TP/SL grids; IV / VIX / 10-day filters) NOT ADOPTED. Do not re-test the double calendar unless the user asks.
+DOUBLE CALENDAR B – FILTER FITTED ON 2019–20, APPLIED TO 2021–26 (27-Nov-2026, user request: reverse walk-forward; TP 15% no stop, 36 → 4 DTE; features at entry: front /
+back IV, term (back − front IV), put skew, VIX, VIX 10-day change, 10/5-day move, rv20, VIX − RV, distance from the 50-DMA, strike width; every single-feature line on
+the 14 trades of 2019–20 (>= 8 kept) then applied unchanged to 2021–26; sheets 'B fit 1920 test 2126' / 'B features 2019-26' in DC_monday_entry_A43_B36.xlsx; n / net / max DD).
+Correlation of every feature with P&L is near zero in BOTH periods (|r| <= 0.35 in 2019–20, <= 0.13 in 2021–26). Best 2019–20 lines and what they did in 2021–26: rv20 <= 15.2
+8 / ₹9,453 / −₹5,900 → 43 / ₹44,480 / −₹16,837 (fails); VIX >= 13.9 → 32 / ₹25,881 / −₹13,076 (fails); 50-DMA >= −0.2% → −₹9,166; VIX − RV >= 0 → −₹15,578; front IV >= 13.9 → 28 / ₹35,209 /
+−₹5,547; back IV >= 13.06 11 / ₹12,542 / −₹7,685 → 35 / ₹55,694 / −₹5,547. The IV family is the only one that holds: FRONT IV >= 13 2019–20 11 / ₹12,542 / −₹7,685; 2021–26 35 /
+₹54,562 / −₹5,547; 2019–26 46 / ₹67,104 / −₹7,685 / 2 losing years (no filter 73 / ₹51,760 / −₹20,361). CAVEATS: the 2019–20 line is set by ONE trade (2003, COVID entry 17-Feb-2020,
+front IV 12.83 vs line 13); 2007 (Jun-2020, IV 28) −₹7,685 stays in; 8 of 22 2019–20 months untested (incl. Apr–Jun 2020); no stop. Versus the condor rulebook 2019–26 ₹1,16,843 /
+−₹5,523: ≈ ₹50k less with a deeper drawdown. Not adopted; the double calendar stays closed.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
