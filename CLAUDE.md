@@ -571,6 +571,13 @@ holiday; 10-day −3.22%, 5-day −2.09%, VIX 12.29 → no condor, PCS): sell 22
 rulebook (IC + DC if VIX >= 15 + PCS) 2021–26: 63 trades ₹1,52,360, 52 wins; max DD −₹7,675 (trade 67 −₹5,523 then trade 68 −₹2,152 in a row) – the old −₹5,523 no
 longer holds once Sep/Oct-2026 are included. Dec-2026 cycle: entry 16-Nov-2026, 10-day +9.62%, 5-day +2.48%, VIX 15.5 → put-spread month, candidate rule = DC; open.
 
+IC MONTHS vs DC 43 → 18 BY VIX (28-Nov-2026, user idea: replace the 300-pt IC with the DC when VIX > 15; DC fallback strike sets, TP 50% / 25% no stop; sheet 'IC months vs DC'
+in output/double_calendar/DC_43_18_fallback_strikes_2019_2026.xlsx; 2019–26, months where both priced; IC net vs DC50 / DC25). 300-PT IC, VIX > 15: only 4 months (May-2019 21.0, Dec-2021 15.2,
+Jul-2022 19.6, Nov-2022 18.8) – IC −₹1,178 vs DC50 −₹1,310 / DC25 +₹1,798, DC better in 2 of 4: no evidence either way. 300-pt IC, VIX <= 15: 15 months IC ₹34,668 (worst −₹3,731) vs DC50
+₹19,076 (worst −₹9,732, Aug-2025) / DC25 ₹24,831. 400-PT IC, VIX > 15: 13 months IC ₹45,627 (worst −₹1,986) vs DC50 ₹24,240; VIX <= 15: IC ₹22,195 vs DC −₹14,650. The 300-pt tier is the
+thin-credit tier, so VIX is mostly low there (17 of 21 months <= 15). VERDICT: no case for replacing any condor with the DC – the DC only beats the small 20Δ put spread in high-VIX
+PCS months. Not adopted; do not re-test.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
