@@ -479,6 +479,15 @@ B: 59 of 68. STOPS HURT in both (every SL 25/50% version loses or makes little: 
   debit; 2604 (Mar-2026 entry after the crash) has no B strikes. NEXT before any decision: 2019–20 out-of-sample run of B with the rule fixed in advance (TP 15%, no
   stop, front IV >= 12). Not adopted.
 
+DOUBLE CALENDAR B (36 → 4 DTE) 2019–20 OUT OF SAMPLE – FAILS (27-Nov-2026, user request; strike set dc30_w5_2019_2020, 852 Breeze calls; 14 of 22 cycles (1906, 1910,
+1912, 2004, 2005, 2006, 2008, 2010 no usable strikes); lot 75; sheets 'B 2019-20 …' in output/double_calendar/DC_monday_entry_A43_B36.xlsx; n / net / max DD / worst / losing
+years). RULE FIXED IN ADVANCE (TP 15%, no stop, front IV >= 12): 13 / −₹6,034 / −₹21,850 / −₹12,676 / 1 (2021–26: 42 / ₹66,784 / −₹5,547). No filter 14 / −₹4,264 / −₹20,361.
+Losers: 2003 (entry 17-Feb-2020, COVID crash, IV 12.8 – passes the filter) −₹12,676; 2007 (Jun-2020, IV 28.3) −₹7,685; 1908 (Aug-2019, IV 12.1) −₹5,900; the 11 others
++₹1.1k…+₹4.6k. Only IV >= 13 would have worked here (11 / ₹12,542 / −₹7,685) – a different line from 2021–26's 12, i.e. the line follows the sample. Hold to 4 DTE no TP/SL
+14 / ₹14,872 / −₹20,361. 2019–26 with the fixed rule 55 trades ≈ ₹60.8k with a drawdown of at least −₹21.9k vs the condor rulebook ₹1,16,843 / −₹5,523. VERDICT: like the
+month-start version, the IV filter does not carry over and a crash month with ordinary IV takes ≈ 8× the target. Double calendar (all versions: month start → 7 DTE /
+expiry, Monday 43 → 11, Monday 36 → 4; TP/SL grids; IV / VIX / 10-day filters) NOT ADOPTED. Do not re-test the double calendar unless the user asks.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
