@@ -1,0 +1,3 @@
+trade_id,entry_date,entry_time,expiry,sell_ce,buy_ce,sell_pe,buy_pe,qty_stockmock,ref_exit_date,ref_exit_reason,ref_pnl_pts,ref_pnl_rs,ref_note
+2609,2026-09-15,11:16,2026-10-27,24050,24350,23000,22700,,,,,,"generated; start strikes from NIFTY 23398, VIX 12.3"
+2610,2026-10-12,11:16,2026-11-23,23200,23500,22050,21750,,,,,,"generated; start strikes from NIFTY 22520, VIX 14.4"

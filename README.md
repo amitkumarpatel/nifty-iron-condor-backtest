@@ -1948,6 +1948,12 @@ CE 0.44Δ); Apr-2026 +₹20,493 still suspect. RULEBOOK 'PCS month and VIX >= 15
 2021–26 ₹1,53,577 / −₹5,523 (13 DC); VIX >= 14 ₹44,367 / −₹3,343 | ₹1,52,317 / −₹5,523; >= 16 ₹40,751 | ₹1,50,207 (base ₹13,005 / −₹5,281 | ₹1,03,880 / −₹5,523). PCS months with a DC
 price 34 of 41: VIX >= 15 20 → PCS ₹10,465 vs DC ₹89,621 (every DC a winner, smallest +₹365); VIX < 15 14 → PCS ₹4,546 vs DC ₹2,588. TP 25%: rulebook swap ₹35,909 | ₹1,42,539. CAVEATS: 4
 high-IV 2019–20 months got a 0.40–0.49Δ call (candidates centred on a 13% IV guess); 20 DC trades decide the rule; DC no stop. Not adopted yet – user's decision.
+OCT-2026 AND NOV-2026 EXPIRIES PRICED (28-Nov-2026, user request; trade set oct_nov26 (make_trades --from 2026-09 --to 2026-10), strike set d20_oct_nov26, 123 Breeze
+calls; NSE closes fetched to 27-Nov-2026; added as trades 68–69 to output/double_calendar/rulebook_IC_DC_PCS_2021_2026_trades.xlsx). Oct-2026 (entry Tue 15-Sep-2026, Mon
+holiday; 10-day −3.22%, 5-day −2.09%, VIX 12.29 → no condor, PCS): sell 22650 / buy 22450 PE, credit 26.70, STOP 28-Sep (NIFTY 23,119 → 22,780), −₹2,152 net. Nov-2026
+(entry Mon 12-Oct-2026; −2.35% / +0.44%, VIX 14.38 → PCS): sell 21500 / buy 21300 PE, credit 31.60, TARGET next day 13-Oct (NIFTY +1.6%), +₹934. With them the
+rulebook (IC + DC if VIX >= 15 + PCS) 2021–26: 63 trades ₹1,52,360, 52 wins; max DD −₹7,675 (trade 67 −₹5,523 then trade 68 −₹2,152 in a row) – the old −₹5,523 no
+longer holds once Sep/Oct-2026 are included. Dec-2026 cycle: entry 16-Nov-2026, 10-day +9.62%, 5-day +2.48%, VIX 15.5 → put-spread month, candidate rule = DC; open.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
