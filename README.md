@@ -1929,6 +1929,13 @@ fit on 2021–26 → front IV >= 11.7 → 2019–20 +₹937 (keeps COVID). VIX L
 'VIX >= 15 → DC, else PCS' (months without a DC price stay PCS): 2019–20 ₹25,173 / −₹5,281; 2021–26 ₹1,36,960 / −₹5,523; 2019–26 ₹1,62,133 / −₹5,523 (base ₹1,16,885 / −₹5,523); TP 25%
 ₹22,679 | ₹1,29,667. CAVEATS: 12 DC trades in 8 years; the line was read off these 21 months; 10 PCS months had no DC price (illiquid back month); the DC has no stop. Candidate rule for the
 shadow log; not adopted – user's decision.
+DC 43 → 18 IN EVERY MONTH WITH VIX > 15, 2019–26 (27-Nov-2026, user request; TP 50% no stop; VIX = close before the 43-DTE Monday; sheet 'VIX above 15 all months' in
+output/double_calendar/DC_43_18_vs_rulebook_2019_2026.xlsx). 45 months had VIX > 15; only 24+1 had a DC price (21 none – the ≈ 73-DTE back month did not trade at 11:16, common in
+high-VIX months). DC: 2019–26 25 / ₹98,245 / max DD −₹2,426 / worst −₹2,426 (Jun-2020) / 21 W–4 L / 8 targets / PF 13.96 / 0 losing years; 2019–20 6 / ₹7,937 / −₹2,426; 2021–26 19 / ₹90,307 /
+−₹1,717. BUT Apr-2026 (entry 16-Mar-2026 after the crash) +₹20,493 looks like a bad print: P&L +₹3.5k → +₹20.9k on 2-Apr with NIFTY flat, back-month 22750 PE 971 vs front 584 (√time ratio
+suggests ≈ 840) – without it 24 / ₹77,752. By rulebook month type (same months): condor months 11 → DC ₹23,748 vs IC ₹29,603 (DC worst −₹2,426, IC worst −₹3,654); PCS months 12 → DC ₹51,209 vs
+PCS ₹5,961; other 2 (May-2020 no rulebook data +₹2,794; Apr-2026 +₹20,493 suspect). DC with VIX <= 15: 32 / −₹31,426 / −₹34,622 / worst −₹18,583 / 5 losing years. VIX separates the DC's
+good and bad months in both periods; with VIX > 15 the IC is still a little better in condor months, the DC clearly better in PCS months. Crash month Apr-2020 (VIX 51.5) untestable.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
