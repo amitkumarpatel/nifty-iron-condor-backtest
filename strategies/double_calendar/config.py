@@ -21,7 +21,12 @@ STRIKE_SETS_DIR = DATA_DIR / STRATEGY / "strike_sets"     # data/double_calendar
 SHORT_DELTA = float(os.environ.get("DC_DELTA", 0.30))    # front-month delta of both strikes (Black-Scholes at 11:16)
 TP_PCT      = float(os.environ.get("DC_TP", 25))         # target, % of the net debit
 SL_PCT      = float(os.environ.get("DC_SL", 25))         # stop, % of the net debit
-EXIT_DTE    = int(os.environ.get("DC_EXIT_DTE", 7))      # time exit: front expiry − 7 calendar days (previous trading day if needed)
+EXIT_DTE    = os.environ.get("DC_EXIT_DTE", "7")         # time exit: front expiry − N calendar days (previous trading day if needed);
+#                                                           "fri1" = Friday of the week before the expiry week (4 DTE for Tuesday expiries),
+#                                                           "fri2" = the Friday a week earlier (11 DTE); previous trading day if a holiday
+ENTRY_WEEKS = int(os.environ.get("DC_ENTRY_WEEKS", 0))   # 0 = first trading day after the previous monthly expiry (version 1);
+#                                                           N = Monday N weeks before the expiry week (6 = 43 DTE like the condor, 5 = 36 DTE;
+#                                                           next trading day if a holiday) – user idea 27-Nov-2026
 STRIKE_SET  = os.environ.get("DC_STRIKE_SET", f"dc{int(round(SHORT_DELTA * 100))}")
 SEARCH_AROUND = 4                                         # candidate strikes each side of the Black-Scholes estimate (50-pt steps)
 

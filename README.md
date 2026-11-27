@@ -1855,6 +1855,22 @@ removes 1908 (11.9) and 2001 (10.7, a winner). Every IV line 11–14 is about eq
 VERDICT: the front-IV filter was fitted to 2021–26 (low-IV entries before falls) and does not carry over – in 2019–20 the big losses came from high-IV months. TP50 SL50
 loses out of sample. The only version positive in both periods is TP 15% no stop (2019–26 ≈ ₹91k, worst −₹25,313, DD ≈ −₹25k), still ≈ 4–5× the condor rulebook's
 drawdown (2019–26 ₹1,16,843 / −₹5,523; 2019–20 rulebook ₹12,963). DOUBLE CALENDAR NOT ADOPTED; do not re-test the front-IV filter.
+DOUBLE CALENDAR WITH A MONDAY ENTRY – A (43 → 11 DTE) AND B (36 → 4 DTE) (27-Nov-2026, user idea to cut the drawdown; DC_ENTRY_WEEKS = 6 / 5 = the Monday 6 / 5 weeks
+before the expiry week (43 / 36 DTE for Tuesday expiries, 45 / 38 for Thursday), exit 'fri2' / 'fri1' = the Friday two weeks / one week before the expiry week
+(11 / 4 DTE, Thursday expiries 13 / 6); ~30Δ front legs, same strikes in the next expiry; strike sets dc30_w6 / dc30_w5, 3,940 Breeze calls; output/double_calendar/
+DC_monday_entry_A43_B36.xlsx; n / net / max DD / worst / losing years). A: only 48 of 68 months testable (no back-month price at ≈ 73 DTE in 20, mostly 2021–23).
+B: 59 of 68. STOPS HURT in both (every SL 25/50% version loses or makes little: B TP25 SL25 −₹74,661 / −₹78,702). Best = small target, no stop:
+  B TP 15% no stop: no filter 59 / ₹56,024 / −₹13,821 / −₹13,076 (2603, Mar-2026 fall) / 2; front IV >= 12 42 / ₹66,784 / −₹5,547 / −₹5,547 (2208) / 1 (2022 −₹0.4k);
+    IV >= 12.5 / 13 / 13.5 / 14 / 15 ₹58,710 / ₹54,562 / ₹40,557 / ₹33,528 / ₹20,285, all DD −₹5,547 – a plateau from 12 up; IV >= 11.5 ₹61,957 / −₹13,076. VIX >= 13/14 worse
+    (−₹18.9k / −₹13.1k). The IV filter removes 2603 −₹13.1k (IV 11.8), 2303 −₹9.8k (11.2), 2310 −₹9.2k (10.3), 2512 −₹5.8k (11.0) and nine small winners.
+  B hold to 4 DTE, no TP/SL: 59 / ₹36,932 / −₹26,791; IV >= 12.5 37 / ₹54,025 / −₹12,175 / 0 losing years.
+  A TP 25% no stop: no filter 48 / ₹48,764 / −₹22,344 / −₹22,161 (2603); IV >= 13.5 23 / ₹45,908 / −₹14,452; IV >= 14 20 / ₹74,714 / −₹4,895; VIX >= 14 23 / ₹77,837 / −₹4,895 –
+    a CLIFF between 13.5 and 14 set by four trades (2404 −₹11.5k, 2503 −₹12.2k, 2411 −₹8.0k, 2501 −₹5.1k at IV 13.2–13.9); A TP 15% no stop IV >= 14 ₹45,297 / −₹4,895.
+  Versus month-start DC held to expiry (TP15 no stop ₹65,428 / −₹25,313; IV >= 12.5 TP50 SL50 ₹1,23,402 / −₹10,551, which FAILED 2019–20): B without a filter halves the
+  drawdown. Versus the condor rulebook (₹1,03,880 / −₹5,523): B TP15 no stop IV >= 12 has the same drawdown for ≈ ₹37k less; avg debit ≈ 237 pts ≈ ₹15.4k, a 15% target ≈ ₹2.3k.
+  CAVEATS: IV line and TP chosen on 2021–26; the month-start IV filter failed out of sample (2019–20 losers had HIGH IV); no stop = a calendar can lose more than its
+  debit; 2604 (Mar-2026 entry after the crash) has no B strikes. NEXT before any decision: 2019–20 out-of-sample run of B with the rule fixed in advance (TP 15%, no
+  stop, front IV >= 12). Not adopted.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give

@@ -24,13 +24,24 @@ def cycles(first="2021-01-01", last="2026-12-31"):
     """[(id, entry_day, front_expiry, back_expiry)]; id = front expiry YYMM."""
     ex = expiries(); out = []
     for prev, fr, bk in zip(ex, ex[1:], ex[2:]):
-        cal = load_calendar(prev + timedelta(days=1), fr)
+        start = prev + timedelta(days=1) if not C.ENTRY_WEEKS else fr - timedelta(days=fr.weekday() + 7 * C.ENTRY_WEEKS)
+        cal = load_calendar(start, fr)
         if not cal:
             continue
         e = cal[0]
         if pd.Timestamp(first).date() <= e <= pd.Timestamp(last).date():
             out.append((int(fr.strftime("%y%m")), e, fr, bk))
     return out
+
+
+def exit_day(fr, cal, exit_dte):
+    """Time-exit day: front expiry − exit_dte calendar days, or 'friN' = the Friday N weeks before the expiry week's Monday
+    (fri1 = Friday of the week before the expiry week; previous trading day if that Friday is a holiday)."""
+    x = str(exit_dte).lower()
+    if x.startswith("fri"):
+        f = fr - timedelta(days=fr.weekday() + 3 + 7 * (int(x[3:] or 1) - 1))
+        return max(d for d in cal if d <= f)
+    return time_exit_day(fr, cal, int(exit_dte))
 
 
 def years(day, expiry, t):
@@ -107,7 +118,7 @@ def run(row, tp=None, sl=None, exit_dte=None, detail=False):
     debit = sum(-p if q < 0 else p for (q, *_), p in zip(L, p0))      # long minus short
     qty = lot_size(fr)
     cal = load_calendar(e, fr)
-    tx = time_exit_day(fr, cal, exit_dte)
+    tx = exit_day(fr, cal, exit_dte)
     reason, val, xd, path = "TIME", None, tx, []
     for d in [c for c in cal if e <= c <= tx]:
         now = [price_at(key(x, k, o), d, C.CHECK_TIME)[0] for _, x, k, o in L]

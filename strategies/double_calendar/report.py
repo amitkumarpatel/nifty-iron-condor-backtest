@@ -38,7 +38,7 @@ def main():
     ap.add_argument("--name", default=C.STRIKE_SET)
     ap.add_argument("--tp", type=float, default=C.TP_PCT)
     ap.add_argument("--sl", type=float, default=C.SL_PCT)
-    ap.add_argument("--exit-dte", type=int, default=C.EXIT_DTE)
+    ap.add_argument("--exit-dte", default=C.EXIT_DTE, help="calendar days before front expiry, or fri")
     a = ap.parse_args()
     S = pd.read_csv(C.STRIKE_SETS_DIR / f"strikes_{a.name}.csv", parse_dates=["entry_date", "front_expiry", "back_expiry"])
     F = pd.DataFrame({r.id: features(r.entry_date) for r in S.itertuples()}).T
@@ -60,7 +60,7 @@ def main():
     R = pd.DataFrame(rows)
     by = T.groupby(pd.to_datetime(T.exit).dt.year).agg(trades=("net", "size"), net=("net", "sum"), worst=("net", "min")).round(0)
     C.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = C.OUTPUT_DIR / (f"DC_backtest_{a.name}.xlsx" if a.exit_dte == 7 else f"DC_backtest_{a.name}_x{a.exit_dte}.xlsx")
+    out = C.OUTPUT_DIR / (f"DC_backtest_{a.name}.xlsx" if str(a.exit_dte) == "7" else f"DC_backtest_{a.name}_x{a.exit_dte}.xlsx")
     with pd.ExcelWriter(out) as w:
         pd.DataFrame({"Read me": [
             "Double calendar (NIFTY, 1 lot): first trading day after the previous monthly expiry at 11:16, sell the front-month ~30Δ call and put, "

@@ -5,7 +5,7 @@ import argparse
 import pandas as pd
 
 from strategies.double_calendar import config as C
-from strategies.double_calendar.engine import cycles, candidates, pick, leg, key, cache_file
+from strategies.double_calendar.engine import exit_day, cycles, candidates, pick, leg, key, cache_file
 from shared.calendar import load_calendar, time_exit_day
 from shared.pricing import candles
 
@@ -56,7 +56,7 @@ def main():
     ap.add_argument("--from", dest="first", default="2021-01-01")
     ap.add_argument("--to", dest="last", default="2026-12-31")
     ap.add_argument("--name", default=None, help="strike set name (default DC_STRIKE_SET, e.g. dc30 / dc30_2019_2020)")
-    ap.add_argument("--exit-dte", type=int, default=C.EXIT_DTE)
+    ap.add_argument("--exit-dte", default=C.EXIT_DTE, help="calendar days before front expiry, or fri")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     name = a.name or C.STRIKE_SET
@@ -87,7 +87,7 @@ def main():
             print("  no usable strikes", cid); continue
         rows.append(dict(id=cid, entry_date=e, front_expiry=fr, back_expiry=bk, ce=p["CE"][0], pe=p["PE"][0],
                          ce_delta=p["CE"][1], pe_delta=p["PE"][1]))
-        tx = time_exit_day(fr, load_calendar(e, fr), a.exit_dte)
+        tx = exit_day(fr, load_calendar(e, fr), a.exit_dte)
         days = [d for d in load_calendar(e, fr) if e <= d <= tx]
         for x in (fr, bk):
             for opt, k in (("CE", p["CE"][0]), ("PE", p["PE"][0])):
