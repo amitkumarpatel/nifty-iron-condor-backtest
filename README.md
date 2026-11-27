@@ -1907,6 +1907,19 @@ PRACTICAL VERSION (decided on the 43-DTE Monday when the PCS would be entered): 
 DC ₹14,185 (all 7 won). CAVEATS: the 2019–20 gain rests on ONE month – COVID 2003 (front IV 12.83, VIX 13.6 at 43 DTE) sits just below both lines; with it in, 2019–20 is worse
 than the PCS. 2021–26 gain (+₹8–13k over 6 years ≈ ₹1.5–2k/yr) is steady across lines. The DC has no stop and can lose more than its ≈ ₹15k debit; the PCS's max loss is fixed
 (≈ ₹11k). Candidate for the SHADOW LOG only (note front IV / VIX in PCS months and what DC B would do); not adopted – user's decision.
+DOUBLE CALENDAR 43 → 18 DTE, SAME TIMING AS THE CONDOR, 2019–26 (27-Nov-2026, user request; DC_ENTRY_WEEKS=6 (condor Monday), exit 18 DTE; strike sets dc30_w6 /
+dc30_w6_2019_2020 (411 Breeze calls); only 48 of 68 months 2021–26 and 9 of 22 in 2019–20 testable – the ≈ 73-DTE back month had no 11:16 price in the rest;
+output/double_calendar/DC_43_18_vs_rulebook_2019_2026.xlsx; n / net / max DD / worst). STOPS HURT again (TP25 SL25 48 / ₹7,159 / −₹49,375). DC ALONE, no filter: TP 25% no stop
+2021–26 48 / ₹55,190 / −₹19,373 / −₹18,583 (2603, Mar-2026); 2019–20 9 / ₹2,662 / −₹7,382 (2003 COVID); TP 50% no stop ₹66,553 / −₹18,743 | ₹266 / −₹7,382. VIX >= 14 (close before entry):
+TP 25% no stop 23 / ₹81,940 / −₹1,717 | 7 / ₹7,009 / −₹3,343; front IV >= 14 20 / ₹82,249 / −₹1,717 | 6 / ₹10,352 / −₹2,426; at 13.5 the 2021–26 DD is back to −₹12k…−₹14k (2404 IV 13.9 −₹12.0k,
+2503 13.7 −₹8.5k, 2501 13.6 −₹7.7k) – cliff. SAME MONTHS AS THE RULEBOOK (TP 25% no stop, 2019–26): condor months 31 → IC ₹89,254 vs DC ₹40,008 (DC worst −₹12,035); put-spread months 21 →
+PCS ₹10,009 vs DC ₹29,414 (DC worst −₹7,382, COVID 2003); 5-day-skip months 3 → DC −₹34,857 (2603 −₹18,583). SWAP PCS → DC 43 → 18 in the PCS months (same Monday decision; months without a DC
+price stay PCS; rulebook base 2019–20 ₹13,005 / −₹5,281, 2021–26 ₹1,03,880 / −₹5,523): TP 50% no stop, always 21 DC: ₹13,942 / −₹9,368 | ₹1,37,047 / −₹5,523 | 2019–26 ₹1,50,989 / −₹9,368;
+VIX >= 14 14 DC: ₹20,801 / −₹5,281 | ₹1,35,699 / −₹5,523 | ₹1,56,500 / −₹5,523; VIX >= 15 12 DC: ₹1,62,133 / −₹5,523; VIX >= 13.5 2019–20 DD −₹9,368 (2003 COVID VIX 13.8, DC −₹7,382 vs PCS
++₹1,489; 1904 VIX 14.9 −₹3,343). TP 25% no stop: always ₹1,36,290 / −₹9,368; VIX >= 14 ₹1,46,713 / −₹5,523. 2 pts slippage on each of the 4 extra fills: −₹1.2–3.2k per period. CAVEATS: 10 of 31
+PCS months have no DC price (illiquid back month = real execution risk); the VIX line again sits just above the COVID month; DC has no stop (lost −₹18.6k in Mar-2026, a skip month) while the
+PCS loss is capped (≈ ₹11k). CONCLUSION OF THE IC / DC / PCS STUDY: condor months → IC (clearly better than DC); 5-day-skip months → no trade (DC loses); put-spread months → PCS (capped,
+tested) or DC 43 → 18 (more profit in 2021–26 every version, 2019–20 depends on the COVID month) – user's decision; candidate for the shadow log.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
