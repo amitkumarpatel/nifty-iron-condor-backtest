@@ -1920,6 +1920,15 @@ VIX >= 14 14 DC: ₹20,801 / −₹5,281 | ₹1,35,699 / −₹5,523 | ₹1,56,5
 PCS months have no DC price (illiquid back month = real execution risk); the VIX line again sits just above the COVID month; DC has no stop (lost −₹18.6k in Mar-2026, a skip month) while the
 PCS loss is capped (≈ ₹11k). CONCLUSION OF THE IC / DC / PCS STUDY: condor months → IC (clearly better than DC); 5-day-skip months → no trade (DC loses); put-spread months → PCS (capped,
 tested) or DC 43 → 18 (more profit in 2021–26 every version, 2019–20 depends on the COVID month) – user's decision; candidate for the shadow log.
+PUT SPREAD OR DC 43 → 18 IN THE PCS MONTHS – ENTRY FILTER (27-Nov-2026, user request; the 21 PCS months with a DC price (6 in 2019–20, 15 in 2021–26); DC TP 50% no stop; features at
+the 43-DTE Monday; output/double_calendar/PCS_or_DC43_filter_in_PCS_months.xlsx; gain = DC − PCS in the months sent to the DC). DC always: 2019–20 +₹937 | 2021–26 +₹33,167. Correlation
+with the DC advantage: front IV 0.48, VIX 0.47, VIX 10-day change 0.51, others weak. Fit on 2019–20 → best VIX >= 15.45 / front IV >= 13.43 → 2021–26 9 DC +₹33,080, every DC month a winner;
+fit on 2021–26 → front IV >= 11.7 → 2019–20 +₹937 (keeps COVID). VIX LADDER (close before the PCS Monday): >= 14 4 DC +₹7,795 (1904 −₹3,343) | 10 DC +₹31,819; >= 14.5 4 +₹7,795 | 9 +₹33,080;
+>= 15 3 DC +₹12,168 (all win) | 9 DC +₹33,080 (worst DC +₹365); >= 16–17 2 +₹10,455 | 8 +₹29,709; >= 18 1 | 6 +₹24,269. Plateau 15–17. VIX < 15 months sent to PCS include every DC loser:
+2003 COVID (13.75, DC −₹7,382), 1904 (14.94, −₹3,343), 2411 (13.2, −₹4,708), 2310 (10.8, −₹2,758), 2312, 2107 – and one big DC winner (2401, 12.5, +₹8,440 vs PCS +₹564). WHOLE RULEBOOK with
+'VIX >= 15 → DC, else PCS' (months without a DC price stay PCS): 2019–20 ₹25,173 / −₹5,281; 2021–26 ₹1,36,960 / −₹5,523; 2019–26 ₹1,62,133 / −₹5,523 (base ₹1,16,885 / −₹5,523); TP 25%
+₹22,679 | ₹1,29,667. CAVEATS: 12 DC trades in 8 years; the line was read off these 21 months; 10 PCS months had no DC price (illiquid back month); the DC has no stop. Candidate rule for the
+shadow log; not adopted – user's decision.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
