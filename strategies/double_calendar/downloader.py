@@ -5,7 +5,7 @@ import argparse
 import pandas as pd
 
 from strategies.double_calendar import config as C
-from strategies.double_calendar.engine import exit_day, cycles, candidates, pick, leg, key, cache_file
+from strategies.double_calendar.engine import exit_day, cycles, candidates, pick, leg, key, cache_file, fallback_strikes, front_iv
 from shared.calendar import load_calendar, time_exit_day
 from shared.pricing import candles
 
@@ -78,6 +78,38 @@ def main():
             todo += [(leg(bk, k, opt), [e]) for k in ks[:3] if not cache_file(leg(bk, k, opt).key, e).exists()]
     print(f"{len(todo)} back-month candidate calls" + (" (after 1a)" if a.dry_run else ""))
     calls += fetch(todo, a.dry_run)
+    # 1c) fallback: for a side with no usable candidate, entry-day prices of the 100-pt strikes inside FALLBACK_DELTA (front, then back
+    #     for the strikes whose front price gives a delta inside the band)
+    if C.FALLBACK:
+        from shared.options_math import bs, implied_vol
+        from shared.pricing import price_at
+        from strategies.double_calendar.engine import spot, years
+        need = []
+        for c in cyc:
+            p = pick(c, fallback=False)
+            if p:
+                continue
+            cid, e, fr, bk = c
+            _, _, cand = candidates(c)
+            fb = fallback_strikes(c, {o: front_iv(c, ks, o) for o, ks in cand.items()})
+            need.append((c, fb))
+        todo = [(leg(c[2], k, o), [c[1]]) for c, fb in need for o, ks in fb.items() for k in ks if not cache_file(leg(c[2], k, o).key, c[1]).exists()]
+        print(f"fallback: {len(need)} cycles; {len(todo)} front-month calls")
+        calls += fetch(todo, a.dry_run)
+        todo = []
+        lo, hi = C.FALLBACK_DELTA
+        for c, fb in need:
+            cid, e, fr, bk = c
+            s, T = spot(e), years(e, fr, C.ENTRY_TIME)
+            for o, ks in fb.items():
+                for k in ks:
+                    pf, qf, _ = price_at(key(fr, k, o), e, C.ENTRY_TIME)
+                    v = implied_vol(pf, s, k, T, o) if (pf and qf in ("EXACT", "FFILL")) else None
+                    if (v and lo <= abs(bs(s, k, T, v, o)[1]) <= hi) or (a.dry_run and not v):
+                        if not cache_file(leg(bk, k, o).key, e).exists():
+                            todo.append((leg(bk, k, o), [e]))
+        print(f"fallback: {len(todo)} back-month calls" + (" (upper bound in a dry run)" if a.dry_run else ""))
+        calls += fetch(todo, a.dry_run)
     # 2) pick and download the four legs to the time exit
     rows, todo2 = [], []
     for c in cyc:
@@ -86,7 +118,7 @@ def main():
         if not p:
             print("  no usable strikes", cid); continue
         rows.append(dict(id=cid, entry_date=e, front_expiry=fr, back_expiry=bk, ce=p["CE"][0], pe=p["PE"][0],
-                         ce_delta=p["CE"][1], pe_delta=p["PE"][1]))
+                         ce_delta=p["CE"][1], pe_delta=p["PE"][1], note=" ".join(f"{o} {p[o][4]}" for o in ("CE", "PE") if p[o][4])))
         tx = exit_day(fr, load_calendar(e, fr), a.exit_dte)
         days = [d for d in load_calendar(e, fr) if e <= d <= tx]
         for x in (fr, bk):

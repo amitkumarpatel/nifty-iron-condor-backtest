@@ -78,25 +78,61 @@ def candidates(cyc):
     return s, T, out
 
 
-def pick(cyc):
-    """{opt: (strike, front delta)} nearest SHORT_DELTA with a usable 11:16 price in BOTH expiries; None if a side fails."""
+def fallback_strikes(cyc, iv=None):
+    """{opt: [100-pt strikes whose Black-Scholes front delta (at iv, default 15%) is roughly inside FALLBACK_DELTA]}."""
+    cid, e, fr, bk = cyc
+    s = spot(e); T = years(e, fr, C.ENTRY_TIME); lo, hi = C.FALLBACK_DELTA
+    out = {}
+    for opt in ("CE", "PE"):
+        v = (iv or {}).get(opt) or 0.15
+        grid = range(int(s * 0.8) // C.FALLBACK_STEP * C.FALLBACK_STEP, int(s * 1.2), C.FALLBACK_STEP)
+        out[opt] = [k for k in grid if lo - 0.04 <= abs(bs(s, k, T, v, opt)[1]) <= hi + 0.04]
+    return out
+
+
+def front_iv(cyc, ks, opt):
+    """Average IV of the priced front-month candidates of one side (None if none priced)."""
+    cid, e, fr, bk = cyc
+    s = spot(e); T = years(e, fr, C.ENTRY_TIME); v = []
+    for k in ks:
+        p, q, _ = price_at(key(fr, k, opt), e, C.ENTRY_TIME)
+        x = implied_vol(p, s, k, T, opt) if (p and q in ("EXACT", "FFILL")) else None
+        if x:
+            v.append(x)
+    return sum(v) / len(v) if v else None
+
+
+def _rows(cyc, ks, opt, s, T, band=None):
+    cid, e, fr, bk = cyc
+    rows = []
+    for k in ks:
+        pf, qf, _ = price_at(key(fr, k, opt), e, C.ENTRY_TIME)
+        pb, qb, _ = price_at(key(bk, k, opt), e, C.ENTRY_TIME)
+        if pf and pb and qf in ("EXACT", "FFILL") and qb in ("EXACT", "FFILL") and pb > pf:
+            v = implied_vol(pf, s, k, T, opt)
+            if v:
+                d = abs(bs(s, k, T, v, opt)[1])
+                if band is None or band[0] <= d <= band[1]:
+                    rows.append((abs(d - C.SHORT_DELTA), k, d, pf, pb))
+    return rows
+
+
+def pick(cyc, fallback=None):
+    """{opt: (strike, front delta, front px, back px, note)} nearest SHORT_DELTA with a usable 11:16 price in BOTH expiries;
+    with the fallback, a failing side may use a 100-pt strike inside FALLBACK_DELTA. None if a side still fails."""
+    fallback = C.FALLBACK if fallback is None else fallback
     cid, e, fr, bk = cyc
     s, T, cand = candidates(cyc)
+    fb = fallback_strikes(cyc, {o: front_iv(cyc, ks, o) for o, ks in cand.items()}) if fallback else {}
     res = {}
     for opt, ks in cand.items():
-        rows = []
-        for k in ks:
-            pf, qf, _ = price_at(key(fr, k, opt), e, C.ENTRY_TIME)
-            pb, qb, _ = price_at(key(bk, k, opt), e, C.ENTRY_TIME)
-            if pf and pb and qf in ("EXACT", "FFILL") and qb in ("EXACT", "FFILL") and pb > pf:
-                v = implied_vol(pf, s, k, T, opt)
-                if v:
-                    d = abs(bs(s, k, T, v, opt)[1])
-                    rows.append((abs(d - C.SHORT_DELTA), k, d, pf, pb))
+        rows, note = _rows(cyc, ks, opt, s, T), ""
+        if not rows and fallback:
+            rows, note = _rows(cyc, fb[opt], opt, s, T, C.FALLBACK_DELTA), "fallback"
         if not rows:
             return None
         _, k, d, pf, pb = min(rows)
-        res[opt] = (k, round(d, 4), pf, pb)
+        res[opt] = (k, round(d, 4), pf, pb, note)
     return res
 
 

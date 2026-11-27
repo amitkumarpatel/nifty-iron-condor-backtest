@@ -1936,6 +1936,18 @@ high-VIX months). DC: 2019–26 25 / ₹98,245 / max DD −₹2,426 / worst −�
 suggests ≈ 840) – without it 24 / ₹77,752. By rulebook month type (same months): condor months 11 → DC ₹23,748 vs IC ₹29,603 (DC worst −₹2,426, IC worst −₹3,654); PCS months 12 → DC ₹51,209 vs
 PCS ₹5,961; other 2 (May-2020 no rulebook data +₹2,794; Apr-2026 +₹20,493 suspect). DC with VIX <= 15: 32 / −₹31,426 / −₹34,622 / worst −₹18,583 / 5 losing years. VIX separates the DC's
 good and bad months in both periods; with VIX > 15 the IC is still a little better in condor months, the DC clearly better in PCS months. Crash month Apr-2020 (VIX 51.5) untestable.
+DC 43 → 18 WITH A STRIKE FALLBACK, 2019–26 (27-Nov-2026, user request). DATA CHECK: NSE F&O bhavcopy (archives.nseindia.com, fo<DDMMMYYYY>bhav.csv.zip) for 13-May-2019, 15-Jun-2020,
+8-Feb-2021, 17-Nov-2020 – every far-month strike Breeze had no candles for shows 0 contracts traded; the ≈ 73-DTE month trades on round strikes (500s, some 100s). Paid 1-min vendors
+record the same trades – the gaps are real illiquidity, not a Breeze gap. FALLBACK (strategies/double_calendar, DC_FALLBACK=1, FALLBACK_DELTA 0.20–0.40, FALLBACK_STEP 100): a side with
+no usable candidate moves to the nearest-30Δ 100-pt strike priced (EXACT/FFILL) in both months at 11:16; downloader fetches those back-month prices (666 Breeze calls). Testable months
+57 → 81 of 90 (2021–26 65 of 68: 2212, 2301 still none; 2019–20 16 of 22); 11 trades on a fallback strike, 13 more months now priced on an ordinary candidate. Strike sets
+dc30_w6_fb / dc30_w6_fb_2019_2020; output/double_calendar/DC_43_18_fallback_strikes_2019_2026.xlsx. TP 50% no stop (n / net / max DD / worst / losing years): ALL 2019–26 81 / ₹1,08,615 /
+−₹23,504 / −₹18,583 (2603) / 0; fallback trades 11 / ₹30,387 / worst −₹1,805. VIX > 15: 2019–20 12 / ₹30,780 / −₹2,426; 2021–26 29 / ₹1,00,493 / −₹8,392 (May-2022, a 5-day-skip month) /
+0; 2019–26 41 / ₹1,31,273 / −₹8,392 / PF 6.61. VIX <= 15: 40 / −₹22,658 / −₹30,700 / 3 losing years. Apr-2020 (COVID, VIX 51.5) now testable: DC +₹8,349 (target in 2 days, PE fallback 9000,
+CE 0.44Δ); Apr-2026 +₹20,493 still suspect. RULEBOOK 'PCS month and VIX >= 15 → DC, else PCS': 2019–20 ₹42,464 / −₹5,281 (7 DC, incl. Apr-2020 +₹8,349 where the PCS was untestable);
+2021–26 ₹1,53,577 / −₹5,523 (13 DC); VIX >= 14 ₹44,367 / −₹3,343 | ₹1,52,317 / −₹5,523; >= 16 ₹40,751 | ₹1,50,207 (base ₹13,005 / −₹5,281 | ₹1,03,880 / −₹5,523). PCS months with a DC
+price 34 of 41: VIX >= 15 20 → PCS ₹10,465 vs DC ₹89,621 (every DC a winner, smallest +₹365); VIX < 15 14 → PCS ₹4,546 vs DC ₹2,588. TP 25%: rulebook swap ₹35,909 | ₹1,42,539. CAVEATS: 4
+high-IV 2019–20 months got a 0.40–0.49Δ call (candidates centred on a 13% IV guess); 20 DC trades decide the rule; DC no stop. Not adopted yet – user's decision.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
