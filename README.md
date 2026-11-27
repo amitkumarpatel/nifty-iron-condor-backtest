@@ -1888,6 +1888,14 @@ Correlation of every feature with P&L is near zero in BOTH periods (|r| <= 0.35 
 ₹54,562 / −₹5,547; 2019–26 46 / ₹67,104 / −₹7,685 / 2 losing years (no filter 73 / ₹51,760 / −₹20,361). CAVEATS: the 2019–20 line is set by ONE trade (2003, COVID entry 17-Feb-2020,
 front IV 12.83 vs line 13); 2007 (Jun-2020, IV 28) −₹7,685 stays in; 8 of 22 2019–20 months untested (incl. Apr–Jun 2020); no stop. Versus the condor rulebook 2019–26 ₹1,16,843 /
 −₹5,523: ≈ ₹50k less with a deeper drawdown. Not adopted; the double calendar stays closed.
+DOUBLE CALENDAR B vs THE CONDOR RULEBOOK, MONTH BY MONTH (27-Nov-2026, user question; DC B = Monday 36 → 4 DTE, TP 15% no stop; rulebook = IC variant 3 + 20Δ PCS;
+joined on the expiry month; output/double_calendar/DC_B_vs_IC_rulebook_by_month.xlsx). Common months: 2021–26 54 → both win 40, rulebook win / DC lose 5, rulebook lose / DC
+win 6, both lose 3, P&L correlation 0.16; 2019–20 13 → both win 11, both lose 1 (1908), rulebook win / DC lose 1 (2003 COVID: PCS +₹1,489, DC −₹12,676). Most months BOTH
+win; the losses fall in different months: DC's big losses came in months the rulebook won or sat out (2303 IC +₹3,476 / DC −₹9,783; 2512 IC +₹5,298 / DC −₹5,830; 2603
+rulebook skipped by the 5-day filter / DC −₹13,076; 2003; 2007 skipped / DC −₹7,685); rulebook losers where DC won are small (2108, 2112, 2201, 2309, 2407, 2411: DC +₹0.9–2.5k).
+Both lost in 1908, 2211, 2310 (DC −₹9,166), 2508. Condor months 2021–26 (33): IC ₹88,474 vs DC ₹44,465. Put-spread months (21): DC ₹21,018 vs PCS ₹10,195, but 2019–20 (10) DC
+−₹2,620 vs PCS +₹6,355 and DC worst −₹9.2k vs PCS −₹1.9k → do not swap the PCS for a DC. Running BOTH (2 positions, ≈ 2× capital; DD in month order): 2021–26 rulebook ₹1,03,880 /
+−₹5,523; + DC B ₹1,59,904 / −₹13,076; + DC B IV>=13 ₹1,58,443 / −₹6,246; 2019–20 rulebook ₹13,005 / −₹5,281; + DC B ₹8,741 / −₹21,770; + DC B IV>=13 ₹25,547 / −₹9,672. Not adopted.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
