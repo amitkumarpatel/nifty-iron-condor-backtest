@@ -507,6 +507,18 @@ Both lost in 1908, 2211, 2310 (DC −₹9,166), 2508. Condor months 2021–26 (3
 −₹2,620 vs PCS +₹6,355 and DC worst −₹9.2k vs PCS −₹1.9k → do not swap the PCS for a DC. Running BOTH (2 positions, ≈ 2× capital; DD in month order): 2021–26 rulebook ₹1,03,880 /
 −₹5,523; + DC B ₹1,59,904 / −₹13,076; + DC B IV>=13 ₹1,58,443 / −₹6,246; 2019–20 rulebook ₹13,005 / −₹5,281; + DC B ₹8,741 / −₹21,770; + DC B IV>=13 ₹25,547 / −₹9,672. Not adopted.
 
+PUT SPREAD vs DOUBLE CALENDAR IN THE CONDOR-SKIPPED MONTHS (27-Nov-2026, user request: pick the DC in some non-condor months with a filter, drawdown ≈ the IC's;
+DC B = Monday 36 → Friday 4 DTE, ~30Δ, TP 15%, no stop; output/double_calendar/PCS_vs_DC_in_condor_skipped_months.xlsx; whole rulebook net / DD (month order) 2019–20 | 2021–26;
+base ₹13,005 / −₹5,281 | ₹1,03,880 / −₹5,523). DC in EVERY PCS month: ₹4,030 / −₹15,919 | ₹1,14,703 / −₹10,658; DC in the 5-day-skip months: ₹5,320 / −₹9,672 | ₹94,421 / −₹13,076 – no.
+SWAP PCS → DC WHEN FRONT IV >= 13 (DC's own entry, 36 DTE): ₹20,313 / −₹4,487 (7 DC) | ₹1,17,376 / −₹5,780 (15 DC); 0.5-pt slippage on the 4 extra fills ₹19,263 | ₹1,15,946 /
+−₹5,980. Plateau 13–14.5 in both periods (2021–26 ₹1,09.6–1,17.4k, DD −₹5,780 everywhere); 12.5 lets the COVID month in (2019–20 ₹6,149 / −₹14,662). Walk-forward: best line fitted on
+2019–20 alone (back IV >= 13.03) → 2021–26 ₹1,15,395 / −₹5,780 (holds); best fitted on 2021–26 alone (VIX − RV <= 2.9, ₹1,23,955 / −₹5,523) → 2019–20 −₹1,622 / −₹16,647 (fails).
+PRACTICAL VERSION (decided on the 43-DTE Monday when the PCS would be entered): VIX close >= 14 → no PCS, enter DC B the next Monday; else PCS: ₹20,313 / −₹4,487 (7) | ₹1,11,919 /
+−₹5,780 (12); VIX >= 13.5 2019–20 ₹6,149 / −₹14,662. In the swapped months 2021–26 PCS ₹7,662 (worst −₹1,891) vs DC ₹21,158 (worst −₹5,547, 2208; 2202 −₹4,133); 2019–20 PCS ₹6,877 vs
+DC ₹14,185 (all 7 won). CAVEATS: the 2019–20 gain rests on ONE month – COVID 2003 (front IV 12.83, VIX 13.6 at 43 DTE) sits just below both lines; with it in, 2019–20 is worse
+than the PCS. 2021–26 gain (+₹8–13k over 6 years ≈ ₹1.5–2k/yr) is steady across lines. The DC has no stop and can lose more than its ≈ ₹15k debit; the PCS's max loss is fixed
+(≈ ₹11k). Candidate for the SHADOW LOG only (note front IV / VIX in PCS months and what DC B would do); not adopted – user's decision.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
