@@ -1971,8 +1971,14 @@ worst −₹3,052; by VIX <12 ₹789, 12–13 −₹2,897, 13–14 ₹1,858, 14�
 (% of debit): on the 19 trades the rule uses (PCS months, VIX >= 15) stops of 75–200% NEVER fire (all 19 won, worst +₹365); on all 81 DC months 75 / 100 / 125% fire 5 / 3 / 1 times
 (₹99.4k / ₹99.4k / ₹106.9k vs ₹1,08,615 no stop; Mar-2026 −₹18,583 unchanged – it crossed −100% only at the end); 50% costs ₹37k. 'Exit when NIFTY closes 0–3% beyond a sold
 strike' cuts the rule trades to ₹15–62k (exits recoverers); 4% = no change. VERDICT: C (no trade when VIX < 15) is simpler, same profit, smaller drawdown; a 100%-of-debit
-stop is free insurance on the rule trades (caps the 'lose more than the debit' case). ITEM 3b (VIX-centred DC strike search, DC_IV_GUESS=vix, code built) – download
-blocked by a Breeze login error 28-Nov; pending. Nothing adopted – user's decision.
+stop is free insurance on the rule trades (caps the 'lose more than the debit' case). ITEM 3b done – see the next entry. Nothing adopted – user's decision.
+ITEM 3b – VIX-CENTRED DC STRIKE SEARCH (28-Nov-2026, after the ICICIdirect maintenance; DC_IV_GUESS=vix: candidates centred with India VIX instead of a fixed 13% IV; strike sets
+dc30_w6_fbv / dc30_w6_fbv_2019_2020, 273 Breeze calls; sheets 'Item 3b …' in output/double_calendar/rulebook_improvements_low_vix_pcs_and_dc_stop.xlsx). 20 months changed strikes; every pick
+now inside 0.24–0.37Δ (old: 5 legs at 0.40–0.49Δ in high-VIX months). DC 43 → 18, TP 50%: the 19 trades the rule uses (PCS months, VIX >= 15) ₹81,272 → ₹73,939, still 19 of 19
+winners (worst +₹365); all 81 DC months ₹1,08,615 → ₹76,537 (2506 ₹13,856 → ₹4,161, 2604 suspect print ₹20,493 → ₹7,696, 2406 ₹7,570 → ₹2,512; 2410 −₹7,891 → +₹254, 2205 −₹8,392 → −₹5,490).
+Whole rulebook (2019–20 | 2021–26 | 2019–26, net / DD): C = IC + DC(VIX >= 15) + no trade below 15 ₹34,077 / −₹1,986 | ₹1,43,188 / −₹5,523 | ₹1,77,265 / −₹5,523 (old strikes ₹1,84,598);
+B (PCS below 15) ₹1,79,143 / −₹7,675; now (IC + PCS) ₹1,15,668 / −₹7,675. 100%-of-debit stop: no change. VERDICT: the VIX ≥ 15 DC result holds with properly centred ~30Δ strikes –
+about ₹7k less, same drawdown, all rule trades still winners; use the VIX-centred search (and its lower numbers) for any adoption. Nothing adopted – user's decision.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
