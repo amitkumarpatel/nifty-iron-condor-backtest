@@ -6,7 +6,7 @@
 :root{
   --bg:#f3f6f7; --surface:#ffffff; --ink:#16212b; --muted:#56636f; --line:#d6dde2; --line-soft:#e7ecef;
   --accent:#0d6b66; --accent-soft:#dff0ed; --gain:#1b7a45; --loss:#b3261e; --warn:#8f5f00; --warn-soft:#fbf1dc;
-  --orig:#8b97a3; --best:#3f7fa6; --filter:#0d6b66;
+  --orig:#8b97a3; --best:#3f7fa6; --filter:#0d6b66; --rulec:#c2571a;
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
@@ -16,14 +16,14 @@
     color-scheme:dark;
     --bg:#0f151b; --surface:#161f28; --ink:#e2e8ed; --muted:#99a5b0; --line:#2b3642; --line-soft:#212b35;
     --accent:#4fbfb3; --accent-soft:#16312f; --gain:#56c48d; --loss:#f07a70; --warn:#e2b458; --warn-soft:#2e2615;
-    --orig:#6f7c89; --best:#7fb3d6; --filter:#4fbfb3;
+    --orig:#6f7c89; --best:#7fb3d6; --filter:#4fbfb3; --rulec:#f0a35e;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0f151b; --surface:#161f28; --ink:#e2e8ed; --muted:#99a5b0; --line:#2b3642; --line-soft:#212b35;
   --accent:#4fbfb3; --accent-soft:#16312f; --gain:#56c48d; --loss:#f07a70; --warn:#e2b458; --warn-soft:#2e2615;
-  --orig:#6f7c89; --best:#7fb3d6; --filter:#4fbfb3;
+  --orig:#6f7c89; --best:#7fb3d6; --filter:#4fbfb3; --rulec:#f0a35e;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);margin:0}
@@ -70,7 +70,10 @@ svg.chart{display:block;width:100%;min-width:560px;height:auto}
 .line{fill:none;stroke-width:2;stroke-linejoin:round}
 .line.orig{stroke:var(--orig);stroke-dasharray:5 4}
 .line.best{stroke:var(--best)}
-.line.filter{stroke:var(--filter);stroke-width:2.6}
+.line.filter{stroke:var(--filter);stroke-width:2}
+.line.rulec{stroke:var(--rulec);stroke-width:2.8}
+.dot.rulec{fill:var(--rulec)} .endlab.rulec{fill:var(--rulec);font-weight:600}
+.legend .r i{border-color:var(--rulec);border-top-width:3px}
 .dot.orig{fill:var(--orig)} .dot.best{fill:var(--best)} .dot.filter{fill:var(--filter)}
 .endlab.filter{fill:var(--filter);font-weight:500} .endlab.best{fill:var(--best)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:400 .8rem/1.4 var(--mono);color:var(--muted)}
@@ -114,43 +117,45 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <section aria-labelledby="h-verdict">
   <div class="sec-head">
     <span class="eyebrow">The short version</span>
-    <h2 id="h-verdict">Trade only calm months, and widen the hedge to 400 points when the premium is rich</h2>
-    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. The chart below is the condor alone.</p>
+    <h2 id="h-verdict">A condor in calm months, a double calendar in skipped months with VIX ≥ 15, otherwise nothing</h2>
+    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. The chart below shows it in orange.</p>
   </div>
   <div class="verdict">
-    <div><span class="k">Net P&amp;L, forward-test rule</span><span class="v good">₹90,667</span><span class="s">37 trades · earlier rule ₹69,855 on 45</span></div>
-    <div><span class="k">Max drawdown</span><span class="v">−₹5,523</span><span class="s">earlier rule −₹7,527 · no filter −₹11,860</span></div>
+    <div><span class="k">Net P&amp;L, adopted rulebook 2021–26</span><span class="v good">₹1,43,188</span><span class="s">50 trades (37 condors + 13 double calendars) · condor alone ₹90,667 · earlier rule ₹69,855</span></div>
+    <div><span class="k">Max drawdown</span><span class="v">−₹5,523</span><span class="s">same as the condor alone · earlier rule −₹7,527 · no filter −₹11,860 · plan for more live</span></div>
     <div><span class="k">Largest possible loss, one trade</span><span class="v">≈ ₹13,600</span><span class="s">400-pt condor at lot 65 · 2.7% of ₹5L</span></div>
   </div>
   <figure>
     <div class="legend" aria-hidden="true">
       <span class="o"><i></i>No filter (300-pt, every month)</span>
       <span class="b"><i></i>Earlier rule (300-pt, 10-day move within ±2.5%)</span>
-      <span class="f"><i></i>Forward-test rule (400-pt when rich, else 300-pt)</span>
+      <span class="f"><i></i>Condor rule alone (400-pt when rich, else 300-pt)</span>
+      <span class="r"><i></i>Adopted rulebook: condor + rule C double calendar</span>
     </div>
     <div class="chart-scroll">
-<svg viewBox="0 0 760 300" role="img" aria-labelledby="eqTitle eqDesc" class="chart"><title id="eqTitle">Cumulative net P&amp;L</title><desc id="eqDesc">Cumulative net profit after costs by exit date for three rule sets, January 2021 to September 2026. No filter ends at 50.9 thousand rupees, the earlier rule at 69.9 thousand, the forward-test rule at 90.7 thousand.</desc>
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="eqTitle eqDesc" class="chart"><title id="eqTitle">Cumulative net P&amp;L</title><desc id="eqDesc">Cumulative net profit after costs by exit date for four rule sets, January 2021 to September 2026. No filter ends at 50.9 thousand rupees, the earlier rule at 69.9 thousand, the condor rule alone at 90.7 thousand, and the adopted rulebook with rule C (condor plus double calendar when VIX is 15 or more) at 143.2 thousand.</desc>
 <line class="zero" x1="64" x2="642" y1="243.3" y2="243.3"/><text class="ylab" x="56" y="247.3" text-anchor="end">₹0k</text>
-<line class="grid" x1="64" x2="642" y1="197.8" y2="197.8"/><text class="ylab" x="56" y="201.8" text-anchor="end">₹20k</text>
-<line class="grid" x1="64" x2="642" y1="152.4" y2="152.4"/><text class="ylab" x="56" y="156.4" text-anchor="end">₹40k</text>
-<line class="grid" x1="64" x2="642" y1="106.9" y2="106.9"/><text class="ylab" x="56" y="110.9" text-anchor="end">₹60k</text>
-<line class="grid" x1="64" x2="642" y1="61.5" y2="61.5"/><text class="ylab" x="56" y="65.5" text-anchor="end">₹80k</text>
-<line class="grid" x1="64" x2="642" y1="16.0" y2="16.0"/><text class="ylab" x="56" y="20.0" text-anchor="end">₹100k</text>
+<line class="grid" x1="64" x2="642" y1="186.5" y2="186.5"/><text class="ylab" x="56" y="190.5" text-anchor="end">₹40k</text>
+<line class="grid" x1="64" x2="642" y1="129.7" y2="129.7"/><text class="ylab" x="56" y="133.7" text-anchor="end">₹80k</text>
+<line class="grid" x1="64" x2="642" y1="72.8" y2="72.8"/><text class="ylab" x="56" y="76.8" text-anchor="end">₹120k</text>
+<line class="grid" x1="64" x2="642" y1="16.0" y2="16.0"/><text class="ylab" x="56" y="20.0" text-anchor="end">₹160k</text>
 <line class="tick" x1="64.0" x2="64.0" y1="266" y2="271"/><text class="xlab" x="111.8" y="286" text-anchor="middle">2021</text>
 <line class="tick" x1="160.3" x2="160.3" y1="266" y2="271"/><text class="xlab" x="208.1" y="286" text-anchor="middle">2022</text>
 <line class="tick" x1="256.7" x2="256.7" y1="266" y2="271"/><text class="xlab" x="304.4" y="286" text-anchor="middle">2023</text>
 <line class="tick" x1="353.0" x2="353.0" y1="266" y2="271"/><text class="xlab" x="401.0" y="286" text-anchor="middle">2024</text>
 <line class="tick" x1="449.6" x2="449.6" y1="266" y2="271"/><text class="xlab" x="497.4" y="286" text-anchor="middle">2025</text>
 <line class="tick" x1="545.9" x2="545.9" y1="266" y2="271"/><text class="xlab" x="593.7" y="286" text-anchor="middle">2026</text>
-<path class="line orig" d="M66.0,243.3 H73.2 V241.0 H80.6 V236.0 H89.8 V222.8 H97.2 V216.4 H104.6 V221.2 H113.8 V212.4 H121.2 V214.6 H130.2 V226.8 H137.8 V231.0 H144.7 V224.8 H154.4 V226.2 H161.8 V223.5 H169.2 V219.4 H178.4 V216.2 H185.8 V223.8 H193.2 V234.3 H202.4 V229.6 H209.8 V225.5 H217.2 V237.6 H226.4 V232.2 H233.8 V231.1 H241.2 V239.4 H250.4 V231.7 H265.2 V223.9 H273.3 V216.0 H281.5 V208.1 H289.2 V210.3 H298.4 V204.4 H305.8 V212.9 H315.0 V207.6 H322.4 V208.0 H329.8 V202.6 H339.0 V199.6 H345.6 V216.1 H353.8 V221.3 H363.0 V217.6 H370.1 V217.8 H377.0 V208.9 H387.0 V206.9 H394.4 V209.8 H401.7 V212.6 H411.0 V209.3 H418.4 V208.3 H427.6 V206.3 H435.0 V209.9 H442.3 V208.6 H451.6 V214.1 H459.0 V202.9 H466.3 V208.4 H473.7 V199.5 H482.9 V209.0 H490.3 V203.6 H499.6 V188.8 H506.9 V193.7 H515.6 V180.9 H523.3 V170.0 H530.9 V163.0 H539.9 V151.0 H546.8 V141.5 H554.9 V130.6 H563.9 V149.9 H578.9 V141.7 H587.9 V130.6 H595.5 V120.8 H602.9 V115.2 H612.1 V127.7 H620.1"/>
-<path class="line best" d="M66.0,243.3 H80.6 V238.2 H89.8 V225.1 H97.2 V218.7 H113.8 V209.9 H121.2 V212.0 H144.7 V205.8 H154.4 V207.2 H178.4 V204.1 H185.8 V211.7 H209.8 V207.5 H233.8 V206.5 H241.2 V214.8 H265.2 V207.0 H273.3 V199.1 H281.5 V191.2 H298.4 V185.3 H305.8 V193.8 H315.0 V188.5 H322.4 V188.9 H339.0 V185.9 H345.6 V202.4 H363.0 V198.7 H370.1 V198.9 H377.0 V190.0 H387.0 V188.0 H394.4 V190.9 H401.7 V193.8 H411.0 V190.4 H418.4 V189.4 H427.6 V187.5 H442.3 V186.2 H459.0 V175.0 H473.7 V166.1 H490.3 V160.7 H499.6 V145.9 H506.9 V150.8 H515.6 V138.0 H530.9 V131.0 H539.9 V119.0 H546.8 V109.5 H554.9 V98.6 H587.9 V87.4 H595.5 V77.6 H602.9 V72.0 H612.1 V84.6 H620.1"/>
-<path class="line filter" d="M66.0,243.3 H89.8 V225.5 H97.2 V216.9 H121.2 V219.2 H144.7 V210.9 H154.4 V212.3 H178.4 V208.1 H209.8 V204.0 H233.8 V202.5 H241.2 V210.8 H265.2 V200.8 H273.3 V192.9 H281.5 V184.9 H305.8 V193.4 H315.0 V188.1 H322.4 V188.3 H339.0 V185.4 H363.0 V181.7 H377.5 V168.3 H387.0 V166.3 H401.7 V169.8 H418.4 V168.0 H427.6 V165.9 H442.3 V164.6 H459.0 V148.8 H473.7 V139.9 H490.3 V131.7 H499.6 V112.1 H506.9 V117.0 H515.6 V104.2 H530.9 V97.2 H539.9 V85.2 H546.8 V75.7 H554.9 V64.8 H588.1 V46.3 H595.5 V32.7 H602.9 V24.7 H612.1 V37.3 H620.1"/>
-<circle class="dot orig" cx="620.1" cy="127.7" r="3.5"/><text class="endlab orig" x="628.1" y="131.7">₹50.9k</text>
-<circle class="dot best" cx="620.1" cy="84.6" r="3.5"/><text class="endlab best" x="628.1" y="88.6">₹69.9k</text>
-<circle class="dot filter" cx="620.1" cy="37.3" r="3.5"/><text class="endlab filter" x="628.1" y="41.3">₹90.7k</text>
+<path class="line orig" d="M66.0,243.3 H73.2 V241.9 H80.6 V238.7 H89.8 V230.5 H97.2 V226.5 H104.6 V229.5 H113.8 V224.0 H121.2 V225.4 H130.2 V233.0 H137.8 V235.6 H144.7 V231.7 H154.4 V232.6 H161.8 V230.9 H169.2 V228.4 H178.4 V226.4 H185.8 V231.1 H193.2 V237.7 H202.4 V234.7 H209.8 V232.2 H217.2 V239.7 H226.4 V236.4 H233.8 V235.7 H241.2 V240.9 H250.4 V236.1 H265.2 V231.2 H273.3 V226.2 H281.5 V221.3 H289.2 V222.7 H298.4 V219.0 H305.8 V224.3 H315.0 V221.0 H322.4 V221.2 H329.8 V217.9 H339.0 V216.0 H345.6 V226.3 H353.8 V229.6 H363.0 V227.2 H370.1 V227.4 H377.0 V221.8 H387.0 V220.6 H394.4 V222.4 H401.7 V224.1 H411.0 V222.1 H418.4 V221.4 H427.6 V220.2 H435.0 V222.4 H442.3 V221.6 H451.6 V225.1 H459.0 V218.1 H466.3 V221.5 H473.7 V215.9 H482.9 V221.9 H490.3 V218.5 H499.6 V209.2 H506.9 V212.3 H515.6 V204.3 H523.3 V197.5 H530.9 V193.1 H539.9 V185.6 H546.8 V179.7 H554.9 V172.9 H563.9 V184.9 H578.9 V179.8 H587.9 V172.9 H595.5 V166.7 H602.9 V163.2 H612.1 V171.1 H620.1"/>
+<path class="line best" d="M66.0,243.3 H80.6 V240.1 H89.8 V231.9 H97.2 V227.9 H113.8 V222.4 H121.2 V223.7 H144.7 V219.9 H154.4 V220.7 H178.4 V218.8 H185.8 V223.6 H209.8 V220.9 H233.8 V220.3 H241.2 V225.5 H265.2 V220.6 H273.3 V215.7 H281.5 V210.7 H298.4 V207.1 H305.8 V212.4 H315.0 V209.1 H322.4 V209.3 H339.0 V207.4 H345.6 V217.7 H363.0 V215.4 H370.1 V215.6 H377.0 V210.0 H387.0 V208.7 H394.4 V210.6 H401.7 V212.4 H411.0 V210.2 H418.4 V209.6 H427.6 V208.4 H442.3 V207.6 H459.0 V200.6 H473.7 V195.1 H490.3 V191.7 H499.6 V182.4 H506.9 V185.5 H515.6 V177.5 H530.9 V173.1 H539.9 V165.6 H546.8 V159.7 H554.9 V152.9 H587.9 V145.9 H595.5 V139.7 H602.9 V136.2 H612.1 V144.1 H620.1"/>
+<path class="line filter" d="M66.0,243.3 H89.8 V232.2 H97.2 V226.8 H121.2 V228.2 H144.7 V223.1 H154.4 V223.9 H178.4 V221.3 H209.8 V218.7 H233.8 V217.8 H241.2 V223.0 H265.2 V216.7 H273.3 V211.8 H281.5 V206.8 H305.8 V212.1 H315.0 V208.8 H322.4 V208.9 H339.0 V207.1 H363.0 V204.8 H377.5 V196.4 H387.0 V195.2 H401.7 V197.4 H418.4 V196.2 H427.6 V194.9 H442.3 V194.1 H459.0 V184.2 H473.7 V178.7 H490.3 V173.6 H499.6 V161.3 H506.9 V164.4 H515.6 V156.4 H530.9 V152.0 H539.9 V144.5 H546.8 V138.6 H554.9 V131.7 H588.1 V120.2 H595.5 V111.7 H602.9 V106.7 H612.1 V114.6 H620.1"/>
+<path class="line rulec" d="M66.0,243.3 H72.7 V233.2 H80.6 V231.5 H89.8 V220.4 H97.2 V215.1 H104.6 V214.5 H121.2 V215.9 H144.7 V210.8 H154.5 V211.7 H161.6 V203.1 H168.7 V195.2 H178.5 V192.6 H181.4 V185.2 H202.5 V180.7 H209.8 V178.2 H217.2 V172.8 H226.5 V171.2 H233.8 V170.3 H241.2 V175.5 H265.2 V169.2 H273.4 V164.2 H281.6 V159.3 H305.8 V164.6 H315.1 V161.3 H322.5 V161.4 H339.1 V159.6 H363.1 V157.3 H370.2 V151.2 H377.6 V142.8 H387.1 V141.5 H394.2 V138.0 H401.8 V140.2 H418.5 V139.1 H427.7 V137.7 H442.5 V136.9 H459.1 V127.1 H473.8 V121.5 H483.1 V110.2 H490.5 V105.1 H499.7 V92.8 H507.1 V95.9 H515.8 V87.9 H531.1 V83.5 H540.0 V76.0 H546.9 V70.1 H555.1 V63.2 H579.1 V57.1 H588.3 V45.5 H595.7 V37.1 H603.1 V32.0 H612.3 V39.9 H620.1"/>
+<circle class="dot orig" cx="620.1" cy="171.1" r="3.5"/><text class="endlab orig" x="628.1" y="175.1">₹50.9k</text>
+<circle class="dot best" cx="620.1" cy="144.1" r="3.5"/><text class="endlab best" x="628.1" y="148.1">₹69.9k</text>
+<circle class="dot filter" cx="620.1" cy="114.6" r="3.5"/><text class="endlab filter" x="628.1" y="118.6">₹90.7k</text>
+<circle class="dot rulec" cx="620.1" cy="39.9" r="3.5"/><text class="endlab rulec" x="628.1" y="43.9">₹143.2k</text>
 </svg>
     </div>
-    <figcaption>Cumulative net P&amp;L after costs, stepped at each trade's exit date. Lot size per expiry (75 → 50 from the Jul-2021 expiry → 25 → 75 → 65).</figcaption>
+    <figcaption>Cumulative net P&amp;L after costs, stepped at each trade's exit date, 2021–26. The adopted rulebook (orange) is the condor plus a double calendar in the months the condor skips with VIX ≥ 15 (13 trades in these years, all won); its drawdown is the same −₹5,523 as the condor's. Lot size per expiry (75 → 50 from the Jul-2021 expiry → 25 → 75 → 65).</figcaption>
   </figure>
 </section>
 
@@ -463,26 +468,26 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <section aria-labelledby="h-results">
   <div class="sec-head">
     <span class="eyebrow">Results · 2021–26</span>
-    <h2 id="h-results">Six rule sets side by side</h2>
-    <p>Variants 3 to 6 use the same ±2% move limit and the same credit test. They differ only in the hedge width. Variant 3 is the one being forward tested. All columns include the 29-Oct corrections.</p>
+    <h2 id="h-results">Seven rule sets side by side</h2>
+    <p>Variants 3 to 6 use the same ±2% move limit and the same credit test. They differ only in the hedge width. Variant 3 is the condor of the adopted rulebook; the last column adds rule C (double calendar in skipped months with VIX ≥ 15) and is what is forward tested from 28 Nov 2026. All columns include the 29-Oct corrections.</p>
   </div>
   <div class="tbl">
     <table>
-      <thead><tr><th></th><th class="n">1 · No<br>filter</th><th class="n">2 · Earlier<br>rule ±2.5%</th><th class="n hlc">3 · 400-pt<br>when rich</th><th class="n">4 · 500-pt<br>on all</th><th class="n">5 · 500-pt<br>when rich</th><th class="n">6 · 600-pt<br>when rich</th></tr></thead>
+      <thead><tr><th></th><th class="n">1 · No<br>filter</th><th class="n">2 · Earlier<br>rule ±2.5%</th><th class="n">3 · 400-pt<br>when rich</th><th class="n">4 · 500-pt<br>on all</th><th class="n">5 · 500-pt<br>when rich</th><th class="n">6 · 600-pt<br>when rich</th><th class="n hlc">Adopted · 3<br>+ rule C</th></tr></thead>
       <tbody>
-        <tr><td class="lbl">Credit ≥ 45%</td><td class="n">300</td><td class="n">300</td><td class="n hlc">400</td><td class="n">500</td><td class="n">500</td><td class="n">600</td></tr>
-        <tr><td class="lbl">Credit 40–45%</td><td class="n">300</td><td class="n">300</td><td class="n hlc">300</td><td class="n">500</td><td class="n">300</td><td class="n">300</td></tr>
-        <tr><td class="lbl">Credit below 40%</td><td class="n">300</td><td class="n">300</td><td class="n hlc">skip</td><td class="n">skip</td><td class="n">skip</td><td class="n">skip</td></tr>
-        <tr><td class="lbl">Trades</td><td class="n">66</td><td class="n">45</td><td class="n hlc">37</td><td class="n">37</td><td class="n">37</td><td class="n">37</td></tr>
-        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹50,851</td><td class="n">₹69,855</td><td class="n hlc"><b>₹90,667</b></td><td class="n">₹1,16,055</td><td class="n">₹1,06,462</td><td class="n">₹1,22,477</td></tr>
-        <tr><td class="lbl">Max drawdown</td><td class="n neg">−₹11,860</td><td class="n neg">−₹7,527</td><td class="n neg hlc"><b>−₹5,523</b></td><td class="n neg">−₹9,515</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td></tr>
-        <tr><td class="lbl">Worst trade</td><td class="n neg">−₹8,529</td><td class="n neg">−₹7,243</td><td class="n neg hlc">−₹5,523</td><td class="n neg">−₹9,515</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td></tr>
-        <tr><td class="lbl">Winners / losers</td><td class="n">42 / 24</td><td class="n">33 / 12</td><td class="n hlc">29 / 8</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n">30 / 7</td></tr>
-        <tr><td class="lbl">Win rate</td><td class="n">64%</td><td class="n">73%</td><td class="n hlc">78%</td><td class="n">81%</td><td class="n">81%</td><td class="n">81%</td></tr>
-        <tr><td class="lbl">Profit factor</td><td class="n">1.71</td><td class="n">3.32</td><td class="n hlc">5.94</td><td class="n">4.88</td><td class="n">6.81</td><td class="n">7.63</td></tr>
-        <tr><td class="lbl">Losing years</td><td class="n">1</td><td class="n">1</td><td class="n hlc">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
-        <tr><td class="lbl">With 0.5-pt slippage per leg</td><td class="n">₹36,371</td><td class="n">₹59,995</td><td class="n hlc">₹82,307</td><td class="n">₹1,07,695</td><td class="n">₹98,102</td><td class="n">₹1,14,117</td></tr>
-        <tr><td class="lbl">Largest possible loss,<br>rich-credit trade (lot 65)</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹10,000</td><td class="n hlc">≈ ₹13,600</td><td class="n">≈ ₹18,800</td><td class="n">≈ ₹17,900</td><td class="n">≈ ₹22,500</td></tr>
+        <tr><td class="lbl">Credit ≥ 45%</td><td class="n">300</td><td class="n">300</td><td class="n">400</td><td class="n">500</td><td class="n">500</td><td class="n">600</td><td class="n hlc">400</td></tr>
+        <tr><td class="lbl">Credit 40–45%</td><td class="n">300</td><td class="n">300</td><td class="n">300</td><td class="n">500</td><td class="n">300</td><td class="n">300</td><td class="n hlc">300</td></tr>
+        <tr><td class="lbl">Credit below 40%</td><td class="n">300</td><td class="n">300</td><td class="n">skip</td><td class="n">skip</td><td class="n">skip</td><td class="n">skip</td><td class="n hlc">rule C</td></tr>
+        <tr><td class="lbl">Trades</td><td class="n">66</td><td class="n">45</td><td class="n">37</td><td class="n">37</td><td class="n">37</td><td class="n">37</td><td class="n hlc">50</td></tr>
+        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹50,851</td><td class="n">₹69,855</td><td class="n">₹90,667</td><td class="n">₹1,16,055</td><td class="n">₹1,06,462</td><td class="n">₹1,22,477</td><td class="n hlc"><b>₹1,43,188</b></td></tr>
+        <tr><td class="lbl">Max drawdown</td><td class="n neg">−₹11,860</td><td class="n neg">−₹7,527</td><td class="n neg">−₹5,523</td><td class="n neg">−₹9,515</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td><td class="n neg hlc"><b>−₹5,523</b></td></tr>
+        <tr><td class="lbl">Worst trade</td><td class="n neg">−₹8,529</td><td class="n neg">−₹7,243</td><td class="n neg">−₹5,523</td><td class="n neg">−₹9,515</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td><td class="n neg hlc">−₹5,523</td></tr>
+        <tr><td class="lbl">Winners / losers</td><td class="n">42 / 24</td><td class="n">33 / 12</td><td class="n">29 / 8</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n hlc">42 / 8</td></tr>
+        <tr><td class="lbl">Win rate</td><td class="n">64%</td><td class="n">73%</td><td class="n">78%</td><td class="n">81%</td><td class="n">81%</td><td class="n">81%</td><td class="n hlc">84%</td></tr>
+        <tr><td class="lbl">Profit factor</td><td class="n">1.71</td><td class="n">3.32</td><td class="n">5.94</td><td class="n">4.88</td><td class="n">6.81</td><td class="n">7.63</td><td class="n hlc">8.8</td></tr>
+        <tr><td class="lbl">Losing years</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n hlc">0</td></tr>
+        <tr><td class="lbl">With 0.5-pt slippage per leg</td><td class="n">₹36,371</td><td class="n">₹59,995</td><td class="n">₹82,307</td><td class="n">₹1,07,695</td><td class="n">₹98,102</td><td class="n">₹1,14,117</td><td class="n hlc">≈ ₹1,31,900</td></tr>
+        <tr><td class="lbl">Largest possible loss,<br>rich-credit trade (lot 65)</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹13,600</td><td class="n">≈ ₹18,800</td><td class="n">≈ ₹17,900</td><td class="n">≈ ₹22,500</td><td class="n hlc">≈ ₹13,600 condor · DC stop at its debit (avg ≈ ₹12,900)</td></tr>
       </tbody>
     </table>
   </div>
