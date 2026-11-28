@@ -599,6 +599,11 @@ Whole rulebook (2019–20 | 2021–26 | 2019–26, net / DD): C = IC + DC(VIX >=
 B (PCS below 15) ₹1,79,143 / −₹7,675; now (IC + PCS) ₹1,15,668 / −₹7,675. 100%-of-debit stop: no change. VERDICT: the VIX ≥ 15 DC result holds with properly centred ~30Δ strikes –
 about ₹7k less, same drawdown, all rule trades still winners; use the VIX-centred search (and its lower numbers) for any adoption. Nothing adopted – user's decision.
 
+DC IN THE 5-DAY-SKIP MONTHS WITH VIX > 15 (28-Nov-2026, user question; VIX-centred DC 43 → 18, TP 50%). Seven 5-day-skip months 2019–26; three had VIX > 15: Nov-2019 (1912, VIX 15.9,
+no DC price), Jun-2020 (2007, VIX 30.8, +₹3,828), May-2022 (2205, VIX 17.7, −₹5,490; old strikes −₹8,392; NIFTY 17,675 → 16,411, down at every check from day 2). The four low-VIX
+skips lost as DCs (2501 −₹7,736, 2503 −₹8,538, 2603 −₹18,583; 2110 +₹5,185). Adding the DC in high-VIX skip months: 2019–26 ₹1,77,265 → ₹1,75,603 (2019–20 +₹3.8k, 2021–26 −₹5.5k),
+DD unchanged −₹5,523. VERDICT: no – keep the 5-day skip as no trade in every month (2 priced cases, net −₹1.7k). Dec-2026 (VIX 15.5) is also a skip month → no trade.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.

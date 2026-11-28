@@ -1979,6 +1979,10 @@ winners (worst +₹365); all 81 DC months ₹1,08,615 → ₹76,537 (2506 ₹13,
 Whole rulebook (2019–20 | 2021–26 | 2019–26, net / DD): C = IC + DC(VIX >= 15) + no trade below 15 ₹34,077 / −₹1,986 | ₹1,43,188 / −₹5,523 | ₹1,77,265 / −₹5,523 (old strikes ₹1,84,598);
 B (PCS below 15) ₹1,79,143 / −₹7,675; now (IC + PCS) ₹1,15,668 / −₹7,675. 100%-of-debit stop: no change. VERDICT: the VIX ≥ 15 DC result holds with properly centred ~30Δ strikes –
 about ₹7k less, same drawdown, all rule trades still winners; use the VIX-centred search (and its lower numbers) for any adoption. Nothing adopted – user's decision.
+DC IN THE 5-DAY-SKIP MONTHS WITH VIX > 15 (28-Nov-2026, user question; VIX-centred DC 43 → 18, TP 50%). Seven 5-day-skip months 2019–26; three had VIX > 15: Nov-2019 (1912, VIX 15.9,
+no DC price), Jun-2020 (2007, VIX 30.8, +₹3,828), May-2022 (2205, VIX 17.7, −₹5,490; old strikes −₹8,392; NIFTY 17,675 → 16,411, down at every check from day 2). The four low-VIX
+skips lost as DCs (2501 −₹7,736, 2503 −₹8,538, 2603 −₹18,583; 2110 +₹5,185). Adding the DC in high-VIX skip months: 2019–26 ₹1,77,265 → ₹1,75,603 (2019–20 +₹3.8k, 2021–26 −₹5.5k),
+DD unchanged −₹5,523. VERDICT: no – keep the 5-day skip as no trade in every month (2 priced cases, net −₹1.7k). Dec-2026 (VIX 15.5) is also a skip month → no trade.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
