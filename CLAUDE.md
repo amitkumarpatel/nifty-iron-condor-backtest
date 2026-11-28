@@ -46,6 +46,13 @@ Used by the forward-test skill only – `backtest.py` defaults stay the earlier 
   decision 29-Oct-2026): 2 lots ≈ ₹22k max loss = 4.4–7.4% of ₹3–5L (2019–20 PCS DD −₹10.6k at 2 lots); revisit at the 6–12-month review. Tools: `filter`
   prints the 5-day move and the PCS verdict; `strikes` prices the 200/300 put spreads when the condor is skipped; `check` handles a
   journal row with empty CE legs; template has structure, move_5d_pct, pcs_credit_200/300_pts.
+- RULE C (ADOPTED 28-Nov-2026, user's decision; README §1b; `FWD_DC_*`): in a month the condor skips – 5-day-filter skip → no trade; else India VIX (close
+  before entry) >= 15 → DOUBLE CALENDAR (sell the expiry month's ~30Δ CE + PE, buy the same strikes in the next monthly expiry; TP +50% / SL −100% of the
+  debit; far-month bid-ask <= 3% of mid else a 0.20–0.40Δ round strike; none → 20Δ/200 PCS fallback); VIX < 15 → NO TRADE (PCS shadow-logged). Backtest
+  2019–26 ₹1,77,265 / DD −₹5,523 (old IC + PCS ₹1,15,668 / −₹7,675); 19 DC trades, all won – paper-trade it. Monitoring added the same day (improvements 1, 6, 7):
+  journal columns vix_entry / nifty_entry / margin_rs / back_expiry / exit_bidask_*; `ic_tools.py fills` (slippage vs mid, return on margin) and `account`
+  (closed trades, drawdown vs the ₹15,000-per-lot review line `FWD_DD_REVIEW_RS`, average slippage vs 0.5 pt, margins); `check` prints the account line and
+  handles DC rows; `strikes` prints the NIFTY level check (22,500, warn at ±20%, `FWD_LEVEL_*`) and prices the DC from NSE's two chains. Chat edition rebuilt.
 - NOTE: the earlier rule (300-pt IC whenever |move| <= 2.5%) is the SHADOW LOG – record every month what it would have done.
 - USER DECISIONS: 11-Oct-2026 one ±2% limit for all widths (was ±1.5% for 300-pt); 12-Oct-2026 first "variant 5 and 6 in place of variant 3", then the same
   day "finalise version 6" → 600-pt only on rich months (500-pt can be logged again via FWD_WIDE_WIDTHS = [500, 600]). Do not re-open

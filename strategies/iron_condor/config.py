@@ -51,6 +51,30 @@ FWD_PCS_ALT_WIDTHS      = [300]   # priced and logged only
 FWD_PCS_RISE_PCT        = 2.5     # 5-day check applies after a 10-day rise above this
 FWD_PCS_MIN_5D_PCT      = 1.0     # ... and then needs the last 5 days > +1%
 FWD_PCS_TP_FRACTION     = 0.50
+# ---- RULE C (ADOPTED 28-Nov-2026, user's decision; README section 1b / 7): what to do in a month the condor rule skips ----
+#   5-day filter says skip (10-day rise > FWD_PCS_RISE_PCT and last 5 days <= FWD_PCS_MIN_5D_PCT) -> no trade (unchanged)
+#   else India VIX (close before entry) >= FWD_DC_MIN_VIX -> DOUBLE CALENDAR: sell the expiry month's ~FWD_DC_DELTA call and put, buy the
+#        same strikes in the next monthly expiry; target +FWD_DC_TP_FRACTION / stop -FWD_DC_SL_FRACTION of the debit; 15:16 check incl.
+#        the entry day; time exit at front expiry - EXIT_DTE. Strikes: nearest FWD_DC_DELTA with a fair price in BOTH months (far-month
+#        bid-ask <= FWD_DC_MAX_SPREAD_PCT of mid), else another strike inside FWD_DC_DELTA_BAND; if none -> the put spread above (fallback)
+#   else (VIX < FWD_DC_MIN_VIX) -> no trade (the put spread is shadow-logged)
+# Backtest 2019-26 (VIX-centred strikes): 2019-20 Rs 34,077 / DD -1,986; 2021-26 Rs 1,43,188 / -5,523; 2019-26 Rs 1,77,265 / -5,523 (old rule Rs 1,15,668 / -7,675).
+FWD_DC_MIN_VIX          = 15.0
+FWD_DC_DELTA            = 0.30
+FWD_DC_DELTA_BAND       = (0.20, 0.40)
+FWD_DC_TP_FRACTION      = 0.50
+FWD_DC_SL_FRACTION      = 1.00
+FWD_DC_MAX_SPREAD_PCT   = 3.0     # liquidity gate: a far-month leg with bid-ask wider than this % of its mid fails
+# ---- forward-test monitoring (28-Nov-2026, user request: improvements 1, 6, 7) - warnings and logging only ----
+# NIFTY level check (improvement 7): widths and credit lines were judged near FWD_LEVEL_REF_NIFTY (README section 7, % widths entry);
+# `strikes` warns when NIFTY is FWD_LEVEL_REVIEW_PCT or more away -> re-check widths / credit lines.
+FWD_LEVEL_REF_NIFTY     = 22500
+FWD_LEVEL_REVIEW_PCT    = 20.0
+# Account guard (improvement 6): capital per lot and a pause-and-review line on the account drawdown (closed trades plus the open
+# trade's mark). Rs 15,000 = 10% of Rs 1.5L - proposed 28-Nov-2026, the user may change it.
+FWD_CAPITAL_PER_LOT     = 150000
+FWD_DD_REVIEW_RS        = 15000
+FWD_BACKTEST_SLIP_PTS   = 0.5     # slippage per leg per fill the backtest comparisons assume (the journal's real slippage is compared)
 def _frac(v):                # IC_TP=40 or 0.4 -> 0.40
     v = float(v)
     return v / 100 if v > 1 else v

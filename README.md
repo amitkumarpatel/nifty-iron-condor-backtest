@@ -71,6 +71,17 @@ Order of checks each day: stop-loss → target → time exit.
 
 ## 1b. Forward-test rule set (400-point condor when credit is rich – switched back from 600 on 18-Oct-2026)
 
+**RULE C – adopted 28-Nov-2026 (user's decision) for the months the condor rule skips.** 5-day-filter months (10-day rise > +2.5% and last 5 days
+≤ +1%) → no trade (unchanged). Otherwise India VIX (close before entry) **≥ 15 → double calendar**: sell the expiry month's ~30Δ call and put,
+buy the same strikes in the next monthly expiry, target +50% / stop −100% of the debit, 15:16 check incl. the entry day, time exit at the front
+expiry − 18 days, 1 lot; strikes = nearest 30Δ whose far-month bid-ask is ≤ 3% of mid, else another 0.20–0.40Δ strike (usually a round 500/100);
+none → the 20Δ/200 put spread (fallback). **VIX < 15 → no trade** (the put spread is shadow-logged). Config `FWD_DC_*`; tools `filter` (VIX + rule C
+verdict), `strikes` (prices the double calendar from NSE's two chains), `check` (DC rows), `fills`, `account`. Backtest 2019–26 (VIX-centred strikes):
+₹1,77,265 / max DD −₹5,523 (2019–20 ₹34,077 / −₹1,986; 2021–26 ₹1,43,188 / −₹5,523) vs IC + put spread ₹1,15,668 / −₹7,675. Caveats: 19 double-calendar
+trades decide it (all won), far-month fills untested live, the stop never fired in the backtest. Also from 28-Nov-2026 (improvements 1, 6, 7):
+journal columns `vix_entry`, `nifty_entry`, `margin_rs`, `back_expiry`, `exit_bidask_*`; account drawdown review line ₹15,000 per lot
+(`FWD_DD_REVIEW_RS`); NIFTY level check vs 22,500 at ±20% (`FWD_LEVEL_*`). Section 7 has the tests behind it.
+
 This is the version being paper traded from the October-2026 cycle. It adds a credit test and wider hedges
 to the rules of §1. Everything not listed here (Monday 11:16 entry, ~30-delta sold strikes, next-month expiry,
 one check a day at 15:16, stop at 100% of credit, time exit at expiry − 18 days, 1 lot, fallback strikes) is

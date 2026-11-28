@@ -1,6 +1,6 @@
 ---
 name: nifty-ic-chat
-description: Monthly forward test (paper trading) of Amit's NIFTY iron condor rulebook, for Claude chat and mobile – no repository or internet needed. Use whenever the user mentions the iron condor, IC, forward test, paper trade, the 10-day filter, the entry at 11:16, the 15:16 check, target/stop/time exit, the put credit spread in skipped months, or asks "should I enter this month", "what is my IC doing", "when is the exit date", "log today's check", even without naming the skill.
+description: Monthly forward test (paper trading) of Amit's NIFTY iron condor rulebook, for Claude chat and mobile – no repository or internet needed. Use whenever the user mentions the iron condor, IC, forward test, paper trade, the 10-day filter, the entry at 11:16, the 15:16 check, target/stop/time exit, the double calendar or VIX rule in skipped months, the put credit spread, slippage / fills / margin, the account drawdown, or asks "should I enter this month", "what is my IC doing", "when is the exit date", "log today's check", even without naming the skill.
 ---
 
 # NIFTY iron condor forward test – chat edition
@@ -17,8 +17,10 @@ from the skill folder.
 
 __RULES__
 
-Backtest 2021–26 (1 lot, after costs; small sample, thresholds fitted – not a forecast): condor rule 37 trades ₹90,667, max drawdown
-−₹5,523; with the put spread in skipped months 61 trades ₹1,03,880, drawdown −₹5,523. 2019–20 (never fitted) 20 trades +₹12,963.
+Rule C (adopted 28-Nov-2026) decides the months the condor skips: VIX ≥ 15 → double calendar, VIX < 15 → no trade, 5-day-filter months →
+no trade; the put spread is only the double calendar's fallback. Backtest 2019–26 (1 lot, after costs; small sample, thresholds fitted – not a
+forecast): ₹1,77,265, max drawdown −₹5,523 (2021–26 ₹1,43,188; 2019–20 ₹34,077) against ₹1,15,668 / −₹7,675 for the earlier IC + put spread.
+Only 19 double-calendar trades decide it and live far-month fills are untested – paper-trade it first.
 Batman (ratio spreads) was tested on 13-Nov-2026 and NOT adopted – the condor makes more for the same or less drawdown.
 Covered call on NIFTYBEES (16Δ call at 43 DTE, skip after a 10-day rise > 2%, TP 50%) was tested on 19-Nov-2026 and NOT adopted – ₹1,20,820 over
 2019–26 but only ≈ 1% a year on the ≈ ₹15–17L of BEES one lot needs. Do not propose it unless the user asks.
@@ -49,14 +51,19 @@ Never invent a price. If a strike is missing, say so.
 - **five:** the close 5 trading days before that;
 - **ten:** the close 10 trading days before that.
 
-Run `filter --last C --five C --ten C`, or `filter --closes "YYYY-MM-DD:close,..."` with at least 11 closes. Report the verdict. If
-the move is inside ±2%, the width is still decided only at 11:16, by the credit.
+Run `filter --last C --five C --ten C --vix V`, or `filter --closes "YYYY-MM-DD:close,..." --vix V` with at least 11 closes (V = India
+VIX close before entry). Report the verdict, including the rule C line. If the move is inside ±2%, the width is still decided only at 11:16,
+by the credit.
 
 **3. Entry at 11:16** – write the chain to a file with the header `strike,ce_bid,ce_ask,ce_ltp,pe_bid,pe_ask,pe_ltp` (leave a cell
 blank if there is no quote). Then run:
-`strikes --expiry D --spot S --chain chain.csv --time "YYYY-MM-DD HH:MM" --move X --move5 Y`
-It picks the ~30-delta sold strikes, prices the 400-point and 300-point condors (or the 20-delta put spread when the condor is
-skipped), applies the rules and prints a JOURNAL LINE.
+`strikes --expiry D --spot S --chain chain.csv --time "YYYY-MM-DD HH:MM" --move X --move5 Y --vix V`
+It picks the ~30-delta sold strikes, prices the 400-point and 300-point condors, applies the rules and prints a JOURNAL LINE. It also prints a
+LEVEL CHECK (NIFTY's distance from 22,500; at ±20% tell the user to re-check widths and credit lines).
+- When the condor is skipped and VIX ≥ 15 (a double-calendar month), also get the **next monthly expiry's** chain in the same format and add
+  `--back-chain back.csv --back-expiry YYYY-MM-DD`. The script prices the double calendar (sold month = the expiry, bought month = the next
+  one, same strikes), skipping strikes whose far-month bid-ask is wider than 3% of mid (usually it lands on a round 500/100 strike). If none
+  passes it falls back to the 20-delta/200 put spread. Journal: `structure` DC, `back_expiry`.
 - Show the user the decision, the legs, the credit, the target, the stop and the time-exit date.
 - Pass on every WARNING and CLOSE CALL line. A credit that does not rise with the width, or a far strike priced above a nearer
   one, means a stale price: check it in the broker.
@@ -66,18 +73,25 @@ skipped), applies the rules and prints a JOURNAL LINE.
 
 **4. Daily check at 15:16** – the user pastes the journal line and the four current leg prices (from Kite quotes or typed in;
 0 for the call legs of a put spread):
-`check --row "<journal line>" --now "sce,bce,spe,bpe" [--open O --prev-close P]`
+`check --row "<journal line>" --now "sce,bce,spe,bpe" [--open O --prev-close P] [--closed "x,y,..."]`
+(double calendar: sce/spe = the sold front-month legs, bce/bpe = the bought back-month legs; `--closed` = the rupee results of the closed paper
+trades so far, for the account line)
 - Report the P&L (points, % of credit, ₹) and the ACTION: HOLD, STOPLOSS, TARGET or TIME.
 - One check a day at 15:16; stop first, then target, then time exit.
 - A gap-up of 1% or more is logged only (the exit rule is off).
 - Give the DAILY JOURNAL LINE to save.
+- Report the ACCOUNT line. At the review line (−₹15,000 per lot) say plainly: pause new entries and review.
 
 **5. Closing** – on STOPLOSS, TARGET or TIME all legs close at the 15:16 prices. Ask the user to add the exit date, the reason
 and the exit prices to their journal line.
 
+**6. Fills and margin** – ask for the real bid/ask next to every paper fill (entry and exit) and, once per structure, Kite's basket margin.
+`fills --legs "sell_pe:sell:122:121.5:123.5,buy_pe:buy:96:95:97" --lot 65 --margin 38000 --result -2152` shows the slippage against the mid per
+leg and per fill (the backtest assumes 0.5 pt) and the result as % of margin.
+
 ## Rules to keep
 
-- No adjustments, re-entry, extra lots or extra filters. If the user deviates, say so and note it as a deviation in the journal
+- No adjustments, re-entry, extra lots or extra filters. Do not trade the double calendar in a 5-day-filter month or when VIX < 15. If the user deviates, say so and note it as a deviation in the journal
   line's `notes`.
 - One month proves nothing; the backtest is not a forecast.
 - Holiday lists are built in only for the years `rules` shows. In December, ask the user to rebuild the skill once NSE publishes

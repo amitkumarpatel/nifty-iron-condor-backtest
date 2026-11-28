@@ -1,6 +1,6 @@
 ---
 name: nifty-ic-forward-test
-description: Run the monthly forward test (paper trading) of the NIFTY iron condor from the nifty-iron-condor-backtest repo. Use whenever the user mentions the iron condor, IC, forward test, paper trade, monthly entry, the 10-day trend filter, the 15:16 check, target/stop/time exit, gap-up logging, or asks "should I enter this month", "should I trade a Batman or a covered call instead", "what is my IC position doing", "when is the exit date", or "log today's check", even if they don't name the skill. Also use to add a finished forward trade back into the backtest reference files for reconciliation.
+description: Run the monthly forward test (paper trading) of the NIFTY iron condor from the nifty-iron-condor-backtest repo. Use whenever the user mentions the iron condor, IC, forward test, paper trade, monthly entry, the 10-day trend filter, the double calendar or VIX rule for skipped months, slippage / fills / margin, the account drawdown, the 15:16 check, target/stop/time exit, gap-up logging, or asks "should I enter this month", "should I trade a Batman or a covered call instead", "what is my IC position doing", "when is the exit date", or "log today's check", even if they don't name the skill. Also use to add a finished forward trade back into the backtest reference files for reconciliation.
 ---
 
 # NIFTY monthly iron condor: forward test
@@ -27,7 +27,31 @@ Do not quote strategy numbers from memory. Take them from the `rules` output. Th
 
 Adopted on 10-Oct-2026, finalised on 11-Oct-2026 (one ±2% limit for all widths) and set to a **400-point condor on rich-credit months** on 18-Oct-2026, from the October-2026 cycle. A 600-point condor makes more profit in the backtest, but the user chose 400 points because of the lower risk: its largest possible loss stays within 2–3% of the account. The width is to be reviewed after 6–12 months of forward testing (around April–October 2027). On 27-Oct-2026 the user added a **20-delta put credit spread with a 200-point hedge** for the months the condor rule skips (section "Put credit spread in the skipped months" below); a 300-point hedge makes more profit but is kept as a shadow line for the same reason as 600 points. The numbers below are the values at adoption; `rules` prints the live ones from `strategies/iron_condor/config.py` (`FWD_*`). If they differ, the `rules` output wins and the user should be told.
 
-### Combined rulebook at a glance (condor + put spread, 27-Oct-2026; figures corrected 29-Oct-2026)
+### RULE C – adopted 28-Nov-2026 (replaces step 3 below for the months the condor skips)
+
+| Step | Condition | Trade | Target / stop |
+|---|---|---|---|
+| 1 | 10-day move within ±2% and 400-pt credit ≥ 180 pts | 400-pt iron condor (unchanged) | 60% / 100% of credit |
+| 2 | 10-day move within ±2% and credit 160–180 pts | 300-pt iron condor (unchanged) | 50% / 100% of credit |
+| 3 | Condor skipped, 10-day rise > +2.5% and 5-day move ≤ +1% | **No trade** (unchanged) | – |
+| 4 | Condor skipped, **India VIX ≥ 15** (close before entry) | **Double calendar**: sell the expiry month's ~30Δ call and put, buy the **same strikes in the next monthly expiry** | **+50% / −100% of the debit** |
+| 5 | Condor skipped, **VIX < 15** | **No trade** (the 20Δ/200 put spread is shadow-logged) | – |
+
+- Double calendar strikes: nearest 30Δ (sold month) whose far-month leg has a fair price – bid-ask ≤ 3% of mid; otherwise another strike in
+  0.20–0.40Δ (in practice a round 500/100 strike). If no pair passes → the **20Δ/200 put spread is the trade** (fallback, as in the backtest).
+- Same entry (Monday 11:16, 43 DTE), 15:16 check incl. the entry day, time exit at the **front** expiry − 18 days, 1 lot.
+- Why: in the condor-skipped months the 20Δ put spread earned ≈ ₹99 a trade when VIX < 15 (19 trades 2019–26) but the double calendar won
+  all 19 high-VIX months it was tested in. Backtest 2019–26 (VIX-centred strikes): **₹1,77,265, drawdown −₹5,523** (2019–20 ₹34,077 / −₹1,986;
+  2021–26 ₹1,43,188 / −₹5,523) vs the old IC + put spread ₹1,15,668 / −₹7,675. Caveats: only 19 double-calendar trades decide it, live fills in
+  the far month are untested (paper-trade them first), and the stop was never hit in the backtest. README section 7, "LOW-VIX PUT SPREADS …" and "ITEM 3b".
+- Config: `FWD_DC_MIN_VIX`, `FWD_DC_DELTA`, `FWD_DC_DELTA_BAND`, `FWD_DC_TP_FRACTION`, `FWD_DC_SL_FRACTION`, `FWD_DC_MAX_SPREAD_PCT`.
+- Guards (improvements 6–7): pause and review if the account drawdown (closed paper trades plus the open mark) reaches **₹15,000 per lot**
+  (`FWD_DD_REVIEW_RS`, 10% of ₹1.5L – the user may change it); `strikes` prints NIFTY's distance from **22,500** and warns at ±20%
+  (`FWD_LEVEL_*`) – then re-check widths and credit lines. `check` prints the account line every day.
+
+The sections below describe the 27-Oct-2026 put-spread rule; under rule C the put spread is only the fallback (step 4) or a shadow line (step 5).
+
+### Combined rulebook at a glance (condor + put spread, 27-Oct-2026; figures corrected 29-Oct-2026) – superseded for steps 3–4 by rule C above
 
 Every month is one of four outcomes, decided by three readings: the 10-day move and the 5-day move (`filter`, evening before entry) and the 400-point condor credit (`strikes`, 11:16).
 
@@ -62,7 +86,7 @@ Backtest 2021–26, net, no slippage (`output/iron_condor/combined_ic_plus_put20
 - Combined: 50 W / 11 L (82%), max drawdown −₹5,523 (Aug-26 condor), profit factor 5.54, about ₹1,530 a month = 0.3–0.5% a month on ₹3–5L. With 0.5 pt slippage per leg about ₹93k, with 1 pt about ₹82k.
 - Version B with the 600-pt condor is not backtested as a combined set (estimate ≈ ₹1.41L: 600-pt condor rule ₹1,22,477 + 300-pt put spreads ₹18,842). Review both widths together after 6–12 months (about Apr–Oct 2027), with real fills and margin.
 - Shadow logs: the 300-pt put spread; the earlier rule (300-pt condor whenever |10-day move| ≤ 2.5%); the condor's 15:16 P&L on every 1% gap-up day.
-- Next decision: Monday 16-Nov-2026 for the 29-Dec-2026 expiry (`filter` from the evening of Friday 13-Nov).
+- Next decision: Monday 14-Dec-2026 for the 25-Jan-2027 expiry (`filter --entry-date 2026-12-14` on the evening of Friday 11-Dec).
 
 ### Two readings
 
@@ -376,9 +400,9 @@ Prints NIFTY's 10-day move and two verdicts:
 - **FORWARD-TEST RULE:** `TRADE` (width decided at entry by the credit), `TRADE ONLY IF RICH` (the wide condor only if the 400-point credit reaches the rich line at entry, else skip; not used while both move limits are ±2%) or `SKIP`.
 - **earlier rule (shadow log):** TRADE or SKIP.
 
-It also prints the 5-day move and, on the line "if the condor is skipped", the put credit spread verdict (PUT CREDIT SPREAD or SKIP the month).
+It also prints the 5-day move, India VIX (NSE's daily index file, "India VIX" row; fallback `data/shared/india_vix_daily.csv`) and, on the line "if the condor is skipped (rule C)", the verdict: SKIP the month (5-day filter), DOUBLE CALENDAR (VIX ≥ 15) or NO TRADE (VIX < 15).
 
-Report all three. When the forward-test rule says SKIP for the condor, the put spread verdict decides; when that also says SKIP, the month is skipped: record a journal row with a note so the skip is visible later. If the earlier rule would have traded, it still needs its shadow row at entry time.
+Report all of them. When the forward-test rule says SKIP for the condor, the rule C verdict decides; when that says SKIP or NO TRADE, the month is skipped: record a journal row with a note so the skip is visible later. If the earlier rule would have traded, it still needs its shadow row at entry time.
 
 Where the closes come from:
 
@@ -402,7 +426,12 @@ It prints the five strikes nearest 0.30 delta on each side (Black-Scholes delta 
 - what the **earlier rule** would do, for the shadow log;
 - for each width: the four legs with bid and ask, the credit at those prices and at bid/ask, the target (60% for the 400-point condor), the stop and the maximum loss. The 400-point block is both the credit test and the trade.
 
-When the condor decision is SKIP it also prints the **put credit spread** block: the 5-day move, the put spread decision, and the 20-delta sold put with the 200-point hedge (CHOSEN) and the 300-point hedge (shadow log), each with bid/ask, credit, target, stop and maximum loss.
+It always prints a **LEVEL CHECK** line: NIFTY's distance from 22,500, with a warning at ±20% (re-check widths and credit lines before trusting the 180/160-point test).
+
+When the condor decision is SKIP it prints the **rule C** block: the 5-day move, India VIX (`--vix X` overrides), the decision, and:
+
+- for a double-calendar month: the four legs – `sell_ce` / `sell_pe` in the expiry month, `buy_ce` / `buy_pe` at the same strikes in the next monthly expiry (read from NSE's chain for that expiry) – with bid, ask, the far-month bid-ask as % of mid, the debit at mid and at bid/ask, the target (+50%) and stop (−100% of the debit). Strikes whose far-month bid-ask is wider than 3% are skipped (NOTE lines); in practice it lands on a round 500/100 strike. If no pair passes it says FALLBACK and the 200-point put spread below is the trade;
+- the 20-delta put spreads (200-point and 300-point) – CHOSEN only as the double-calendar fallback, otherwise shadow log.
 
 The 10-day and 5-day moves are worked out from NSE closes before the entry day; `--move X.XX --move5 Y.YY` override them. If a hedge has no usable price the README fallback is applied and noted. If the 400-point condor cannot be priced at all, the credit test cannot be made: say so and let the user decide from broker quotes.
 
@@ -417,10 +446,11 @@ Then:
 - Use read-only Kite quotes if available to confirm bid, ask and LTP for all four legs. Otherwise use the script's output or ask the user.
 - Flag a hedge whose bid-ask spread is wide or whose price is at or above its sold leg (the README calls out BAD_PRICE and the slippage risk on the 300-pt hedges).
 - Write the trade row: strikes, `paper_px_*` (the paper fills, using the 11:16 prices), `bidask_*`, `filter_move_pct`, `rule_decision` (400 / 300 / SKIP), `hedge_width`, `credit_400_pts`, `credit_300_pts` and `earlier_rule_decision` (`credit_500_pts` and `credit_600_pts` stay empty unless those widths are added to `FWD_WIDE_WIDTHS`).
-- A put credit spread row: leave `sell_ce` / `buy_ce` and their prices empty, fill `sell_pe` / `buy_pe`, `structure` = PCS, `hedge_width` = 200, `move_5d_pct`, `pcs_credit_200_pts` and `pcs_credit_300_pts`. Add a shadow row for the 300-point put spread (`notes` = shadow). For a condor row, `structure` = IC.
+- A double calendar row: `structure` = DC, `sell_ce` = `buy_ce` = the call strike, `sell_pe` = `buy_pe` = the put strike, `expiry` = the sold (front) expiry, `back_expiry` = the bought expiry, `paper_px_*` = the four prices (buy legs at the back-month prices), `hedge_width` empty. Every row: `vix_entry`, `nifty_entry`, and `margin_rs` = Kite's basket margin for the position (ask the user once per structure).
+- A put credit spread row (rule C fallback, or a shadow row in a VIX < 15 month with `rule_decision` = SHADOW): leave `sell_ce` / `buy_ce` and their prices empty, fill `sell_pe` / `buy_pe`, `structure` = PCS, `hedge_width` = 200, `move_5d_pct`, `pcs_credit_200_pts` and `pcs_credit_300_pts`. For a condor row, `structure` = IC.
 - If the earlier rule would have acted differently (traded when this rule skips, or a 300-point condor when this rule takes the 400-point condor), add the shadow row for its 300-point condor.
 
-Paper fills are optimistic. Always record real bid and ask at entry so slippage can be estimated later (the README says 1 pt of slippage per leg cuts the 300-pt result to about 11k).
+Paper fills are optimistic. Always record real bid and ask (`bidask_*` as "bid/ask") at entry and `exit_bidask_*` at exit next to the fills, so `fills` and `account` can measure the real slippage against the backtest's 0.5 pt per leg (improvement 1).
 
 ### 4. Daily check at 15:16: `check`
 
@@ -432,7 +462,7 @@ python .claude/skills/nifty-ic-forward-test/scripts/ic_tools.py check --trade-id
   --open <NIFTY open today> --prev-close <previous close> --log
 ```
 
-Prices are the 15:16 prices of the four legs. For a put credit spread leave out `--sce` / `--bce`: the script sees the empty call legs in the journal row and uses the spread's own 50% target and 100% stop. The script reads the hedge width from the journal row and uses the matching profit target (60% for a condor 400 points wide or more). It prints credit, P&L, the target and stop levels and one action:
+Prices are the 15:16 prices of the four legs. For a double calendar pass `--sce` / `--spe` = the sold (front-month) legs and `--bce` / `--bpe` = the bought (back-month) legs: the script sees `structure` = DC and uses P&L = value now − debit, target +50% and stop −100% of the debit. For a put credit spread leave out `--sce` / `--bce`: the script sees the empty call legs in the journal row and uses the spread's own 50% target and 100% stop. The script reads the hedge width from the journal row and uses the matching profit target (60% for a condor 400 points wide or more). It prints credit, P&L, the target and stop levels and one action:
 
 | Action | Meaning |
 | --- | --- |
@@ -441,6 +471,8 @@ Prices are the 15:16 prices of the four legs. For a put credit spread leave out 
 | TIME | last trading day on/before expiry minus exit DTE: exit all four legs |
 | GAP_UP | only when `GAP_UP_EXIT_PCT` is set in config, and never on the entry day |
 | HOLD | do nothing |
+
+After the action it prints an **ACCOUNT** line (improvement 6): closed paper P&L from the journal, the account drawdown including today's mark, and the review line (₹15,000 per lot). At the line it says REVIEW LINE REACHED: tell the user plainly and suggest pausing new entries until they review.
 
 The order is stop-loss, then target, then time exit. Checks are once a day at 15:16 with no intraday monitoring. A loss can therefore exceed 100% of credit. Report it as it is.
 
@@ -454,7 +486,16 @@ When an exit action fires and the user has exited, fill `exit_date`, `exit_reaso
 python .claude/skills/nifty-ic-forward-test/scripts/ic_tools.py export-ref --trade-id N
 ```
 
-(For a put credit spread it stops with a message: the backtest reference files hold condors only, so the put spread stays in the journal.) For a condor it prints the rows for `data/iron_condor/reference/ic_reference_trades.csv` and `data/iron_condor/reference/ic_reference_legs.csv`. It does not write to them. Show the output, and append only if the user agrees. After that follow README section 5.8 and 5.10, step 5: `python strategies/iron_condor/scripts/download.py`, then `python strategies/iron_condor/scripts/backtest.py`, and compare the forward fills with the backtest's prices for the same trade. `qty_stockmock` is informational only, and the engine uses `config.LOT_SIZES`.
+(For a put credit spread or a double calendar it stops with a message: the backtest reference files hold condors only, so those stay in the journal.)
+
+### 6. Fills, margin and the account: `fills`, `account` (improvements 1 and 6)
+
+```
+python .claude/skills/nifty-ic-forward-test/scripts/ic_tools.py fills --trade-id N
+python .claude/skills/nifty-ic-forward-test/scripts/ic_tools.py account
+```
+
+`fills` compares each paper fill with the bid/ask mid at entry and exit (cost in points per leg; positive = paid away), totals it in rupees and per leg per fill against the backtest's 0.5 pt, and shows the result as % of `margin_rs`. `account` lists the closed traded rows, the account drawdown against the review line, the average real slippage (with a warning when it is worse than 0.5 pt – then the backtest should be re-run at that slippage), the margins logged per structure, and the shadow lines' total. Run `account` at each cycle's entry and after every exit. For a condor it prints the rows for `data/iron_condor/reference/ic_reference_trades.csv` and `data/iron_condor/reference/ic_reference_legs.csv`. It does not write to them. Show the output, and append only if the user agrees. After that follow README section 5.8 and 5.10, step 5: `python strategies/iron_condor/scripts/download.py`, then `python strategies/iron_condor/scripts/backtest.py`, and compare the forward fills with the backtest's prices for the same trade. `qty_stockmock` is informational only, and the engine uses `config.LOT_SIZES`.
 
 ## Reporting style
 
