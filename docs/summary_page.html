@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Backtest summary · 26 Nov 2026 · condor rulebook + Batman, covered-call, double-calendar and credit-spread tests (not adopted)</span>
+  <span class="eyebrow">Backtest summary · 28 Nov 2026 · rule C adopted: double calendar when VIX ≥ 15, no trade below 15 in the months the condor skips</span>
   <h1>NIFTY Iron Condor Playbook</h1>
   <p class="lede">The rule set chosen for the forward test of a monthly NIFTY iron condor, and the backtest behind it: 68 monthly cycles from January 2021 to August 2026 (61 traded, 5 skipped by the rules, 2 without usable data), replayed on 1-minute option prices from ICICI Breeze and checked against StockMock.</p>
   <div class="meta">
@@ -115,7 +115,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   <div class="sec-head">
     <span class="eyebrow">The short version</span>
     <h2 id="h-verdict">Trade only calm months, and widen the hedge to 400 points when the premium is rich</h2>
-    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound.</p>
+    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. The chart below is the condor alone.</p>
   </div>
   <div class="verdict">
     <div><span class="k">Net P&amp;L, forward-test rule</span><span class="v good">₹90,667</span><span class="s">37 trades · earlier rule ₹69,855 on 45</span></div>
@@ -154,6 +154,69 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   </figure>
 </section>
 
+<section aria-labelledby="h-rulec">
+  <div class="sec-head">
+    <span class="eyebrow">Adopted 28 Nov 2026 · rule C</span>
+    <h2 id="h-rulec">In a month without a condor: double calendar when VIX is 15 or more, otherwise no trade</h2>
+    <p>The condor months are unchanged. In the months the condor skips, the 20-delta put spread earned about ₹99 a trade when VIX was below 15 (19 trades, 2019–26), while a double calendar entered on the same Monday won all 19 high-VIX months it was tested in. So those months now get a double calendar when India VIX is 15 or higher, and nothing when it is lower.</p>
+  </div>
+  <div class="verdict">
+    <div><span class="k">Net P&amp;L, 2019 – Nov 2026</span><span class="v good">₹1,77,265</span><span class="s">64 trades · 55 winners · old rulebook ₹1,15,668</span></div>
+    <div><span class="k">Max drawdown</span><span class="v">−₹5,523</span><span class="s">old rulebook −₹7,675 (incl. Sep/Oct 2026)</span></div>
+    <div><span class="k">Double calendars</span><span class="v good">19 / 19 won</span><span class="s">₹73,939 · smallest +₹365 · stop never hit</span></div>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Step</th><th>Condition</th><th>Trade</th><th>Target / stop</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="lbl">1</td><td>10-day move within ±2% and 400-pt credit ≥ 180 pts</td><td><b>400-pt iron condor</b> (~30Δ sold)</td><td>60% / 100% of credit</td></tr>
+        <tr><td class="lbl">2</td><td>10-day move within ±2% and credit 160–180 pts</td><td><b>300-pt iron condor</b></td><td>50% / 100% of credit</td></tr>
+        <tr><td class="lbl">3</td><td>Condor skipped; 10-day rise &gt; +2.5% and last 5 days ≤ +1%</td><td>No trade</td><td>–</td></tr>
+        <tr class="hl"><td class="lbl">4</td><td>Condor skipped, <b>India VIX ≥ 15</b> (close before entry)</td><td><b>Double calendar</b>: sell the expiry month's ~30Δ call and put, buy the same strikes in the next monthly expiry</td><td>+50% / −100% of the debit</td></tr>
+        <tr><td class="lbl">5</td><td>Condor skipped, <b>VIX &lt; 15</b></td><td>No trade (put spread shadow-logged)</td><td>–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Every trade: Monday 11:16 entry at 43 DTE · one check at 15:16 including the entry day (stop, then target, then time exit) · time exit at the (front) expiry − 18 days · 1 lot. Double-calendar strikes: the nearest 30Δ strike whose far-month bid-ask is within 3% of its mid price, else another strike between 0.20Δ and 0.40Δ (in practice a round 500 or 100 – the far month trades mainly there); if no pair passes, the 20Δ / 200-pt put spread is the trade instead.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Backtest, 1 lot, after costs</th><th class="n">Trades</th><th class="n">Net P&amp;L</th><th class="n">Winners</th><th class="n">Max drawdown</th><th class="n">Profit factor</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">2019–20 (out of sample for the condor)</td><td class="n">14</td><td class="n">₹34,077</td><td class="n">13</td><td class="n neg">−₹1,986</td><td class="n">18.2</td></tr>
+        <tr><td class="lbl">2021 – Nov 2026</td><td class="n">50</td><td class="n">₹1,43,188</td><td class="n">42</td><td class="n neg">−₹5,523</td><td class="n">8.8</td></tr>
+        <tr class="hl"><td class="lbl"><b>2019 – Nov 2026</b></td><td class="n"><b>64</b></td><td class="n"><b>₹1,77,265</b></td><td class="n"><b>55</b></td><td class="n neg"><b>−₹5,523</b></td><td class="n"><b>9.7</b></td></tr>
+        <tr><td class="lbl">Old rulebook (condor + put spread), same months</td><td class="n">83</td><td class="n">₹1,15,668</td><td class="n">–</td><td class="n neg">−₹7,675</td><td class="n">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>By structure, 2019–26</th><th class="n">Trades</th><th class="n">Net P&amp;L</th><th class="n">Worst</th><th class="n">Best</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">Iron condor (400 / 300-pt)</td><td class="n">41</td><td class="n">₹97,707</td><td class="n neg">−₹5,523</td><td class="n">₹8,618</td></tr>
+        <tr><td class="lbl">Double calendar (VIX ≥ 15)</td><td class="n">19</td><td class="n">₹73,939</td><td class="n">+₹365</td><td class="n">₹7,930</td></tr>
+        <tr><td class="lbl">Put spread (double-calendar fallback, 2019–20)</td><td class="n">4</td><td class="n">₹5,618</td><td class="n">+₹106</td><td class="n">₹3,171</td></tr>
+        <tr><td class="lbl">No trade</td><td class="n">29</td><td class="n">–</td><td class="n" colspan="2">19 VIX &lt; 15 · 7 five-day skips · 3 no data</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>By expiry year</th><th class="n">2019</th><th class="n">2020</th><th class="n">2021</th><th class="n">2022</th><th class="n">2023</th><th class="n">2024</th><th class="n">2025</th><th class="n">2026 (to Nov)</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">Trades</td><td class="n">6</td><td class="n">7</td><td class="n">9</td><td class="n">10</td><td class="n">7</td><td class="n">9</td><td class="n">9</td><td class="n">7</td></tr>
+        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹11,429</td><td class="n">₹15,778</td><td class="n">₹29,128</td><td class="n">₹25,494</td><td class="n">₹11,201</td><td class="n">₹15,928</td><td class="n">₹42,868</td><td class="n">₹25,439</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="risks">
+    <li><b>Why VIX 15:</b> a line fitted on 2019–20 alone (≈ 15.5) captured nearly all of 2021–26's gain, and every line from 15 to 17 works in both periods. Every double-calendar loser in the backtest had VIX below 15 (COVID entry Feb-2020 at 13.75, Apr-2019 at 14.9, Nov-2024 at 13.2, Oct-2023 at 10.8).</li>
+    <li><b>Data check:</b> in 20 high-VIX months the ~30Δ far-month strikes had no price at 11:16. NSE's own daily F&amp;O files confirm zero contracts traded there – the far month trades on round strikes – so the backtest moved to the nearest round strike that did trade (0.20–0.40Δ). Strikes centred on VIX rather than a fixed 13% guess cost about ₹7k and are the figures above.</li>
+    <li><b>Small sample:</b> only 19 double calendars decide this part; the 100%-of-debit stop never fired; live far-month fills are untested. The double calendar is not traded in five-day-skip months (May-2022 would have lost −₹5,490) and does not replace any condor (it earned less than the condor in condor months, at any VIX).</li>
+    <li><b>Also from 28 Nov:</b> the journal records bid/ask next to every fill, VIX, NIFTY and the broker's margin; <code>fills</code> and <code>account</code> compare real slippage with the backtest's 0.5 point; the daily check prints the account drawdown against a pause-and-review line of ₹15,000 per lot; the strike tool warns when NIFTY is 20% from the 22,500 the widths were judged at (now +13.8%).</li>
+  </ul>
+</section>
+
 <section aria-labelledby="h-fix">
   <div class="sec-head">
     <span class="eyebrow">Corrections · 29 Oct 2026</span>
@@ -176,7 +239,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 
 <section aria-labelledby="h-combined">
   <div class="sec-head">
-    <span class="eyebrow">The whole rulebook · condor + put spread</span>
+    <span class="eyebrow">The whole rulebook · condor + put spread · 27 Oct 2026 – steps 3–4 superseded by rule C above</span>
     <h2 id="h-combined">Every month: a condor, a put spread, or nothing</h2>
     <p>Three readings decide the month: the 10-day and 5-day moves the evening before entry, and the credit of the 400-point condor at 11:16. Both versions below trade the same 61 of the 68 monthly cycles in 2021–26. Only the hedge widths, and so the risk per trade, differ.</p>
   </div>
@@ -584,7 +647,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 
 <section aria-labelledby="h-dc">
   <div class="sec-head">
-    <span class="eyebrow">Double calendar · 19–26 Nov 2026 · tested 2021–26, not adopted</span>
+    <span class="eyebrow">Double calendar · 19–26 Nov 2026 · the month-start versions below were not adopted; the 43-DTE version is part of rule C</span>
     <h2 id="h-dc">Double calendar: at best about half the condor's profit with four times its drawdown</h2>
     <p>On the first trading day after each monthly expiry (11:16), sell the front-month ~30Δ call and put (≈ 30 DTE) and buy the same strikes in next month's expiry (≈ 60 DTE), 1 lot, paid as a net debit (≈ 269 points ≈ ₹14.6k). One check a day at 15:16; exits measured against the debit; time exit 7 days before the front expiry. 65 of 68 months could be priced.</p>
   </div>
@@ -605,7 +668,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>Sharp falls break it.</b> In a fast drop the front-month put's volatility jumps more than the back month's, so the put calendar loses most of its value within a day or two (Budget day 1 Feb 2026, the April 2025 tariff crash). Months where VIX jumped more than 15% lost money – the textbook "calendars like rising volatility" did not hold. Only months where NIFTY moved less than 1% by the exit made money.</li>
     <li><b>The stop sells at the worst point.</b> Checked once a day, the 25% stop landed at −30% to −45% of the debit, and some stopped trades recovered within days. Without a stop, one deep fall (March 2026, put 2,700 points in the money) lost ₹21,748 – more than the ₹16.8k debit, because a deep in-the-money back-month put can trade below the front month.</li>
     <li><b>Fragile settings.</b> Neighbouring VIX levels and targets give ₹37k–66k; the best version was picked after seeing the data. By year (best): 2021 +₹13.7k, 2022 +₹9.2k, 2023 +₹4.4k, 2024 +₹12.7k, 2025 +₹24.0k, 2026 −₹5.3k. 2019–20 not tested yet.</li>
-    <li><b>Verdict:</b> not adopted – even the best version makes about 55% of the condor rulebook's profit with about four times its drawdown. The condor stays the forward-test strategy.</li>
+    <li><b>Verdict for these versions:</b> not adopted – even the best makes about 55% of the condor rulebook's profit with about four times its drawdown. Entered instead on the condor's own Monday (43 → 18 DTE, target 50%) and only in high-VIX months the condor skips, the double calendar became rule C (section at the top).</li>
   </ul>
 </section>
 
@@ -718,9 +781,9 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <h2 id="h-next">Next steps</h2>
   </div>
   <ol class="steps">
-    <li><b>Forward test with 1 lot</b> using the rules above: the condor, or the 20-delta / 200-point put spread in a month without one. The next decision is on Monday 16 November 2026, for the 29 December expiry.</li>
+    <li><b>Forward test with 1 lot</b> under rule C: the condor; in a month without one, the double calendar when VIX ≥ 15, else nothing. Paper-trade the double calendar first. The 16 Nov entry was a five-day skip; the next decision is on Monday 14 December 2026, for the 25 January 2027 expiry.</li>
         <li><b>Shadow-log the earlier rule every month</b>, including this October's 300-point condor (time exit 5 November 2026).</li>
-    <li><b>Keep a journal</b>: bid, ask and fill of every leg at entry and exit, margin blocked, the 400-point credit, and the exit reason.</li>
+    <li><b>Keep a journal</b>: bid, ask and fill of every leg at entry and exit, VIX, the broker's margin, the 400-point credit, and the exit reason. Run <code>account</code> at each entry and exit; pause and review at a drawdown of ₹15,000 a lot.</li>
     <li><b>Flag borderline readings</b>: a 10-day move within 0.1 of ±2%, or a credit within a few points of 160 or 180.</li>
     <li><b>Check the credit ladder at 11:16</b>: the 300 and 400-point condor credits, and the 200 and 300-point put-spread credits, must rise with the width. If not, a far strike has an old price (the backtest had two such months); use bid/ask or the neighbouring strikes before deciding.</li>
     <li><b>Run the 15:16 check on the entry day too</b>: a target or stop can be hit the same afternoon.</li>
@@ -728,7 +791,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>Review the hedge width after 6–12 months</b> (around April–October 2027): 400 against 600 points for the condor and 200 against 300 points for the put spread, with real fills and margin.</li>
     <li><b>Batman:</b> both versions were backtested on 13 Nov 2026 and not adopted (sections above): the unhedged one for its drawdown, the hedged one because the condor makes the same with half the drawdown, wins in its best months too, and no filter or earlier stop changes that.</li>
     <li><b>Covered call:</b> tested 18–19 Nov 2026 and not adopted (section above) – it needs a full lot of NIFTYBEES (≈ ₹15–17L) for ≈ 1% a year.</li>
-    <li><b>Double calendar:</b> tested 19–26 Nov 2026 on 2021–26 and not adopted (section above) – best version ₹58,660 with a −₹21,748 drawdown, against the condor rulebook's ₹1,03,880 / −₹5,523.</li>
+    <li><b>Double calendar:</b> the month-start versions were not adopted; the 43-DTE version in high-VIX skipped months was adopted as rule C on 28 Nov 2026.</li>
   </ol>
 </section>
 
