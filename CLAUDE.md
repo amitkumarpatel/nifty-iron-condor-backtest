@@ -569,7 +569,9 @@ calls; NSE closes fetched to 27-Nov-2026; added as trades 68–69 to output/doub
 holiday; 10-day −3.22%, 5-day −2.09%, VIX 12.29 → no condor, PCS): sell 22650 / buy 22450 PE, credit 26.70, STOP 28-Sep (NIFTY 23,119 → 22,780), −₹2,152 net. Nov-2026
 (entry Mon 12-Oct-2026; −2.35% / +0.44%, VIX 14.38 → PCS): sell 21500 / buy 21300 PE, credit 31.60, TARGET next day 13-Oct (NIFTY +1.6%), +₹934. With them the
 rulebook (IC + DC if VIX >= 15 + PCS) 2021–26: 63 trades ₹1,52,360, 52 wins; max DD −₹7,675 (trade 67 −₹5,523 then trade 68 −₹2,152 in a row) – the old −₹5,523 no
-longer holds once Sep/Oct-2026 are included. Dec-2026 cycle: entry 16-Nov-2026, 10-day +9.62%, 5-day +2.48%, VIX 15.5 → put-spread month, candidate rule = DC; open.
+longer holds once Sep/Oct-2026 are included. Dec-2026 cycle (entry 16-Nov-2026): 10-day +9.07%, 5-day +0.46% → 5-day-filter SKIP, no trade (journal is right). CORRECTION 28-Nov: a first reading of +9.62% / +2.48% (PCS/DC month) was
+wrong – fetch_index_nse.py skipped the Sunday Muhurat session of 8-Nov-2026, which the backtest data and ic_tools count as a day; the row was added and the fetch now includes
+weekend dates in MUHURAT_DAYS.
 
 IC MONTHS vs DC 43 → 18 BY VIX (28-Nov-2026, user idea: replace the 300-pt IC with the DC when VIX > 15; DC fallback strike sets, TP 50% / 25% no stop; sheet 'IC months vs DC'
 in output/double_calendar/DC_43_18_fallback_strikes_2019_2026.xlsx; 2019–26, months where both priced; IC net vs DC50 / DC25). 300-PT IC, VIX > 15: only 4 months (May-2019 21.0, Dec-2021 15.2,

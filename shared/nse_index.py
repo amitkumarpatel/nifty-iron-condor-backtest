@@ -73,7 +73,7 @@ def main():
     day, last, rows = date.fromisoformat(a.first), date.fromisoformat(a.last), {c: [] for c in NAMES.values()}
     n = 0
     while day <= last:
-        if day.weekday() < 5:          # special weekend sessions are not fetched
+        if day.weekday() < 5 or day.isoformat() in C.MUHURAT_DAYS:   # weekdays + weekend Muhurat sessions (other weekend sessions: fetch_day by hand)
             try:
                 got = fetch_day(day)
             except OSError as e:       # network still down after all retries: keep what was fetched
