@@ -32,6 +32,9 @@ STRIKE_SET  = os.environ.get("DC_STRIKE_SET", f"dc{int(round(SHORT_DELTA * 100))
 # the strikes nearest 30Δ in many high-VIX months). When no candidate has a usable 11:16 price in BOTH months, a side may move to any
 # 100-point strike whose front-month delta is inside FALLBACK_DELTA and that traded in both months (nearest SHORT_DELTA wins).
 FALLBACK        = os.environ.get("DC_FALLBACK", "0") == "1"
+# First IV guess that centres the candidate strikes: "0.13" (fixed, the original runs) or "vix" (India VIX close before entry, user request
+# 28-Nov-2026 – in high-VIX months the 13% guess centred the search too close, giving 0.40-0.49Δ calls).
+IV_GUESS        = os.environ.get("DC_IV_GUESS", "0.13")
 FALLBACK_DELTA  = (0.20, 0.40)
 FALLBACK_STEP   = 100
 SEARCH_AROUND = 4                                         # candidate strikes each side of the Black-Scholes estimate (50-pt steps)

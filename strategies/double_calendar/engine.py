@@ -10,6 +10,7 @@ from shared.options_math import bs, implied_vol
 from shared.pricing import price_at, order_costs
 
 ND = pd.read_csv(C.DATA_DIR / "shared" / "nifty_daily.csv", parse_dates=["date"]).set_index("date")
+VIX = pd.read_csv(C.DATA_DIR / "shared" / "india_vix_daily.csv", parse_dates=["date"]).set_index("date").close
 
 
 def expiries():
@@ -70,10 +71,14 @@ def candidates(cyc):
     cid, e, fr, bk = cyc
     s = spot(e)
     T = years(e, fr, C.ENTRY_TIME)
+    iv0 = 0.13
+    if C.IV_GUESS == "vix":
+        v = VIX[VIX.index < pd.Timestamp(e)]
+        iv0 = float(v.iloc[-1]) / 100 if len(v) else 0.13
     out = {}
     for opt in ("CE", "PE"):
-        grid = range(int(s * 0.85) // 50 * 50, int(s * 1.15), 50)
-        c = min(grid, key=lambda k: abs(abs(bs(s, k, T, 0.13, opt)[1]) - C.SHORT_DELTA))
+        grid = range(int(s * 0.7) // 50 * 50, int(s * 1.3), 50)
+        c = min(grid, key=lambda k: abs(abs(bs(s, k, T, iv0, opt)[1]) - C.SHORT_DELTA))
         out[opt] = list(range(c - C.SEARCH_AROUND * 50, c + C.SEARCH_AROUND * 50 + 1, 50))
     return s, T, out
 

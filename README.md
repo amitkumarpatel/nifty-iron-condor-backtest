@@ -1962,6 +1962,17 @@ Jul-2022 19.6, Nov-2022 18.8) – IC −₹1,178 vs DC50 −₹1,310 / DC25 +₹
 ₹19,076 (worst −₹9,732, Aug-2025) / DC25 ₹24,831. 400-PT IC, VIX > 15: 13 months IC ₹45,627 (worst −₹1,986) vs DC50 ₹24,240; VIX <= 15: IC ₹22,195 vs DC −₹14,650. The 300-pt tier is the
 thin-credit tier, so VIX is mostly low there (17 of 21 months <= 15). VERDICT: no case for replacing any condor with the DC – the DC only beats the small 20Δ put spread in high-VIX
 PCS months. Not adopted; do not re-test.
+LOW-VIX PUT SPREADS AND A DC CATASTROPHE STOP (28-Nov-2026, user request, improvement items 2–3; output/double_calendar/rulebook_improvements_low_vix_pcs_and_dc_stop.xlsx; 2019–26,
+94 months incl. Oct/Nov-2026; VIX = close before the 43-DTE Monday). ITEM 2: the put spreads in condor-skipped months with VIX < 15 made ₹1,878 on 19 trades (avg ₹99, 14 W,
+worst −₹3,052; by VIX <12 ₹789, 12–13 −₹2,897, 13–14 ₹1,858, 14–15 ₹2,127). Whole rulebook (2019–20 | 2021–26 | 2019–26, net / DD): A now IC + PCS ₹13,005 / −₹5,281 | ₹1,02,663 / −₹7,675 |
+₹1,15,668 / −₹7,675; B IC + DC(VIX >= 15) + PCS(< 15) ₹34,115 / −₹5,281 | ₹1,52,360 / −₹7,675 | ₹1,86,475 / −₹7,675; C IC + DC(>= 15) + NO TRADE below 15 ₹35,003 / −₹1,986 | ₹1,49,594 /
+−₹5,523 | ₹1,84,598 / −₹5,523 (19 fewer trades, −₹1.9k, DD −₹7,675 → −₹5,523: Oct-2026 −₹2,152 is a low-VIX PCS); D IC + PCS only if VIX >= 15 (no DC) ₹1,13,790 / −₹5,523. With
+1-pt slippage C beats B (₹1,54,758 vs ₹1,52,215). 'PCS only at VIX 13–15' ₹1,88,583 / −₹5,523 – fitted to the 12–13 losers, not used. ITEM 3a: DC catastrophe stop at 15:16
+(% of debit): on the 19 trades the rule uses (PCS months, VIX >= 15) stops of 75–200% NEVER fire (all 19 won, worst +₹365); on all 81 DC months 75 / 100 / 125% fire 5 / 3 / 1 times
+(₹99.4k / ₹99.4k / ₹106.9k vs ₹1,08,615 no stop; Mar-2026 −₹18,583 unchanged – it crossed −100% only at the end); 50% costs ₹37k. 'Exit when NIFTY closes 0–3% beyond a sold
+strike' cuts the rule trades to ₹15–62k (exits recoverers); 4% = no change. VERDICT: C (no trade when VIX < 15) is simpler, same profit, smaller drawdown; a 100%-of-debit
+stop is free insurance on the rule trades (caps the 'lose more than the debit' case). ITEM 3b (VIX-centred DC strike search, DC_IV_GUESS=vix, code built) – download
+blocked by a Breeze login error 28-Nov; pending. Nothing adopted – user's decision.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
