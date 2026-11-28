@@ -735,33 +735,35 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 
 <section aria-labelledby="h-robust">
   <div class="sec-head">
-    <span class="eyebrow">Robustness checks · 28 Oct 2026 · totals corrected 29 Oct</span>
-    <h2 id="h-robust">The result comes from the structure of the rules, not from lucky thresholds</h2>
-    <p>Six checks on the whole rulebook (condor + 20-delta / 200-point put spread), including the out-of-sample years 2019–20 that the rules were never fitted on. None of them changed a rule. The walk-forward, delta and target rows were measured before the 29-Oct corrections; their conclusions do not depend on them.</p>
+    <span class="eyebrow">Robustness checks · rechecked 28 Nov 2026 for the adopted rulebook (condor + rule C)</span>
+    <h2 id="h-robust">The result holds across periods, VIX lines, exits and slippage – but a crash-month double calendar has not been seen</h2>
+    <p>Eight checks on the whole adopted rulebook over 2019 – Nov 2026 (1 lot, after costs, drawdown in month order). The condor part was already checked on 28 Oct (900 threshold versions, all profitable in every period; re-optimising did not beat the chosen thresholds out of sample) and is unchanged.</p>
   </div>
   <div class="verdict">
-    <div><span class="k">Whole rulebook, 2019–26</span><span class="v good">₹1,16,843</span><span class="s">81 trades · no losing year · 2019–20 alone +₹12,963</span></div>
-    <div><span class="k">Max drawdown, backtest</span><span class="v">−₹5,523</span><span class="s">plan for ≈ −₹12–13k a lot (trade-order reshuffle)</span></div>
-    <div><span class="k">Threshold versions that made money</span><span class="v good">900 / 900</span><span class="s">in every period: 2021–23, 2024–26, 2019–20</span></div>
+    <div><span class="k">Adopted rulebook, 2019 – Nov 2026</span><span class="v good">₹1,77,265</span><span class="s">64 trades · every sub-period and year positive</span></div>
+    <div><span class="k">Max drawdown, backtest</span><span class="v">−₹5,523</span><span class="s">trade-order reshuffle: 5% worst −₹9,254, 1% worst −₹11,240</span></div>
+    <div><span class="k">VIX lines 14–18 that kept the −₹5,523 drawdown</span><span class="v good">7 / 7</span><span class="s">profit ₹1.53–1.80L; only VIX ≥ 13 breaks it</span></div>
   </div>
   <div class="tbl">
     <table>
-      <thead><tr><th>Check</th><th>Result</th><th>Verdict</th></tr></thead>
+      <thead><tr><th>Check</th><th>Result (net · max drawdown)</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr><td class="lbl">Walk-forward: fit thresholds on one period, test on the other</td><td>Fit 2021–23 → 2024–26: best-fitted rule ₹60.6k vs current <b>₹68.2k</b>. Fit 2024–26 → 2021–23: ₹28.5k vs current <b>₹29.7k</b>. The current rule beats 81% and 98% of the 900 versions.</td><td>Re-optimising does not help; keep the thresholds</td></tr>
-        <tr><td class="lbl">One threshold at a time</td><td>Every step changes 2021–26 by about ±₹3–5k, except a 10-day limit of 2.25–2.5%, which lets in the Nov-2023 stop-loss (DD −₹5.5k → −₹9.1k)</td><td>±2% is the one line not to widen</td></tr>
-        <tr><td class="lbl">Sold-put delta 15 / 20 / 25</td><td>2019–26: 15Δ ₹6.3k · <b>20Δ ₹21.8k</b> · 25Δ ₹20.4k. 25Δ/300 is best in 2021–26 (₹29.3k) but loses in 2019–20 (DD −₹18.6k)</td><td>20Δ is the only delta solid in both periods</td></tr>
-        <tr><td class="lbl">Put-spread target and exit day</td><td>Target 40% ≈ 50% (₹21.7k vs ₹21.8k, 2019–26); 60%+ doubles the 2021–26 drawdown; exit at 21 or 25 DTE earns less than 18</td><td>Keep 50% and 18 DTE</td></tr>
-        <tr><td class="lbl">Slippage per leg</td><td>0.5 pt: 2021–26 ₹93.0k · 1 pt: ₹82.1k (DD −₹6.0k), still no losing year. Break-even: condor ≈ 5 pts/leg, put spread ≈ 2.2 pts/leg</td><td>Use limit orders near mid for the put spread</td></tr>
-        <tr><td class="lbl">Put spread instead of the condor in calm months</td><td>₹4.0k on the 36 condor months of 2021–26 (DD −₹9.2k) vs ₹85.7k for the condors</td><td>The condor is the right trade in calm months</td></tr>
-        <tr><td class="lbl">Missing strikes (fallback rule)</td><td>Adds May-19 (+₹3,171) and May-24 at 300-pt (+₹551); all other results unchanged. Mar-2020 crash: no prices; Apr-2020: only a few odd trades on the put strikes – both untestable</td><td>Fallback rule works for the put spread too</td></tr>
+        <tr><td class="lbl">Sub-periods</td><td>2019–20 ₹34,077 · −₹1,986 (6 DC) · 2021–23 ₹58,952 · −₹3,731 (9 DC) · 2024–26 ₹84,236 · −₹5,523 (4 DC). No double calendar lost in any period</td><td>Works in all three periods, including the 2019–20 years the condor was never fitted on</td></tr>
+        <tr><td class="lbl">VIX line for the double calendar</td><td>13: ₹1,70,849 · <span class="neg">−₹9,368</span> (5 DC losers, incl. COVID Feb-2020) · 14: ₹1,80,034 · −₹5,523 · 14.5: ₹1,74,861 · <b>15: ₹1,77,265 · −₹5,523</b> · 15.5: ₹1,71,903 · 16: ₹1,69,019 · 17: ₹1,62,976 · 18: ₹1,53,331 – all −₹5,523. No double calendar: ₹97,707</td><td>A plateau from 14 to 18; 15 sits inside it. Below 14 the losers come in. The line fitted on 2019–20 alone (≈ 15.5) also worked on 2021–26</td></tr>
+        <tr><td class="lbl">Double-calendar target</td><td>25%: ₹1,54,717 · 35%: ₹1,69,341 · <b>50%: ₹1,77,265</b> · 75% or none: ₹1,72,352 – drawdown −₹5,523 in all</td><td>Any target from 35% up is fine; 50% is the best and was chosen before this check</td></tr>
+        <tr><td class="lbl">Double-calendar stop</td><td>75%, 100% and 150% of the debit never fire in the rule's months; the worst mark of any rule trade was −37% of the debit (median −14%)</td><td>The stop is insurance only: it costs nothing here but has never been tested</td></tr>
+        <tr><td class="lbl">Double-calendar exit day</td><td>21 DTE: ₹1,71,910 (one small DC loser) against 18 DTE ₹1,77,265</td><td>Keep 18 DTE, as for the condor</td></tr>
+        <tr><td class="lbl">Slippage per leg per fill</td><td>0.5 pt: ₹1,62,345 · −₹5,783 · 1 pt: ₹1,47,425 · −₹6,043 · 2 pt: ₹1,17,585 · −₹6,563</td><td>Still well ahead of the old rulebook (₹1,15,668 with no slippage) at 2 points a leg</td></tr>
+        <tr><td class="lbl">Without the best double calendars</td><td>Drop the best 1: ₹1,69,335 · best 3: ₹1,55,376 · best 5: ₹1,43,795 (still ₹28k above the old rulebook)</td><td>The gain is spread over many months, not one or two lucky trades</td></tr>
+        <tr><td class="lbl">Trade order reshuffled (20,000 random orders)</td><td>Median drawdown −₹5,523; 5% of orders −₹9,254 or worse; 1% −₹11,240 or worse</td><td>Plan for about −₹9–11k a lot on closed trades, more on daily marks</td></tr>
+        <tr><td class="lbl">Stress: one crash-month double calendar</td><td>The worst double calendar ever priced (Mar-2026, −₹18,583, in a month the rule skips) placed right after the worst condor: drawdown −₹24,106</td><td>The real tail risk: rule C has no losing double calendar in the backtest, so its bad month is unseen</td></tr>
       </tbody>
     </table>
   </div>
   <ul class="risks">
-    <li><b>Robust is not the same as safe.</b> No rich-credit condor and only 6 put spreads in eight years lost much, so a really bad month has not been seen. The March-2020 crash could not be tested for the put spread.</li>
-    <li><b>Out-of-sample means 2019–20 only</b>, 20 trades. The forward test is the real test.</li>
-    <li><b>Decided after these checks (user):</b> no credit filter on the put spread. 9 of the 10 thin-credit months were 2019–20, where the fixed 400-point width, not cheap premium, made the ratio low.</li>
+    <li><b>Robust is not the same as safe.</b> Only 19 double calendars decide rule C, all winners; no rich-credit condor lost much either. The bad month for each part has not happened in the data. The March-2020 crash month could be priced for the double calendar (it made +₹8,349 in two days) but not for the condor's put spread.</li>
+    <li><b>Out of sample means 2019–20 only</b> (14 trades). The forward test is the real test – paper-trade the double calendar first and log real far-month bid/ask.</li>
+    <li><b>Unchanged from 28 Oct:</b> condor thresholds (±2%, 180 / 160 points) robust across 900 versions; 20-delta was the only put-spread delta solid in both periods; hedge widths as a % of NIFTY were worse than fixed 400 / 300 / 200.</li>
   </ul>
 </section>
 

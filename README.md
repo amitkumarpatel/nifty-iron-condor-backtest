@@ -1994,6 +1994,14 @@ DC IN THE 5-DAY-SKIP MONTHS WITH VIX > 15 (28-Nov-2026, user question; VIX-centr
 no DC price), Jun-2020 (2007, VIX 30.8, +₹3,828), May-2022 (2205, VIX 17.7, −₹5,490; old strikes −₹8,392; NIFTY 17,675 → 16,411, down at every check from day 2). The four low-VIX
 skips lost as DCs (2501 −₹7,736, 2503 −₹8,538, 2603 −₹18,583; 2110 +₹5,185). Adding the DC in high-VIX skip months: 2019–26 ₹1,77,265 → ₹1,75,603 (2019–20 +₹3.8k, 2021–26 −₹5.5k),
 DD unchanged −₹5,523. VERDICT: no – keep the 5-day skip as no trade in every month (2 priced cases, net −₹1.7k). Dec-2026 (VIX 15.5) is also a skip month → no trade.
+RULE C ROBUSTNESS (28-Nov-2026, user request; adopted rulebook = IC + rule C, VIX-centred DC strikes; 2019 – Nov-2026, month-order DD; output/double_calendar/
+rulebook_rule_c_robustness.xlsx; net / max DD). PERIODS: 2019–20 ₹34,077 / −₹1,986 (6 DC); 2021–23 ₹58,952 / −₹3,731 (9 DC); 2024–26 ₹84,236 / −₹5,523 (4 DC); no DC loser anywhere.
+VIX LINE: 13 ₹1,70,849 / −₹9,368 (5 DC losers); 14 ₹1,80,034; 14.5 ₹1,74,861; 15 ₹1,77,265; 15.5 ₹1,71,903; 16 ₹1,69,019; 17 ₹1,62,976; 18 ₹1,53,331 – all −₹5,523 from 14 up
+(plateau); no DC ₹97,707. DC TARGET: 25% ₹1,54,717; 35% ₹1,69,341; 50% ₹1,77,265; 75% / none ₹1,72,352 (all −₹5,523). DC STOP 75/100/150%: never fires in rule months (worst
+intra-trade mark −37% of debit, 2201 / 2102; median −14%). EXIT 21 DTE ₹1,71,910 (1 small DC loser). SLIPPAGE 0.5 / 1 / 2 pt per leg per fill ₹1,62,345 / −₹5,783; ₹1,47,425 / −₹6,043;
+₹1,17,585 / −₹6,563. WITHOUT THE BEST DCs: top 1 ₹1,69,335; top 3 ₹1,55,376; top 5 ₹1,43,795. RESHUFFLE (20,000 orders): median DD −₹5,523, 5% worst −₹9,254, 1% worst −₹11,240.
+STRESS: one Mar-2026-type DC (−₹18,583) right after the worst condor → DD −₹24,106. VERDICT: robust across periods / VIX 14–18 / target 35–75% / slippage; the unseen
+risk is a crash-month DC (rule C has no losing DC in the data). Summary page v30 robustness section rewritten.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give

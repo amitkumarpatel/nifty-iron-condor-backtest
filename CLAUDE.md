@@ -611,6 +611,15 @@ no DC price), Jun-2020 (2007, VIX 30.8, +₹3,828), May-2022 (2205, VIX 17.7, �
 skips lost as DCs (2501 −₹7,736, 2503 −₹8,538, 2603 −₹18,583; 2110 +₹5,185). Adding the DC in high-VIX skip months: 2019–26 ₹1,77,265 → ₹1,75,603 (2019–20 +₹3.8k, 2021–26 −₹5.5k),
 DD unchanged −₹5,523. VERDICT: no – keep the 5-day skip as no trade in every month (2 priced cases, net −₹1.7k). Dec-2026 (VIX 15.5) is also a skip month → no trade.
 
+RULE C ROBUSTNESS (28-Nov-2026, user request; adopted rulebook = IC + rule C, VIX-centred DC strikes; 2019 – Nov-2026, month-order DD; output/double_calendar/
+rulebook_rule_c_robustness.xlsx; net / max DD). PERIODS: 2019–20 ₹34,077 / −₹1,986 (6 DC); 2021–23 ₹58,952 / −₹3,731 (9 DC); 2024–26 ₹84,236 / −₹5,523 (4 DC); no DC loser anywhere.
+VIX LINE: 13 ₹1,70,849 / −₹9,368 (5 DC losers); 14 ₹1,80,034; 14.5 ₹1,74,861; 15 ₹1,77,265; 15.5 ₹1,71,903; 16 ₹1,69,019; 17 ₹1,62,976; 18 ₹1,53,331 – all −₹5,523 from 14 up
+(plateau); no DC ₹97,707. DC TARGET: 25% ₹1,54,717; 35% ₹1,69,341; 50% ₹1,77,265; 75% / none ₹1,72,352 (all −₹5,523). DC STOP 75/100/150%: never fires in rule months (worst
+intra-trade mark −37% of debit, 2201 / 2102; median −14%). EXIT 21 DTE ₹1,71,910 (1 small DC loser). SLIPPAGE 0.5 / 1 / 2 pt per leg per fill ₹1,62,345 / −₹5,783; ₹1,47,425 / −₹6,043;
+₹1,17,585 / −₹6,563. WITHOUT THE BEST DCs: top 1 ₹1,69,335; top 3 ₹1,55,376; top 5 ₹1,43,795. RESHUFFLE (20,000 orders): median DD −₹5,523, 5% worst −₹9,254, 1% worst −₹11,240.
+STRESS: one Mar-2026-type DC (−₹18,583) right after the worst condor → DD −₹24,106. VERDICT: robust across periods / VIX 14–18 / target 35–75% / slippage; the unseen
+risk is a crash-month DC (rule C has no losing DC in the data). Summary page v30 robustness section rewritten.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
@@ -805,7 +814,7 @@ Built in as optional `CE_BREACH_EXIT_PTS` / `IC_CE_BREACH_EXIT=hedge` (off by de
 gap-up ₹68,023/−₹5,523; CE cross ₹66,898/−₹6,018; both ₹67,989/−₹5,523 (CE cross redundant once gap-up is on; fires once,
 trade 30). 400-pt: gap-up ₹88,148/−₹6,976; CE cross alone ₹81,190/−₹9,814; both = gap-up. Gap-up remains the one useful exit.
 Summary web page: https://claude.ai/artifact/SHyqgqYkgyeEAg4FkPVwqm (republish on changes; shared by the user as "anyone with the link";
-last republished 28-Nov-2026 (v29: headline cards, equity chart with a rule C line (axis to ₹160k) and a rule C column in the comparison table; v28) with the rule C section (adopted: DC when VIX >= 15, no trade below 15 in condor-skipped months; summary tables 2019–Nov-2026) and updated next steps; v27 (26-Nov) added the credit-spread follow-up section (EMA trend rule, extra PCS filters – nothing adopted); v26 added the double-calendar section (not adopted); v25 (19-Nov) added the covered-call section; before that (v24) the 500-pt-wing Batman table and the hedged Batman follow-up section (IC vs Batman trade by trade, filters, predictability, early stop) and the unhedged Batman section (after 29-Oct-2026 corrected figures (lot fix, trades 38/41/45, entry-day check; 'Corrections' section; variants 4–6 and the 400 vs 600 table re-run 29-Oct; walk-forward grid still pre-fix); source kept in docs/summary_page.html –
+last republished 28-Nov-2026 (v30: robustness section rechecked for rule C; v29: headline cards, equity chart with a rule C line (axis to ₹160k) and a rule C column in the comparison table; v28) with the rule C section (adopted: DC when VIX >= 15, no trade below 15 in condor-skipped months; summary tables 2019–Nov-2026) and updated next steps; v27 (26-Nov) added the credit-spread follow-up section (EMA trend rule, extra PCS filters – nothing adopted); v26 added the double-calendar section (not adopted); v25 (19-Nov) added the covered-call section; before that (v24) the 500-pt-wing Batman table and the hedged Batman follow-up section (IC vs Batman trade by trade, filters, predictability, early stop) and the unhedged Batman section (after 29-Oct-2026 corrected figures (lot fix, trades 38/41/45, entry-day check; 'Corrections' section; variants 4–6 and the 400 vs 600 table re-run 29-Oct; walk-forward grid still pre-fix); source kept in docs/summary_page.html –
 edit that file and publish it with the artifact url).
 18-DTE StockMock manual run (data/iron_condor/reference/Iron condor sell 30delta and buy 300 points hedge with
 18DTE exit_StockMock.xlsx) validated 28-Sep-2026 (output/iron_condor/manual18_data_check.xlsx,
