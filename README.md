@@ -2002,6 +2002,22 @@ intra-trade mark −37% of debit, 2201 / 2102; median −14%). EXIT 21 DTE ₹1,
 ₹1,17,585 / −₹6,563. WITHOUT THE BEST DCs: top 1 ₹1,69,335; top 3 ₹1,55,376; top 5 ₹1,43,795. RESHUFFLE (20,000 orders): median DD −₹5,523, 5% worst −₹9,254, 1% worst −₹11,240.
 STRESS: one Mar-2026-type DC (−₹18,583) right after the worst condor → DD −₹24,106. VERDICT: robust across periods / VIX 14–18 / target 35–75% / slippage; the unseen
 risk is a crash-month DC (rule C has no losing DC in the data). Summary page v30 robustness section rewritten.
+RULE C NO-TRADE MONTHS – PATTERNS AND ALTERNATIVES (29-Nov-2026, user request; 26 no-trade months 2019 – Nov-2026 with a decision; output/double_calendar/
+rule_c_no_trade_months_patterns.xlsx; alternatives = already-priced runs: 20Δ/200 and 30Δ/300 put / call credit spreads (EMA-study files, rulebook fallback), 300/400-pt
+condors (no filter), DC 43 → 18 (VIX-centred), call debit spread (2021–26 skipped months)). PATTERN 1 – bigger moves: |NIFTY move| entry → 18-DTE exit > 4% in 32% of
+the VIX < 15 no-trade months and 57% of the 5-day skips vs 7% of condor months (|move| avg 3.3% / 5.2% vs 2.1%) – selling premium there is riskier, so 'no trade' is a
+sound default. PATTERN 2 – in low VIX the prior 10-day direction tended to continue. By sub-group (n / after-entry exit move / alternatives):
+A low VIX after a 10-day rise > 2% (11: Apr-19, Jul-21, Sep-21, Dec-22, May-23, Jun-23, Oct-23, Dec-23, Jan-24, Aug-24, Oct-25): up 8 / down 3, avg +2.0%, max down −1.5%;
+  PCS 20Δ/200 ₹5,980 10W/1L (only loser Oct-2023 −₹1,680); PCS 30Δ/300 ₹14,186 10W/1L; CCS 20Δ −₹6,965; IC300 −₹4,165; DC ₹7,684 5W/5L; CDS ₹11,819 4W/6L.
+B low VIX after a fall (4: Aug-19, Nov-24, Oct-26, Nov-26): down 3 / up 1; PCS 20Δ −₹5,238 1W/3L; CCS 20Δ 2 priced +₹1,144.
+C stalled rally = 5-day skip (7): down 4 / up 3, avg −1.5%, max down −4.2% (May-22, Jan-25, Mar-25, Mar-26 fell 3.5–8%); CCS 20Δ ₹1,200 5W/2L, 30Δ/300 ₹3,153; PCS 20Δ
+  −₹6,486; IC300 −₹20,282; DC −₹31,334.
+D low VIX, calm move, credit < 160 (4, all 2019–20): CCS 20Δ ₹5,097 4/4; too few, level-driven.
+WHOLE RULEBOOK (2019–20 | 2021–26 | 2019–26 net / DD): rule C ₹34,076 / −₹1,986 | ₹1,43,187 / −₹5,523 | ₹1,77,263 / −₹5,523; + PCS 20Δ/200 in group A ₹35,105 | ₹1,48,138 |
+₹1,83,243 / −₹5,523 (+₹6.0k, DD same); + PCS 30Δ/300 in A ₹1,91,449 / −₹5,523 (max loss ≈ ₹16.8k/lot, beyond 2–3%); + CCS 20Δ in C ₹1,78,463 (2019–20 DD −₹4,181); CCS 30Δ/300
+in C ₹1,80,416 / −₹6,698. VERDICT: the only candidate is 'VIX < 15 and 10-day rise > 2% → 20Δ/200 put spread' (+₹6k, 11 trades, 1 loser) – item 2 lumped rises with falls
+(the falls were the losers). Caveats: 10 of 11 A months are 2021–26 (one 2019–20 month), direction split read off the same data, put spread edge ≈ ₹540/trade before
+slippage. CCS after a stalled rally: small and deepens 2019–20 DD. Not adopted – user's decision; candidate for the shadow log.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
