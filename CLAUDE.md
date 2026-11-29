@@ -674,6 +674,20 @@ WHAT HOLDS IN BOTH PERIODS: 5-day move > +1% 26 / ₹50,827 / 62% / −₹6,104 
 6-1 (worst Oct-2023 −₹3,552; PCS 20Δ on the same 7 ₹3,468); 5-day <= +1% 3 / −₹947 (Jul-2021, Dec-2023, Aug-2024). Candidate (shadow log): group A AND 5-day move
 > +1% → call calendar (else no trade); rule C + it 2019–26 ≈ ₹1,91,632 / DD −₹5,523. 7 trades; the 5-day line is the rulebook's existing one, not newly fitted.
 
+PCS vs CALL CALENDAR IN GROUP A – MAXIMUM LOSS AND DRAWDOWN (29-Nov-2026, user thinking of replacing the PCS with the call calendar in the forward rule;
+output/double_calendar/pcs_vs_call_calendar_group_A_max_loss_drawdown.xlsx). THEORETICAL MAX LOSS per lot at lot 65: PCS 20Δ/200 = 200 − credit ≈ 170 pts ≈ ₹11.0–11.4k
+(credit 25–31 pts); call calendar = the debit ≈ ₹4.3k–14.1k, avg ₹8.2k, 2023+ ₹5.7k–10.6k (debit 66–217 pts) – on paper the calendar risks less. REALISED: PCS stop
+(100% of credit ≈ ₹1.3–2.2k) caps it – group A worst −₹1,680 (Oct-2023, worst mark −₹1,570); all 43 PCS 20Δ/200 trades 2019–26 worst −₹4,487 (Sep-2020, −216% of credit),
+full max loss never reached. Call calendar's −100%-of-debit stop is no real stop: group A worst −₹3,552 (Oct-2023), worst open mark −₹3,964 (Oct-2025, ended +₹3,065);
+avg win ₹2,733 vs PCS ₹766; avg loss −₹1,905 (3) vs −₹1,680 (1). In all 80 priced months the 12 with NIFTY entry → exit < −2% lost avg 72% of the debit (avg −₹5,222,
+worst −₹10,694 Mar-2026 = 86%; May-2022 −₹5,470, Mar-2025 −₹9,276). Tighter calendar stops do not fix it (all 80 months: SL 75% worst −₹10,156; SL 50% ₹23,011 / DD −₹31,119 /
+worst −₹8,530; SL 35% ₹12,163 / worst −₹7,035) and change nothing in group A (SL 50%: ₹13,720, Oct-2023 −₹3,252). RULEBOOK DRAWDOWN (2019 – Nov-2026, month order, net / DD):
+rule C ₹1,77,263 / −₹5,523; + PCS in all group A (11) ₹1,83,243 / −₹5,523; + call calendar in all group A (10) ₹1,90,685 / −₹5,523; + PCS in A & 5-day > 1% ₹1,81,394;
++ call calendar in A & 5-day > 1% (7) ₹1,91,632 / −₹5,523; also −₹5,523 with open marks; 2019–20 −₹1,986 in every version. STRESS (lot 65): rulebook worst −₹5,523 then a
+calendar losing 86% of a ₹10.6k debit → ≈ −₹14.6k (at the ₹15k review line); a PCS at its realised worst (−216% of ≈ ₹1.9k credit) → ≈ −₹9.6k; a PCS full max loss (gap
+through both strikes) → ≈ −₹16.6k. VERDICT: same backtest drawdown, the calendar ≈ ₹7.4k more profit, but its realistic bad-month loss is ≈ 2–4× the PCS's (₹5–9k vs ₹2–4k)
+because a calendar loses its value gradually and the stop does not bite; group A happened to have no fall > 2% after entry. User's decision.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
