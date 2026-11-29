@@ -2040,6 +2040,18 @@ low-VIX fall 1 / −₹3,571; thin-credit 3 / ₹1,426. By VIX: 13–15 18 tr �
 worst +₹844 (rule C + it 2019–26 ≈ ₹1,94,360 / DD −₹5,523) – target chosen after seeing the data. VERDICT: as an every-month trade the call calendar is weak
 (₹50k with a −₹23k drawdown, 2023/2024/2026 losing years); it works only where NIFTY keeps rising, which group A happened to do (8 of 11 up). Group A
 stays a shadow-log candidate (call calendar TP 50% vs 20Δ/200 PCS); a NIFTY fall after entry of > 2% costs ≈ the full debit (₹5–11k).
+CALL CALENDAR – UPTREND FILTER (29-Nov-2026, user request: a filter for NIFTY to be in an uptrend for the month; 80 priced months 2019 – Nov-2026, TP 50% SL 100%;
+23 measures at the close before entry; fit on 2021–26 → test 2019–20 and the reverse; sheets 'Trend filters' / 'Trades with features' in
+output/double_calendar/call_calendar_all_months_2019_2026.xlsx; n / net / NIFTY up % / DD, 2021–26 | 2019–20). Base 64 / ₹22,983 / 55% / −₹23,042 | 16 / ₹27,344 / 81%.
+CLASSIC TREND FILTERS FAIL in 2021–26 – after an 'uptrend' signal NIFTY rose LESS often than the 55% base (mean reversion; corr of every trend measure with the
+next move is negative in 2021–26, positive or mixed in 2019–20): above 50-DMA 41 / ₹13,406 / 49% / −₹27,108; above 200-DMA 50 / −₹3,756 / 46%; 20 EMA > 50 EMA
+₹11,550 / 47%; 50 > 200 EMA −₹4,721; 20-day move > 0 ₹10,527; RSI14 > 55 ₹18,076 / 45%; +DI > −DI & ADX > 20 −₹1,761; within 3% of the 250-day high ₹9,805 / 43%.
+WHAT HOLDS IN BOTH PERIODS: 5-day move > +1% 26 / ₹50,827 / 62% / −₹6,104 | 10 / ₹16,244 / 90% / −₹4,294; > +1.3% 23 / ₹56,366 / −₹4,029 | 7 / ₹18,522 / −₹81;
+> +1.5% ₹49,845 | ₹15,373; VIX >= 15 28 / ₹34,141 / −₹6,104 | ₹22,972; VIX 10-day change > −9% ₹63,472 / −₹10,157 | ₹20,362. 10-day > 2% & VIX < 15 INCLUDING the
+5-day skips: 13 / −₹10,368 – the 5-day push is what separates. NOTE Nov-2025 (+₹14,937) is inflated by a back-month spike on 23-Oct-2025 (calendar 389 pts vs
+250–270 on the days around; realistic target 12-Nov ≈ +₹7.4k) → the 5-day > 1% 2021–26 totals are ≈ ₹7.5k too high. GROUP A SPLIT: 5-day > +1% 7 / ₹14,369 /
+6-1 (worst Oct-2023 −₹3,552; PCS 20Δ on the same 7 ₹3,468); 5-day <= +1% 3 / −₹947 (Jul-2021, Dec-2023, Aug-2024). Candidate (shadow log): group A AND 5-day move
+> +1% → call calendar (else no trade); rule C + it 2019–26 ≈ ₹1,91,632 / DD −₹5,523. 7 trades; the 5-day line is the rulebook's existing one, not newly fitted.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
