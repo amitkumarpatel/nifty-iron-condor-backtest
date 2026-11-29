@@ -2029,6 +2029,17 @@ no trade; CCS 20Δ ₹1.2k in C): BEAR PUT DEBIT SPREAD (buy condor 30Δ put, se
 + BPS TP100/SL50 in B+C ₹34,163 / −₹5,808 | ₹1,61,060 | ₹1,95,223 / −₹5,808; + BPS hold ₹2,09,851 / −₹8,613; call calendar A + BPS TP100/SL50 B+C ₹2,08,645 / −₹5,808. VERDICT: best
 candidates = call calendar in group A (+₹13.4k over rule C, DD unchanged, 3 losers ≤ −₹3.6k, debit ≈ ₹6.9k) and bear put debit spread TP100 SL50 in stalled-rally months (+₹18k
 but negative in 2019–20, 2019–20 DD −₹5.8k; its profit is the 2022/2025–26 falls). Put calendar rejected. 10 / 7 trades, chosen after seeing the data → shadow-log only; not adopted.
+CALL CALENDAR IN EVERY MONTH 2019 – NOV-2026 (29-Nov-2026, user request: thinking of adding the call calendar to the rule for the group A months;
+sell the front ~30Δ call (DC strike set dc30_w6_fbv, VIX-centred), buy the same strike next monthly expiry; Monday 11:16 43 DTE, 15:16 check, 18 DTE;
+80 of 93 months priced; output/double_calendar/call_calendar_all_months_2019_2026.xlsx; n / net / W-L / worst / DD). TP 50% SL 100%: ALL 80 / ₹50,327 / 53-27 /
+−₹10,694 / −₹23,042 (2019–20 16 / ₹27,344 / −₹4,213; 2021–26 64 / ₹22,983 / −₹23,042); hold 18 DTE ₹56,332 / −₹18,585; TP 25% ₹45,371 / 63-17 / −₹17,591.
+It is a BULLISH trade: NIFTY entry → exit < −2% 12 tr 0 W −₹62,674; −2…0% 20 tr 9 W −₹9,965; 0…2% 16 tr 13 W +₹19,744; 2…4% 21 tr 20 W +₹73,012; > 4% 11 tr 11 W
++₹30,210 (corr with P&L +0.67; with VIX +0.15, 10-day move 0.00). By rulebook month (TP 50%): group A (low VIX after a rise > 2%) 10 / ₹13,422 / 7-3 / −₹3,552;
+5-day skip 6 / −₹23,423 (−₹10,694); IC 400 months 20 / ₹6,823 / DD −₹17,497; IC 300 months 19 / ₹2,112; DC months (VIX >= 15) 19 / ₹51,286 / 18-1 (the full DC made more);
+low-VIX fall 1 / −₹3,571; thin-credit 3 / ₹1,426. By VIX: 13–15 18 tr −₹20,919; <= 12 ₹1,732 / DD −₹20,444; >= 18 ₹57,787. Group A with TP 25%: 10 / ₹17,097 / 10-0 /
+worst +₹844 (rule C + it 2019–26 ≈ ₹1,94,360 / DD −₹5,523) – target chosen after seeing the data. VERDICT: as an every-month trade the call calendar is weak
+(₹50k with a −₹23k drawdown, 2023/2024/2026 losing years); it works only where NIFTY keeps rising, which group A happened to do (8 of 11 up). Group A
+stays a shadow-log candidate (call calendar TP 50% vs 20Δ/200 PCS); a NIFTY fall after entry of > 2% costs ≈ the full debit (₹5–11k).
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give
