@@ -637,6 +637,18 @@ in C ₹1,80,416 / −₹6,698. VERDICT: the only candidate is 'VIX < 15 and 10-
 (the falls were the losers). Caveats: 10 of 11 A months are 2021–26 (one 2019–20 month), direction split read off the same data, put spread edge ≈ ₹540/trade before
 slippage. CCS after a stalled rally: small and deepens 2019–20 DD. Not adopted – user's decision; candidate for the shadow log.
 
+FOUR DIRECTIONAL ALTERNATIVES IN THE RULE C NO-TRADE MONTHS (29-Nov-2026, user request; groups from the pattern study: A = VIX < 15 after a 10-day rise > 2% (11),
+B = VIX < 15 after a fall (4, 2 priced), C = 5-day skip / stalled rally (7); cached data only; output/double_calendar/rule_c_no_trade_months_four_alternatives.xlsx; n / net / W-L /
+worst). GROUP A (baseline 20Δ/200 PCS ₹5,980 10W/1L): CALL CALENDAR (sell front ~30Δ call, buy same strike next month; TP 50% / SL 100% of debit) 10 / ₹13,422 / 7-3 / −₹3,552
+(hold ₹15,024); CALL DEBIT SPREAD (buy condor 30Δ call, sell +300) TP50 SL50 11 / ₹11,077 / 7-4 / −₹3,221; TP100 SL50 ₹9,311 / 5-6; hold ₹21,951 / 5-6 / −₹5,174. GROUPS B+C (baseline
+no trade; CCS 20Δ ₹1.2k in C): BEAR PUT DEBIT SPREAD (buy condor 30Δ put, sell −300) TP50 SL50 B 2 / ₹4,492, C 7 / −₹185; TP100 SL50 B ₹7,295, C ₹10,665 / 4-3; hold B ₹11,436, C ₹21,152 /
+4-3 / −₹6,053 – the C winners are May-22, Jan-25, Mar-25, Mar-26 (falls 3.5–8%), the losers Dec-19, Jul-20 (+9.7% rally), Oct-21 → loses in 2019–20; PUT CALENDAR C 6 / −₹13,171 / 1-5
+(front put IV jumps in falls – same as the DC), B −₹1,137. WHOLE RULEBOOK (2019–20 | 2021–26 | 2019–26 net / DD): rule C ₹34,076 / −₹1,986 | ₹1,43,187 / −₹5,523 | ₹1,77,263 / −₹5,523;
++ PCS 20Δ in A ₹1,83,243 / −₹5,523; + call calendar in A ₹37,022 | ₹1,53,663 | ₹1,90,685 / −₹5,523; + CDS TP50/SL50 in A ₹1,88,340 / −₹6,521; + CDS hold in A ₹1,99,214 / −₹7,329;
++ BPS TP100/SL50 in B+C ₹34,163 / −₹5,808 | ₹1,61,060 | ₹1,95,223 / −₹5,808; + BPS hold ₹2,09,851 / −₹8,613; call calendar A + BPS TP100/SL50 B+C ₹2,08,645 / −₹5,808. VERDICT: best
+candidates = call calendar in group A (+₹13.4k over rule C, DD unchanged, 3 losers ≤ −₹3.6k, debit ≈ ₹6.9k) and bear put debit spread TP100 SL50 in stalled-rally months (+₹18k
+but negative in 2019–20, 2019–20 DD −₹5.8k; its profit is the 2022/2025–26 falls). Put calendar rejected. 10 / 7 trades, chosen after seeing the data → shadow-log only; not adopted.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
