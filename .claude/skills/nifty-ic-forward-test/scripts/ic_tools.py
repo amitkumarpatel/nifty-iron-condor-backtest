@@ -40,7 +40,7 @@ REQUIRED = ["SKIP_IF_10D_MOVE_PCT", "TREND_LOOKBACK_DAYS", "HEDGE_WIDTH", "TP_FR
 OPTIONAL = ["GAP_UP_EXIT_PCT", "MUHURAT_DAYS", "EXTRA_HOLIDAYS", "NSE_HOLIDAYS"]
 MONITOR = ["FWD_DC_MIN_VIX", "FWD_DC_DELTA", "FWD_DC_DELTA_BAND", "FWD_DC_TP_FRACTION", "FWD_DC_SL_FRACTION",
            "FWD_DC_MAX_SPREAD_PCT", "FWD_LEVEL_REF_NIFTY", "FWD_LEVEL_REVIEW_PCT", "FWD_CAPITAL_PER_LOT", "FWD_DD_REVIEW_RS",
-           "FWD_BACKTEST_SLIP_PTS"]
+           "FWD_BACKTEST_SLIP_PTS", "FWD_CC_MIN_RISE_PCT", "FWD_CC_MIN_5D_PCT", "FWD_CC_TP_FRACTION", "FWD_CC_SL_FRACTION"]
 FWD = ["FWD_SIGNAL_WIDTH", "FWD_WIDE_WIDTHS", "FWD_WIDE_MOVE_PCT", "FWD_WIDE_MIN_CREDIT_PCT", "FWD_NARROW_MOVE_PCT",
        "FWD_MIN_CREDIT_PCT", "FWD_WIDE_TP_FRACTION", "FWD_PCS_DELTA", "FWD_PCS_WIDTHS", "FWD_PCS_ALT_WIDTHS",
        "FWD_PCS_RISE_PCT", "FWD_PCS_MIN_5D_PCT", "FWD_PCS_TP_FRACTION"]
@@ -196,8 +196,9 @@ def mon(cfg, name, default):
 
 
 def skip_month_decide(cfg, move, move5, vix):
-    """Rule C (adopted 28-Nov-2026) for a month the condor rule skips: ('SKIP5' | 'DC' | 'NONE' | 'VIX?', reason).
-    DC falls back to the put spread at entry when no strike pair has a fair price in both months (`strikes` decides that)."""
+    """Rule C (adopted 28-Nov-2026; group A call calendar 1-Dec-2026) for a month the condor rule skips:
+    ('SKIP5' | 'DC' | 'CC' | 'NONE' | 'VIX?', reason). DC falls back to the put spread at entry when no strike pair has a fair price
+    in both months; CC with no fair price -> no trade (`strikes` decides that). The put spread is shadow-logged in CC / NONE months."""
     ok, why = pcs_decide(cfg, move, move5)
     if not ok:
         return "SKIP5", why
@@ -206,13 +207,18 @@ def skip_month_decide(cfg, move, move5, vix):
         return "VIX?", f"India VIX not known - needed (DC if >= {line:g}, else no trade)"
     if vix >= line:
         return "DC", f"VIX {vix:.2f} >= {line:g} -> double calendar ({why})"
-    return "NONE", f"VIX {vix:.2f} < {line:g} -> no trade ({why}); the put spread is shadow-logged"
+    rise, m5 = float(mon(cfg, "FWD_CC_MIN_RISE_PCT", 2.0)), mon(cfg, "FWD_CC_MIN_5D_PCT", None)
+    if move > rise and (m5 is None or move5 > float(m5)):
+        return "CC", (f"VIX {vix:.2f} < {line:g} after a 10-day rise {move:+.2f}% > +{rise:g}% -> call calendar ({why}); "
+                      f"the put spread is shadow-logged")
+    extra = f" or the last 5 days {move5:+.2f}% <= +{float(m5):g}%" if (m5 is not None and move > rise) else ""
+    return "NONE", f"VIX {vix:.2f} < {line:g}, no 10-day rise > +{rise:g}%{extra} -> no trade ({why}); the put spread is shadow-logged"
 
 
 def skip_month_text(cfg, move, move5, vix):
     k, why = skip_month_decide(cfg, move, move5, vix)
     return {"SKIP5": "SKIP the month (no trade)", "DC": "DOUBLE CALENDAR (put spread only if the DC has no fair price)",
-            "NONE": "NO TRADE", "VIX?": "UNDECIDED"}[k] + f" - {why}"
+            "CC": "CALL CALENDAR (no trade if it has no fair price)", "NONE": "NO TRADE", "VIX?": "UNDECIDED"}[k] + f" - {why}"
 
 
 def holidays(cfg, extra):
@@ -259,8 +265,13 @@ def fwd_text(cfg):
         f"{mon(cfg, 'FWD_DC_DELTA_BAND', (0.2, 0.4))[0]:.2f}-{mon(cfg, 'FWD_DC_DELTA_BAND', (0.2, 0.4))[1]:.2f} delta with far-month "
         f"bid-ask <= {mon(cfg, 'FWD_DC_MAX_SPREAD_PCT', 3.0):g}% of mid; none -> put credit spread ~{cfg.FWD_PCS_DELTA:.2f}-delta / "
         f"{'/'.join(map(str, cfg.FWD_PCS_WIDTHS))}-pt (target {cfg.FWD_PCS_TP_FRACTION:.0%} of its credit) as the fallback",
-        f"5. else (VIX below {mon(cfg, 'FWD_DC_MIN_VIX', 15.0):g}) -> no trade; shadow-log the put spread",
-        f"all: stop {cfg.SL_FRACTION:.0%} of credit (double calendar: of the debit), one check a day at {cfg.CHECK_TIME} incl. the "
+        f"5. else (VIX below {mon(cfg, 'FWD_DC_MIN_VIX', 15.0):g}) and a 10-day rise > +{mon(cfg, 'FWD_CC_MIN_RISE_PCT', 2.0):g}%"
+        + (f" and last 5 days > +{mon(cfg, 'FWD_CC_MIN_5D_PCT', None):g}%" if mon(cfg, 'FWD_CC_MIN_5D_PCT', None) is not None else "")
+        + f" -> CALL CALENDAR: sell the expiry month's ~{mon(cfg, 'FWD_DC_DELTA', 0.30):.2f}-delta call, buy the same strike in the next "
+        f"monthly expiry (same strike search / bid-ask gate as the double calendar); target +{mon(cfg, 'FWD_CC_TP_FRACTION', 0.5):.0%} / "
+        f"stop -{mon(cfg, 'FWD_CC_SL_FRACTION', 1.0):.0%} of the debit; no fair price -> no trade; shadow-log the put spread",
+        f"6. else (VIX below {mon(cfg, 'FWD_DC_MIN_VIX', 15.0):g}, no 10-day rise) -> no trade; shadow-log the put spread",
+        f"all: stop {cfg.SL_FRACTION:.0%} of credit (calendars: of the debit), one check a day at {cfg.CHECK_TIME} incl. the "
         f"entry day, time exit at (front) expiry - {cfg.EXIT_DTE} days, 1 lot",
         f"guards: pause and review if the account drawdown reaches Rs {mon(cfg, 'FWD_DD_REVIEW_RS', 15000):,} per lot; re-check widths "
         f"when NIFTY is {mon(cfg, 'FWD_LEVEL_REVIEW_PCT', 20.0):g}% from {mon(cfg, 'FWD_LEVEL_REF_NIFTY', 22500):,}",
@@ -496,13 +507,15 @@ def monthly_after(listed, exp):
     return None
 
 
-def price_dc(cfg, a, op, listed, exp, chain, spot, ts, saved, chosen):
+def price_dc(cfg, a, op, listed, exp, chain, spot, ts, saved, chosen, opts=("CE", "PE")):
     """Price the rule-C double calendar from NSE's chains (front = exp, back = next monthly). Returns True if a pair with a fair price
     in both months was found (far-month bid-ask <= FWD_DC_MAX_SPREAD_PCT of mid); prints legs, debit, target, stop; adds the legs to `saved`."""
     from shared.calendar import lot_size
     from strategies.iron_condor.strikes import bs, implied_vol
     bk = monthly_after(listed, exp)
-    title = "Double calendar" + (" - CHOSEN" if chosen else " (priced for reference)")
+    cc = tuple(opts) == ("CE",)
+    title = ("Call calendar" if cc else "Double calendar") + (" - CHOSEN" if chosen else " (priced for reference)")
+    fail = ("no trade (put spread stays a shadow line)" if cc else "the put spread")
     if bk is None:
         print(f"\n{title}: the next monthly expiry after {exp} is not listed yet - cannot price")
         return False
@@ -521,7 +534,7 @@ def price_dc(cfg, a, op, listed, exp, chain, spot, ts, saved, chosen):
     lo, hi = mon(cfg, "FWD_DC_DELTA_BAND", (0.20, 0.40))
     target, gate = float(mon(cfg, "FWD_DC_DELTA", 0.30)), float(mon(cfg, "FWD_DC_MAX_SPREAD_PCT", 3.0))
     legs, notes = {}, []
-    for opt, out_ in (("CE", 1), ("PE", -1)):
+    for opt, out_ in [(o, 1 if o == "CE" else -1) for o in opts]:
         cand = sorted([q for q in chain.values() if q["opt"] == opt and q["delta"] and lo <= q["delta"] <= hi and (q["strike"] - spot) * out_ > 0],
                       key=lambda q: abs(q["delta"] - target))
         for i, f in enumerate(cand):
@@ -539,22 +552,28 @@ def price_dc(cfg, a, op, listed, exp, chain, spot, ts, saved, chosen):
     print(f"\n{title}: sell {exp} / buy {bk}, ~{target:.2f} delta (band {lo:.2f}-{hi:.2f}), far-month bid-ask gate {gate:g}%")
     for n in notes:
         print(f"NOTE: {n}")
-    if len(legs) < 2:
-        print("  no strike pair passes - " + ("FALLBACK to the put spread" if chosen else "would fall back to the put spread"))
+    if len(legs) < len(opts):
+        print("  no strike pair passes - " + (f"FALLBACK: {fail}" if chosen else f"would fall back to {fail}"))
         return False
     print("  leg       expiry      strike    delta      bid      ask    price   far bid-ask")
-    rows = [("sell_ce", exp, legs["CE"][0], ""), ("buy_ce", bk, legs["CE"][1], f"{legs['CE'][2]:.1f}%"),
-            ("sell_pe", exp, legs["PE"][0], ""), ("buy_pe", bk, legs["PE"][1], f"{legs['PE'][2]:.1f}%")]
+    rows = []
+    for o in opts:
+        rows += [(f"sell_{o.lower()}", exp, legs[o][0], ""), (f"buy_{o.lower()}", bk, legs[o][1], f"{legs[o][2]:.1f}%")]
     for name, x, q, w in rows:
         dl = f"{q['delta']:6.3f}" if q["delta"] else "     -"
         print(f"  {name:8} {x}  {q['strike']:6d}   {dl} {q['bid']:8.2f} {q['ask']:8.2f} {q['px']:8.2f}   {w} {q['flag']}")
-    debit = legs["CE"][1]["px"] + legs["PE"][1]["px"] - legs["CE"][0]["px"] - legs["PE"][0]["px"]
-    worst = legs["CE"][1]["ask"] + legs["PE"][1]["ask"] - legs["CE"][0]["bid"] - legs["PE"][0]["bid"]
-    qty, tpf, slf = lot_size(exp), float(mon(cfg, "FWD_DC_TP_FRACTION", 0.5)), float(mon(cfg, "FWD_DC_SL_FRACTION", 1.0))
-    print(f"debit {debit:.2f} pts (buying at ask / selling at bid {worst:.2f}, slippage {worst - debit:.2f}); lot {qty} -> Rs {debit * qty:,.0f}")
-    print(f"target +{tpf * debit:.2f} pts ({tpf:.0%} of debit), stop -{slf * debit:.2f} pts ({slf:.0%}); journal: structure DC, "
-          f"sell_ce/buy_ce = {legs['CE'][0]['strike']}, sell_pe/buy_pe = {legs['PE'][0]['strike']}, back_expiry {bk}")
-    saved += [("DC", (n, q)) for n, _x, q, _w in rows]
+    debit = sum(legs[o][1]["px"] - legs[o][0]["px"] for o in opts)
+    worst = sum(legs[o][1]["ask"] - legs[o][0]["bid"] for o in opts)
+    pre = "FWD_CC" if cc else "FWD_DC"
+    qty, tpf, slf = lot_size(exp), float(mon(cfg, f"{pre}_TP_FRACTION", 0.5)), float(mon(cfg, f"{pre}_SL_FRACTION", 1.0))
+    print(f"debit {debit:.2f} pts (buying at ask / selling at bid {worst:.2f}, slippage {worst - debit:.2f}); lot {qty} -> Rs {debit * qty:,.0f}"
+          + (" = the maximum loss" if cc else ""))
+    print(f"target +{tpf * debit:.2f} pts ({tpf:.0%} of debit), stop -{slf * debit:.2f} pts ({slf:.0%}); journal: structure "
+          + (f"CC, sell_ce/buy_ce = {legs['CE'][0]['strike']}, PE legs empty" if cc else
+             f"DC, sell_ce/buy_ce = {legs['CE'][0]['strike']}, sell_pe/buy_pe = {legs['PE'][0]['strike']}") + f", back_expiry {bk}")
+    if cc:
+        print("  watch: a NIFTY fall of > 2% after entry has cost 70-86% of the debit in the backtest - the stop rarely bites")
+    saved += [("CC" if cc else "DC", (n, q)) for n, _x, q, _w in rows]
     return True
 
 
@@ -711,6 +730,10 @@ def cmd_strikes(cfg, a):
             dc_ok = price_dc(cfg, a, op, listed, exp, chain, spot, ts, saved, chosen=(kind == "DC" and widths == []))
             if kind == "DC" and not dc_ok:
                 print("DC FALLBACK: no strike pair has a fair price in both months -> the put spread below is the trade")
+        if kind in ("CC", "VIX?", None):
+            cc_ok = price_dc(cfg, a, op, listed, exp, chain, spot, ts, saved, chosen=(kind == "CC" and widths == []), opts=("CE",))
+            if kind == "CC" and not cc_ok:
+                print("CALL CALENDAR: no strike has a fair price in both months -> NO TRADE this month (log the put spread as shadow)")
         pcs_ok = kind == "DC" and not dc_ok and widths == []
         otm = [q for q in chain.values() if q["opt"] == "PE" and q["delta"] and q["strike"] < spot]
         best = min(otm, key=lambda q: abs(q["delta"] - cfg.FWD_PCS_DELTA)) if otm else None
@@ -789,7 +812,13 @@ def cmd_check(cfg, a):
     t = find_trade(a.trade_id)
     today = d(a.date) if a.date else dt.date.today()
     pcs = not str(t.get("sell_ce", "")).strip()      # put credit spread: no call legs in the journal row
-    dc = is_dc(t)                                    # double calendar: buy_* = the same strikes in back_expiry
+    dc = is_dc(t) or is_cc(t)                        # calendars: buy_* = the same strikes in back_expiry (CC: call legs only)
+    cc = is_cc(t)
+    if cc:
+        pcs = False
+    if not cc and (a.spe is None or a.bpe is None):
+        sys.exit("--spe and --bpe are needed (only a call calendar has no put legs)")
+    a.spe, a.bpe = a.spe or 0.0, a.bpe or 0.0
     e = [float(t[k] or 0) for k in ENTRY_PX]
     credit = e[0] + e[2] - e[1] - e[3]
     now = [a.sce, a.bce, a.spe, a.bpe]
@@ -799,8 +828,9 @@ def cmd_check(cfg, a):
     if dc:                                           # P&L = value now (long - short) - debit paid
         debit = -credit
         pnl, pct = (-to_close) - debit, ((-to_close) - debit) / debit * 100 if debit else float("nan")
-        width, tpf = 0.0, float(mon(cfg, "FWD_DC_TP_FRACTION", 0.5))
-        tp, sl = tpf * debit, -float(mon(cfg, "FWD_DC_SL_FRACTION", 1.0)) * debit
+        pre = "FWD_CC" if cc else "FWD_DC"
+        width, tpf = 0.0, float(mon(cfg, f"{pre}_TP_FRACTION", 0.5))
+        tp, sl = tpf * debit, -float(mon(cfg, f"{pre}_SL_FRACTION", 1.0)) * debit
     elif pcs:
         width, tpf = float(t["sell_pe"]) - float(t["buy_pe"]), float(cfg.FWD_PCS_TP_FRACTION)
     else:
@@ -836,7 +866,7 @@ def cmd_check(cfg, a):
 
     if dc:
         print(f"trade {a.trade_id} on {today}: debit {debit:.2f}  value now {-to_close:.2f}  P&L {pnl:+.2f} pts ({pct:+.0f}% of debit)")
-        print(f"double calendar (back expiry {t.get('back_expiry') or '?'}): target {tp:+.2f} ({tpf:.0%}), stop {sl:+.2f}, "
+        print(f"{'call' if cc else 'double'} calendar (back expiry {t.get('back_expiry') or '?'}): target {tp:+.2f} ({tpf:.0%}), stop {sl:+.2f}, "
               f"time exit date {ex}")
     else:
         print(f"trade {a.trade_id} on {today}: credit {credit:.2f}  cost-to-close {to_close:.2f}  "
@@ -867,6 +897,10 @@ def cmd_check(cfg, a):
 
 def is_dc(t):
     return str(t.get("structure", "")).strip().upper().startswith("DC")
+
+
+def is_cc(t):
+    return str(t.get("structure", "")).strip().upper().startswith("CC")
 
 
 def is_shadow(t):
@@ -995,8 +1029,8 @@ def cmd_account(cfg, a):
 
 def cmd_export_ref(cfg, a):
     t = find_trade(a.trade_id)
-    if not str(t.get("sell_ce", "")).strip() or is_dc(t):
-        sys.exit("Put credit spread / double calendar - the backtest reference files hold condors only; keep it in the journal.")
+    if not str(t.get("sell_ce", "")).strip() or is_dc(t) or is_cc(t):
+        sys.exit("Put credit spread / calendar - the backtest reference files hold condors only; keep it in the journal.")
     if any(not t.get(k) for k in ("exit_date", *EXIT_PX)):
         sys.exit("Fill exit_date and the four exit_px_* columns for this trade first.")
     e, x = [float(t[k]) for k in ENTRY_PX], [float(t[k]) for k in EXIT_PX]
@@ -1042,7 +1076,7 @@ def main():
     for k in ("sce", "bce"):
         x.add_argument(f"--{k}", type=float, default=0.0, help="leave out for a put credit spread")
     for k in ("spe", "bpe"):
-        x.add_argument(f"--{k}", type=float, required=True)
+        x.add_argument(f"--{k}", type=float, default=None, help="needed except for a call calendar")
     x.add_argument("--date")
     x.add_argument("--open", type=float)
     x.add_argument("--prev-close", type=float)

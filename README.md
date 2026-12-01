@@ -75,7 +75,10 @@ Order of checks each day: stop-loss → target → time exit.
 ≤ +1%) → no trade (unchanged). Otherwise India VIX (close before entry) **≥ 15 → double calendar**: sell the expiry month's ~30Δ call and put,
 buy the same strikes in the next monthly expiry, target +50% / stop −100% of the debit, 15:16 check incl. the entry day, time exit at the front
 expiry − 18 days, 1 lot; strikes = nearest 30Δ whose far-month bid-ask is ≤ 3% of mid, else another 0.20–0.40Δ strike (usually a round 500/100);
-none → the 20Δ/200 put spread (fallback). **VIX < 15 → no trade** (the put spread is shadow-logged). Config `FWD_DC_*`; tools `filter` (VIX + rule C
+none → the 20Δ/200 put spread (fallback). **VIX < 15 after a 10-day rise > +2% → call calendar** (added 1-Dec-2026, user's decision: sell the expiry
+month's ~30Δ call, buy the same strike next month, +50% / −100% of the debit, same strike search; no fair price → no trade; `FWD_CC_*`; backtest 10 tr
+₹13,422 vs the put spread's ₹5,980, rulebook 2019–26 ₹1,90,685 / DD −₹5,523; max loss = the debit, a fall > 2% after entry costs 70–86% of it); **other
+VIX < 15 months → no trade** (the put spread is shadow-logged in all VIX < 15 months). Config `FWD_DC_*`; tools `filter` (VIX + rule C
 verdict), `strikes` (prices the double calendar from NSE's two chains), `check` (DC rows), `fills`, `account`. Backtest 2019–26 (VIX-centred strikes):
 ₹1,77,265 / max DD −₹5,523 (2019–20 ₹34,077 / −₹1,986; 2021–26 ₹1,43,188 / −₹5,523) vs IC + put spread ₹1,15,668 / −₹7,675. Caveats: 19 double-calendar
 trades decide it (all won), far-month fills untested live, the stop never fired in the backtest. Also from 28-Nov-2026 (improvements 1, 6, 7):

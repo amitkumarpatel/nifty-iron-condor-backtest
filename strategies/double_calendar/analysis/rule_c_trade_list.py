@@ -1,8 +1,11 @@
-"""Trade-by-trade list of the ADOPTED rulebook (iron condor + rule C, 28-Nov-2026), 2019 – Nov-2026, one row per monthly cycle.
+"""Trade-by-trade list of the ADOPTED rulebook (iron condor + rule C, 28-Nov-2026; group A call calendar 1-Dec-2026), 2019 – Nov-2026,
+one row per monthly cycle.
 
 Condor months: the finished condor backtests (400-pt TP 60% / 300-pt TP 50%; 2019-20 400-pt TP 50%). Condor-skipped months: 5-day-filter skip ->
 no trade; India VIX (close before entry) >= 15 -> double calendar 43 -> 18 DTE, TP 50%, VIX-centred ~30-delta strikes with the fallback (strike sets
-dc30_w6_fbv / dc30_w6_fbv_2019_2020); no DC price -> the 20-delta / 200-pt put spread (fallback); VIX < 15 -> no trade.
+dc30_w6_fbv / dc30_w6_fbv_2019_2020); no DC price -> the 20-delta / 200-pt put spread (fallback); VIX < 15 after a 10-day rise > +2% -> call
+calendar (the DC's call strike sold in the front month, bought in the back month; TP +50% / SL -100% of the debit; no price -> no trade);
+other VIX < 15 months -> no trade. The put spread is shown as the shadow line in every VIX < 15 month.
 
 Run from the repo root:  python strategies/double_calendar/analysis/rule_c_trade_list.py
 Writes output/double_calendar/rulebook_final_ruleC_trades_2019_2026.xlsx
@@ -16,8 +19,9 @@ import pandas as pd
 
 from strategies.double_calendar import config as C
 from strategies.double_calendar.engine import run, legs_of, key
-from shared.calendar import lot_size
-from shared.pricing import price_at
+from shared import config as SC
+from shared.calendar import lot_size, contract_key, load_calendar, time_exit_day
+from shared.pricing import price_at, order_costs
 
 OUT = C.OUTPUT_DIR / "rulebook_final_ruleC_trades_2019_2026.xlsx"
 VIX = pd.read_csv("data/shared/india_vix_daily.csv", parse_dates=["date"]).set_index("date").close
@@ -29,6 +33,34 @@ D = lambda x: pd.Timestamp(x).strftime("%d-%b-%y") if pd.notna(x) else ""
 def moves(e):
     c = ND[ND.index < pd.Timestamp(e)]
     return round((c.iloc[-1] / c.iloc[-11] - 1) * 100, 2), round((c.iloc[-1] / c.iloc[-6] - 1) * 100, 2)
+
+
+def call_calendar(s, tp=0.5, sl=1.0, xd=18):
+    """Group A call calendar: sell the front-month call at the DC strike, buy the same strike in the back month. None if not priced."""
+    k, e, fr, bk = int(s.ce), s.entry_date.date(), s.front_expiry.date(), s.back_expiry.date()
+    kf, kb = contract_key(str(fr), k, "CE"), contract_key(str(bk), k, "CE")
+    pf, pb = price_at(kf, e, SC.ENTRY_TIME)[0], price_at(kb, e, SC.ENTRY_TIME)[0]
+    if not pf or not pb or pb <= pf:
+        return None
+    deb, q = pb - pf, lot_size(fr)
+    cal = load_calendar(e, fr)
+    reason, val, xday = "TIME", None, time_exit_day(fr, cal, xd)
+    for d in [c for c in cal if e <= c <= xday]:
+        a, b = price_at(kf, d, SC.CHECK_TIME)[0], price_at(kb, d, SC.CHECK_TIME)[0]
+        if a is None or b is None:
+            continue
+        val, xd_ = b - a, d
+        if val - deb <= -sl * deb:
+            reason, xday = "STOPLOSS", d
+            break
+        if val - deb >= tp * deb:
+            reason, xday = "TARGET", d
+            break
+    if val is None:
+        return None
+    fills = [("SELL", pf), ("BUY", pb)]
+    cost = order_costs(fills, q, True) + order_costs(fills, q, False)
+    return dict(k=k, fr=fr, bk=bk, pf=pf, pb=pb, debit=deb, qty=q, exit=xday, reason=reason, net=(val - deb) * q - cost)
 
 
 def ic_legs(R):
@@ -87,7 +119,19 @@ def main():
         elif m.kind == "skip":
             rows.append(dict(base, decision="no trade", why="5-day filter: 10-day rise > 2.5% and last 5 days <= +1%", net_rs=0))
         elif m.kind == "PCS":
-            if m.vix < 15:
+            if m.vix < 15 and m10 > 2:
+                x = call_calendar(S.loc[ym]) if ym in S.index else None
+                shadow = f"shadow: 20-delta / 200-pt put spread Rs {m.pnl:,.0f}"
+                if x is None:
+                    rows.append(dict(base, decision="no trade", why=f"condor skipped, VIX {m.vix:.2f} < 15 after a 10-day rise > 2%: call calendar has no price",
+                                     net_rs=0, note=shadow))
+                else:
+                    rows.append(dict(base, decision="call calendar", why=f"condor skipped, VIX {m.vix:.2f} < 15 after a 10-day rise {m10:+.2f}% (group A)",
+                                     legs=f"sell {x['fr']:%d-%b-%y} {x['k']} CE @ {x['pf']:.2f}; buy {x['bk']:%d-%b-%y} {x['k']} CE @ {x['pb']:.2f}",
+                                     back_expiry=D(x["bk"]), lot=int(x["qty"]), entry_pts=round(-x["debit"], 2), target="+50% of debit",
+                                     stop="-100% of debit", exit=D(x["exit"]), exit_reason=x["reason"], net_rs=round(x["net"]),
+                                     note=f"max loss = debit Rs {x['debit'] * x['qty']:,.0f}; {shadow}"))
+            elif m.vix < 15:
                 rows.append(dict(base, decision="no trade", why=f"condor skipped, VIX {m.vix:.2f} < 15 (rule C)", net_rs=0,
                                  note=f"old rule's put spread would have made Rs {m.pnl:,.0f} (shadow)"))
             elif ym in S.index:
@@ -128,13 +172,14 @@ def main():
     by_kind = tr.groupby("decision").apply(summ)
     by_year = tr.groupby("year").apply(summ)[["trades", "net_rs", "winners", "worst_rs"]]
     no_trade = F[F.decision.isin(["no trade", "no data"])].why.str.replace(r"VIX [\d.]+ < 15", "VIX < 15", regex=True).value_counts().rename("months")
-    rules = pd.DataFrame({"Rule (adopted rulebook, rule C from 28-Nov-2026)": [
+    rules = pd.DataFrame({"Rule (adopted rulebook, rule C from 28-Nov-2026, group A call calendar from 1-Dec-2026)": [
         "Entry: Monday 6 weeks before the expiry week, 11:16 (43 DTE for Tuesday expiries; next trading day if a holiday). Evening before: 10-day and 5-day NIFTY moves (NSE official closes) and India VIX close.",
         "1. |10-day move| <= 2% and 400-pt condor credit >= 180 pts -> 400-pt iron condor (~30-delta sold, hedges 400 pts out), target 60% / stop 100% of credit.",
         "2. |10-day move| <= 2% and credit 160-180 pts -> 300-pt iron condor, target 50% / stop 100% of credit.",
         "3. Condor skipped and 10-day rise > +2.5% with last 5 days <= +1% -> no trade.",
         "4. Condor skipped, VIX >= 15 -> double calendar: sell the expiry month's ~30-delta call and put, buy the same strikes in the next monthly expiry; target +50% / stop -100% of the debit. Strikes: nearest 30-delta with far-month bid-ask <= 3% of mid, else a 0.20-0.40-delta strike (usually a round 500/100); none -> 20-delta / 200-pt put spread (target 50% / stop 100% of its credit).",
-        "5. Condor skipped, VIX < 15 -> no trade (the put spread is shadow-logged).",
+        "5. Condor skipped, VIX < 15 after a 10-day rise > +2% (group A) -> call calendar: sell the expiry month's ~30-delta call, buy the same strike in the next monthly expiry (same strike search as the double calendar); target +50% / stop -100% of the debit; no fair price -> no trade. The 20-delta / 200-pt put spread is shadow-logged.",
+        "6. Condor skipped, VIX < 15, no 10-day rise > +2% -> no trade (the put spread is shadow-logged).",
         "Every trade: one check a day at 15:16 incl. the entry day (stop, then target, then time exit); time exit on the last trading day on/before (front) expiry - 18 days; 1 lot; no adjustment or re-entry.",
         "Guards: pause and review at an account drawdown of Rs 15,000 per lot; re-check widths when NIFTY is 20% from 22,500.",
         "Backtest notes: 1 lot at each expiry's lot size, approximate costs, no slippage; drawdown in month order. 2019-20 condors used a 50% target. Apr-2026 cycle not in the condor backtest. Thresholds chosen on this data - an upper estimate."]})

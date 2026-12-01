@@ -107,8 +107,13 @@ def rule_lines():
         f"stop -{C['dc_sl']:.0%} of the debit; far-month bid-ask must be <= {C['dc_max_spread_pct']:g}% of mid (else a "
         f"{C['dc_band'][0]:.2f}-{C['dc_band'][1]:.2f}-delta strike, usually a round 500/100); none -> put credit spread "
         f"~{C['fwd_pcs_delta']:.2f}-delta / {pw}-pt, target {C['fwd_pcs_tp']:.0%} of its credit (fallback).",
-        f"5. else (VIX < {C['dc_min_vix']:g}) -> NO TRADE; shadow-log the {pw}-pt put spread.",
-        f"All: stop {C['sl']:.0%} of credit (double calendar: of the debit), one check a day at {C['check_time']} incl. the entry day, "
+        f"5. else (VIX < {C['dc_min_vix']:g}) after a 10-day rise > +{C['cc_min_rise']:g}%"
+        + (f" and 5-day > +{C['cc_min_5d']:g}%" if C.get("cc_min_5d") is not None else "")
+        + f" -> CALL CALENDAR (group A, adopted 1-Dec-2026): sell the expiry month's ~{C['dc_delta']:.2f}-delta call, buy the same strike "
+        f"in the next monthly expiry (same strike search / bid-ask gate); target +{C['cc_tp']:.0%} / stop -{C['cc_sl']:.0%} of the debit "
+        f"(max loss = the debit); no fair price -> no trade; shadow-log the {pw}-pt put spread.",
+        f"6. else (VIX < {C['dc_min_vix']:g}, no 10-day rise) -> NO TRADE; shadow-log the {pw}-pt put spread.",
+        f"All: stop {C['sl']:.0%} of credit (calendars: of the debit), one check a day at {C['check_time']} incl. the entry day, "
         f"time exit on the last trading day on/before (front) expiry - {C['exit_dte']} days; 1 lot; no adjustments or re-entry.",
         f"Guards: pause and review at an account drawdown of Rs {C['dd_review_rs']:,.0f} per lot; re-check widths when NIFTY is "
         f"{C['level_review_pct']:g}% from {C['level_ref']:,.0f}. Record bid/ask next to every fill and the Kite basket margin.",
@@ -154,7 +159,10 @@ def rule_c(move, move5, vix):
         return "VIX?", f"India VIX needed (DC if >= {C['dc_min_vix']:g}, else no trade) - {why}"
     if vix >= C["dc_min_vix"]:
         return "DC", f"VIX {vix:.2f} >= {C['dc_min_vix']:g} -> double calendar ({why})"
-    return "NONE", f"VIX {vix:.2f} < {C['dc_min_vix']:g} -> no trade ({why}); shadow-log the put spread"
+    m5 = C.get("cc_min_5d")
+    if move > C["cc_min_rise"] and (m5 is None or move5 > m5):
+        return "CC", f"VIX {vix:.2f} < {C['dc_min_vix']:g} after a 10-day rise {move:+.2f}% -> call calendar ({why}); shadow-log the put spread"
+    return "NONE", f"VIX {vix:.2f} < {C['dc_min_vix']:g}, no 10-day rise > +{C['cc_min_rise']:g}% -> no trade ({why}); shadow-log the put spread"
 
 
 def account_line(closed, open_rs=0.0):
@@ -231,7 +239,7 @@ def cmd_filter(a):
     print(f"FORWARD-TEST RULE: {fwd_band(move)}")
     if move5 is not None:
         k, why = rule_c(move, move5, a.vix)
-        print(f"  if the condor is skipped (rule C): {dict(SKIP='SKIP THE MONTH', DC='DOUBLE CALENDAR', NONE='NO TRADE', **{'VIX?': 'UNDECIDED'})[k]} - {why}")
+        print(f"  if the condor is skipped (rule C): {dict(SKIP='SKIP THE MONTH', DC='DOUBLE CALENDAR', CC='CALL CALENDAR', NONE='NO TRADE', **{'VIX?': 'UNDECIDED'})[k]} - {why}")
     else:
         print("  rule C needs the 5-day move (--five) and India VIX (--vix)")
     print(f"earlier rule (shadow log): {'SKIP' if abs(move) > C['earlier_limit_pct'] else str(C['hedge_width']) + '-pt condor'}")
@@ -375,21 +383,23 @@ def cmd_strikes(a):
         kind = None
         if move is not None and move5 is not None:
             kind, why = rule_c(move, move5, a.vix)
-            print(f"RULE C DECISION: {dict(SKIP='SKIP THE MONTH', DC='DOUBLE CALENDAR', NONE='NO TRADE', **{'VIX?': 'UNDECIDED'})[kind]} - {why}")
+            print(f"RULE C DECISION: {dict(SKIP='SKIP THE MONTH', DC='DOUBLE CALENDAR', CC='CALL CALENDAR', NONE='NO TRADE', **{'VIX?': 'UNDECIDED'})[kind]} - {why}")
         else:
             print("needs --move, --move5 and --vix")
         dc_legs = None
-        if kind in ("DC", "VIX?", None):
-            if not a.back_chain or not a.back_expiry:
-                print("double calendar: give --back-chain (next monthly expiry's chain, same CSV format) and --back-expiry to price it")
-            else:
-                bk = d(a.back_expiry)
-                back = read_chain(a.back_chain)
-                for q in back.values():
-                    q["px"], q["flag"] = price(q)
-                lo, hi = C["dc_band"]
+        cals = [o for o in (("DC", ("CE", "PE")), ("CC", ("CE",))) if kind in (o[0], "VIX?", None)]
+        if cals and (not a.back_chain or not a.back_expiry):
+            print("calendar: give --back-chain (next monthly expiry's chain, same CSV format) and --back-expiry to price it")
+        elif cals:
+            bk = d(a.back_expiry)
+            back = read_chain(a.back_chain)
+            for q in back.values():
+                q["px"], q["flag"] = price(q)
+            lo, hi = C["dc_band"]
+            for tag, opts in cals:
+                name = "Double calendar" if tag == "DC" else "Call calendar"
                 legs, notes = {}, []
-                for opt in ("CE", "PE"):
+                for opt in opts:
                     side = 1 if opt == "CE" else -1
                     cand = sorted([q for q in chain.values() if q["opt"] == opt and q["delta"] and lo <= q["delta"] <= hi
                                    and (q["strike"] - spot) * side > 0], key=lambda q: abs(q["delta"] - C["dc_delta"]))
@@ -407,22 +417,32 @@ def cmd_strikes(a):
                         break
                 for n in notes:
                     print(f"NOTE: {n}")
-                if len(legs) == 2:
-                    dc_legs = [("sell_ce", legs["CE"][0]), ("buy_ce", legs["CE"][1]), ("sell_pe", legs["PE"][0]), ("buy_pe", legs["PE"][1])]
-                    print(f"\nDouble calendar ({'CHOSEN' if kind == 'DC' else 'priced'}): sell {exp} / buy {bk}")
+                if len(legs) == len(opts):
+                    cl = []
+                    for o in opts:
+                        cl += [(f"sell_{o.lower()}", legs[o][0]), (f"buy_{o.lower()}", legs[o][1])]
+                    print(f"\n{name} ({'CHOSEN' if kind == tag else 'priced'}): sell {exp} / buy {bk}")
                     print("  leg      strike   delta     bid     ask   price  note")
-                    for n, q in dc_legs:
+                    for n, q in cl:
                         dl = f"{q['delta']:.3f}" if q.get("delta") else "  -  "
                         print(f"  {n:8} {q['strike']:6d}  {dl}  {q['bid']:7.2f} {q['ask']:7.2f} {q['px']:7.2f}  {q['flag']}")
-                    debit = legs["CE"][1]["px"] + legs["PE"][1]["px"] - legs["CE"][0]["px"] - legs["PE"][0]["px"]
-                    worst = legs["CE"][1]["ask"] + legs["PE"][1]["ask"] - legs["CE"][0]["bid"] - legs["PE"][0]["bid"]
-                    print(f"  debit {debit:.2f} pts (at bid/ask {worst:.2f}, slippage {worst - debit:.2f}); Rs {debit * qty:,.0f}")
-                    print(f"  target +{C['dc_tp'] * debit:.2f} pts ({C['dc_tp']:.0%}), stop -{C['dc_sl'] * debit:.2f} ({C['dc_sl']:.0%} of the debit)")
-                    if kind == "DC":
-                        chosen = dc_legs
-                        journal.update(structure="DC", rule_decision="DC", back_expiry=bk.isoformat())
+                    debit = sum(legs[o][1]["px"] - legs[o][0]["px"] for o in opts)
+                    worst = sum(legs[o][1]["ask"] - legs[o][0]["bid"] for o in opts)
+                    tpf, slf = (C["dc_tp"], C["dc_sl"]) if tag == "DC" else (C["cc_tp"], C["cc_sl"])
+                    print(f"  debit {debit:.2f} pts (at bid/ask {worst:.2f}, slippage {worst - debit:.2f}); Rs {debit * qty:,.0f}"
+                          + (" = the maximum loss" if tag == "CC" else ""))
+                    print(f"  target +{tpf * debit:.2f} pts ({tpf:.0%}), stop -{slf * debit:.2f} ({slf:.0%} of the debit)")
+                    if tag == "CC":
+                        print("  watch: a NIFTY fall of > 2% after entry cost 70-86% of the debit in the backtest - the stop rarely bites")
+                    if kind == tag:
+                        chosen = cl
+                        if tag == "DC":
+                            dc_legs = cl
+                        journal.update(structure=tag, rule_decision=tag, back_expiry=bk.isoformat())
                 else:
-                    print("double calendar: no strike pair passes the far-month bid-ask gate" + (" -> FALLBACK: the put spread is the trade" if kind == "DC" else ""))
+                    print(f"{name.lower()}: no strike passes the far-month bid-ask gate" + (
+                        " -> FALLBACK: the put spread is the trade" if kind == tag == "DC" else
+                        " -> NO TRADE this month (the put spread stays a shadow line)" if kind == tag == "CC" else ""))
         pcs_ok = kind == "DC" and dc_legs is None and bool(a.back_chain)
         for w in C["fwd_pcs_widths"] + C["fwd_pcs_alt_widths"]:
             pe, note = spread("PE", C["fwd_pcs_delta"], w)
@@ -437,7 +457,7 @@ def cmd_strikes(a):
             if w in C["fwd_pcs_widths"] and pcs_ok:
                 chosen = [("sell_pe", pe[0]), ("buy_pe", pe[1])]
                 journal.update(structure="PCS", hedge_width=w, rule_decision=f"PCS{w}")
-        if kind in ("SKIP", "NONE"):
+        if kind in ("SKIP", "NONE") or (kind == "CC" and not chosen):
             journal.update(structure="", rule_decision="SKIP" if kind == "SKIP" else "NONE")
     if chosen:
         for n, q in chosen:
@@ -468,12 +488,14 @@ def cmd_check(a):
         strikes = [float(t[k] or 0) for k in ("sell_ce", "buy_ce", "sell_pe", "buy_pe")]
         e = [float(t[f"paper_px_{k}"] or 0) for k in ("sell_ce", "buy_ce", "sell_pe", "buy_pe")]
         tid = t.get("trade_id", "")
-        dc = str(t.get("structure", "")).upper().startswith("DC")
+        cc = str(t.get("structure", "")).upper().startswith("CC")
+        dc = str(t.get("structure", "")).upper().startswith("DC") or cc
     else:
         if not (a.expiry and a.entry_date and a.strikes and a.entry_px):
             sys.exit("give --row, or --expiry --entry-date --strikes --entry-px")
         exp, entry_day, strikes, e, tid = d(a.expiry), d(a.entry_date), floats(a.strikes), floats(a.entry_px), ""
-        dc = a.dc
+        cc = a.cc
+        dc = a.dc or cc
     today = d(a.date) if a.date else dt.date.today()
     now = floats(a.now)
     pcs = strikes[0] == 0 and not dc
@@ -481,19 +503,19 @@ def cmd_check(a):
     pnl = credit - (now[0] + now[2] - now[1] - now[3])
     if dc:
         debit = -credit
-        credit, width, tpf = debit, 0, C["dc_tp"]                # P&L = value now - debit (same formula); % of the debit
+        credit, width, tpf = debit, 0, (C["cc_tp"] if cc else C["dc_tp"])   # P&L = value now - debit (same formula); % of the debit
     elif pcs:
         width, tpf = strikes[2] - strikes[3], C["fwd_pcs_tp"]
     else:
         width = max(strikes[1] - strikes[0], strikes[2] - strikes[3])
         tpf = tp_fraction(width)
-    tp, sl = tpf * credit, -(C["dc_sl"] if dc else C["sl"]) * credit
+    tp, sl = tpf * credit, -((C["cc_sl"] if cc else C["dc_sl"]) if dc else C["sl"]) * credit
     ex = time_exit_date(exp, holidays(a.holiday))
     gap = (a.open / a.prev_close - 1) * 100 if (a.open and a.prev_close) else None
     gap_flag = gap is not None and gap >= 1.0
     action = "STOPLOSS" if pnl <= sl else "TARGET" if pnl >= tp else "TIME" if today >= ex else "HOLD"
     qty = lot_size(exp)
-    kind = "double calendar" if dc else "put credit spread" if pcs else f"{width:.0f}-pt condor"
+    kind = "call calendar" if cc else "double calendar" if dc else "put credit spread" if pcs else f"{width:.0f}-pt condor"
     print(f"{kind}, entry {entry_day}, (front) expiry {exp}, lot {qty}")
     print(f"{today}: {'debit' if dc else 'credit'} {credit:.2f}  P&L {pnl:+.2f} pts ({pnl / credit * 100:+.0f}% of {'debit' if dc else 'credit'}) = Rs {pnl * qty:+,.0f}")
     print(f"target {tp:+.2f} ({tpf:.0%}), stop {sl:+.2f}, time exit {ex}")
@@ -562,6 +584,7 @@ def main():
     x.add_argument("--prev-close", type=float)
     x.add_argument("--holiday", action="append", default=[])
     x.add_argument("--dc", action="store_true", help="double calendar (when not using --row)")
+    x.add_argument("--cc", action="store_true", help="call calendar (when not using --row); --now \"sce,bce,0,0\"")
     x.add_argument("--closed", help='Rs results of the closed trades so far, "x,y,..." (account drawdown)')
     x = s.add_parser("fills")
     x.add_argument("--legs", required=True, help='"name:buy|sell:fill:bid:ask,..." one item per fill')

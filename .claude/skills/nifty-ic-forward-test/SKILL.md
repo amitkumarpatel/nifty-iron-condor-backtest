@@ -35,7 +35,8 @@ Adopted on 10-Oct-2026, finalised on 11-Oct-2026 (one ±2% limit for all widths)
 | 2 | 10-day move within ±2% and credit 160–180 pts | 300-pt iron condor (unchanged) | 50% / 100% of credit |
 | 3 | Condor skipped, 10-day rise > +2.5% and 5-day move ≤ +1% | **No trade** (unchanged) | – |
 | 4 | Condor skipped, **India VIX ≥ 15** (close before entry) | **Double calendar**: sell the expiry month's ~30Δ call and put, buy the **same strikes in the next monthly expiry** | **+50% / −100% of the debit** |
-| 5 | Condor skipped, **VIX < 15** | **No trade** (the 20Δ/200 put spread is shadow-logged) | – |
+| 5 | Condor skipped, **VIX < 15** and a **10-day rise > +2%** ("group A", added 1-Dec-2026) | **Call calendar**: sell the expiry month's ~30Δ call, buy the **same strike in the next monthly expiry**; no fair price → no trade. The 20Δ/200 put spread is **shadow-logged** | **+50% / −100% of the debit** |
+| 6 | Condor skipped, **VIX < 15**, no 10-day rise > +2% | **No trade** (the 20Δ/200 put spread is shadow-logged) | – |
 
 - Double calendar strikes: nearest 30Δ (sold month) whose far-month leg has a fair price – bid-ask ≤ 3% of mid; otherwise another strike in
   0.20–0.40Δ (in practice a round 500/100 strike). If no pair passes → the **20Δ/200 put spread is the trade** (fallback, as in the backtest).
@@ -44,12 +45,18 @@ Adopted on 10-Oct-2026, finalised on 11-Oct-2026 (one ±2% limit for all widths)
   all 19 high-VIX months it was tested in. Backtest 2019–26 (VIX-centred strikes): **₹1,77,265, drawdown −₹5,523** (2019–20 ₹34,077 / −₹1,986;
   2021–26 ₹1,43,188 / −₹5,523) vs the old IC + put spread ₹1,15,668 / −₹7,675. Caveats: only 19 double-calendar trades decide it, live fills in
   the far month are untested (paper-trade them first), and the stop was never hit in the backtest. README section 7, "LOW-VIX PUT SPREADS …" and "ITEM 3b".
-- Config: `FWD_DC_MIN_VIX`, `FWD_DC_DELTA`, `FWD_DC_DELTA_BAND`, `FWD_DC_TP_FRACTION`, `FWD_DC_SL_FRACTION`, `FWD_DC_MAX_SPREAD_PCT`.
+- Call calendar (step 5, adopted 1-Dec-2026, user's decision): same strike search and 3% far-month gate as the double calendar, call side only.
+  Backtest 2019–26 in these months: 10 trades ₹13,422, 7 won, worst −₹3,552 (Oct-2023) vs the put spread ₹5,980, 10 of 11 won; rulebook ₹1,90,685 /
+  drawdown −₹5,523. **Maximum loss = the debit** (≈ ₹8k at lot 65 in the backtest, ≈ ₹12k at today's prices), and a NIFTY fall of more than 2% after
+  entry has cost 70–86% of it – the −100% stop rarely bites. Log the put spread beside it every such month; choose between them at the 6–12-month
+  review. The last 5 days > +1% condition (`FWD_CC_MIN_5D_PCT`, off) improved the backtest slightly (7 trades ₹14,369) – note `move_5d_pct`.
+- Config: `FWD_DC_MIN_VIX`, `FWD_DC_DELTA`, `FWD_DC_DELTA_BAND`, `FWD_DC_TP_FRACTION`, `FWD_DC_SL_FRACTION`, `FWD_DC_MAX_SPREAD_PCT`;
+  `FWD_CC_MIN_RISE_PCT`, `FWD_CC_MIN_5D_PCT`, `FWD_CC_TP_FRACTION`, `FWD_CC_SL_FRACTION`.
 - Guards (improvements 6–7): pause and review if the account drawdown (closed paper trades plus the open mark) reaches **₹15,000 per lot**
   (`FWD_DD_REVIEW_RS`, 10% of ₹1.5L – the user may change it); `strikes` prints NIFTY's distance from **22,500** and warns at ±20%
   (`FWD_LEVEL_*`) – then re-check widths and credit lines. `check` prints the account line every day.
 
-The sections below describe the 27-Oct-2026 put-spread rule; under rule C the put spread is only the fallback (step 4) or a shadow line (step 5).
+The sections below describe the 27-Oct-2026 put-spread rule; under rule C the put spread is only the fallback (step 4) or a shadow line (steps 5–6).
 
 ### Combined rulebook at a glance (condor + put spread, 27-Oct-2026; figures corrected 29-Oct-2026) – superseded for steps 3–4 by rule C above
 
@@ -400,7 +407,7 @@ Prints NIFTY's 10-day move and two verdicts:
 - **FORWARD-TEST RULE:** `TRADE` (width decided at entry by the credit), `TRADE ONLY IF RICH` (the wide condor only if the 400-point credit reaches the rich line at entry, else skip; not used while both move limits are ±2%) or `SKIP`.
 - **earlier rule (shadow log):** TRADE or SKIP.
 
-It also prints the 5-day move, India VIX (NSE's daily index file, "India VIX" row; fallback `data/shared/india_vix_daily.csv`) and, on the line "if the condor is skipped (rule C)", the verdict: SKIP the month (5-day filter), DOUBLE CALENDAR (VIX ≥ 15) or NO TRADE (VIX < 15).
+It also prints the 5-day move, India VIX (NSE's daily index file, "India VIX" row; fallback `data/shared/india_vix_daily.csv`) and, on the line "if the condor is skipped (rule C)", the verdict: SKIP the month (5-day filter), DOUBLE CALENDAR (VIX ≥ 15), CALL CALENDAR (VIX < 15 after a 10-day rise > +2%) or NO TRADE.
 
 Report all of them. When the forward-test rule says SKIP for the condor, the rule C verdict decides; when that says SKIP or NO TRADE, the month is skipped: record a journal row with a note so the skip is visible later. If the earlier rule would have traded, it still needs its shadow row at entry time.
 
@@ -431,6 +438,7 @@ It always prints a **LEVEL CHECK** line: NIFTY's distance from 22,500, with a wa
 When the condor decision is SKIP it prints the **rule C** block: the 5-day move, India VIX (`--vix X` overrides), the decision, and:
 
 - for a double-calendar month: the four legs – `sell_ce` / `sell_pe` in the expiry month, `buy_ce` / `buy_pe` at the same strikes in the next monthly expiry (read from NSE's chain for that expiry) – with bid, ask, the far-month bid-ask as % of mid, the debit at mid and at bid/ask, the target (+50%) and stop (−100% of the debit). Strikes whose far-month bid-ask is wider than 3% are skipped (NOTE lines); in practice it lands on a round 500/100 strike. If no pair passes it says FALLBACK and the 200-point put spread below is the trade;
+- for a call-calendar month: `sell_ce` in the expiry month and `buy_ce` at the same strike in the next monthly expiry, with the far-month bid-ask, the debit (= the maximum loss), target (+50%) and stop (−100% of the debit). If no strike passes the 3% gate it says NO TRADE this month (the put spread stays a shadow line);
 - the 20-delta put spreads (200-point and 300-point) – CHOSEN only as the double-calendar fallback, otherwise shadow log.
 
 The 10-day and 5-day moves are worked out from NSE closes before the entry day; `--move X.XX --move5 Y.YY` override them. If a hedge has no usable price the README fallback is applied and noted. If the 400-point condor cannot be priced at all, the credit test cannot be made: say so and let the user decide from broker quotes.
@@ -447,7 +455,8 @@ Then:
 - Flag a hedge whose bid-ask spread is wide or whose price is at or above its sold leg (the README calls out BAD_PRICE and the slippage risk on the 300-pt hedges).
 - Write the trade row: strikes, `paper_px_*` (the paper fills, using the 11:16 prices), `bidask_*`, `filter_move_pct`, `rule_decision` (400 / 300 / SKIP), `hedge_width`, `credit_400_pts`, `credit_300_pts` and `earlier_rule_decision` (`credit_500_pts` and `credit_600_pts` stay empty unless those widths are added to `FWD_WIDE_WIDTHS`).
 - A double calendar row: `structure` = DC, `sell_ce` = `buy_ce` = the call strike, `sell_pe` = `buy_pe` = the put strike, `expiry` = the sold (front) expiry, `back_expiry` = the bought expiry, `paper_px_*` = the four prices (buy legs at the back-month prices), `hedge_width` empty. Every row: `vix_entry`, `nifty_entry`, and `margin_rs` = Kite's basket margin for the position (ask the user once per structure).
-- A put credit spread row (rule C fallback, or a shadow row in a VIX < 15 month with `rule_decision` = SHADOW): leave `sell_ce` / `buy_ce` and their prices empty, fill `sell_pe` / `buy_pe`, `structure` = PCS, `hedge_width` = 200, `move_5d_pct`, `pcs_credit_200_pts` and `pcs_credit_300_pts`. For a condor row, `structure` = IC.
+- A call calendar row: `structure` = CC, `sell_ce` = `buy_ce` = the call strike, `sell_pe` / `buy_pe` and their prices empty, `expiry` = the sold (front) expiry, `back_expiry` = the bought expiry, `paper_px_sell_ce` / `paper_px_buy_ce` = the two prices, `move_5d_pct` filled. Daily `check`: `--sce` front price, `--bce` back price, no put prices.
+- A put credit spread row (rule C fallback, or a shadow row in a VIX < 15 month – including every call-calendar month – with `rule_decision` = SHADOW): leave `sell_ce` / `buy_ce` and their prices empty, fill `sell_pe` / `buy_pe`, `structure` = PCS, `hedge_width` = 200, `move_5d_pct`, `pcs_credit_200_pts` and `pcs_credit_300_pts`. For a condor row, `structure` = IC.
 - If the earlier rule would have acted differently (traded when this rule skips, or a 300-point condor when this rule takes the 400-point condor), add the shadow row for its 300-point condor.
 
 Paper fills are optimistic. Always record real bid and ask (`bidask_*` as "bid/ask") at entry and `exit_bidask_*` at exit next to the fills, so `fills` and `account` can measure the real slippage against the backtest's 0.5 pt per leg (improvement 1).

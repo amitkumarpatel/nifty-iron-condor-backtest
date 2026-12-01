@@ -57,7 +57,7 @@ FWD_PCS_TP_FRACTION     = 0.50
 #        same strikes in the next monthly expiry; target +FWD_DC_TP_FRACTION / stop -FWD_DC_SL_FRACTION of the debit; 15:16 check incl.
 #        the entry day; time exit at front expiry - EXIT_DTE. Strikes: nearest FWD_DC_DELTA with a fair price in BOTH months (far-month
 #        bid-ask <= FWD_DC_MAX_SPREAD_PCT of mid), else another strike inside FWD_DC_DELTA_BAND; if none -> the put spread above (fallback)
-#   else (VIX < FWD_DC_MIN_VIX) -> no trade (the put spread is shadow-logged)
+#   else (VIX < FWD_DC_MIN_VIX) -> call calendar after a 10-day rise > FWD_CC_MIN_RISE_PCT (group A, below), otherwise no trade (put spread shadow-logged)
 # Backtest 2019-26 (VIX-centred strikes): 2019-20 Rs 34,077 / DD -1,986; 2021-26 Rs 1,43,188 / -5,523; 2019-26 Rs 1,77,265 / -5,523 (old rule Rs 1,15,668 / -7,675).
 FWD_DC_MIN_VIX          = 15.0
 FWD_DC_DELTA            = 0.30
@@ -65,6 +65,18 @@ FWD_DC_DELTA_BAND       = (0.20, 0.40)
 FWD_DC_TP_FRACTION      = 0.50
 FWD_DC_SL_FRACTION      = 1.00
 FWD_DC_MAX_SPREAD_PCT   = 3.0     # liquidity gate: a far-month leg with bid-ask wider than this % of its mid fails
+# ---- RULE C, GROUP A (ADOPTED 1-Dec-2026, user's decision): VIX < FWD_DC_MIN_VIX after a 10-day RISE > FWD_CC_MIN_RISE_PCT (and not a
+#   5-day-filter skip) -> CALL CALENDAR: sell the expiry month's ~FWD_DC_DELTA call, buy the same strike in the next monthly expiry (same
+#   strike search and far-month bid-ask gate as the double calendar); target +FWD_CC_TP_FRACTION / stop -FWD_CC_SL_FRACTION of the debit;
+#   no fair price -> no trade. The 20-delta / 200-pt put spread is shadow-logged in these months. Other VIX < 15 months: no trade (PCS shadow).
+#   FWD_CC_MIN_5D_PCT (default None = off): also require the last 5 days > this % (backtest: 7 of the 10 group A months, Rs 14,369 vs
+#   Rs 13,422; the 3 dropped lost Rs 947) - logged, not used.
+# Backtest 2019-26: call calendar in group A 10 tr Rs 13,422 (7 W, worst -Rs 3,552) vs PCS Rs 5,980 (10 W); rulebook Rs 1,90,685 / DD -5,523.
+# Max loss = the debit (avg ~Rs 8.2k at lot 65); a fall > 2% after entry costs ~70-86% of it (stop rarely bites) - README section 7.
+FWD_CC_MIN_RISE_PCT     = 2.0
+FWD_CC_MIN_5D_PCT       = None
+FWD_CC_TP_FRACTION      = 0.50
+FWD_CC_SL_FRACTION      = 1.00
 # ---- forward-test monitoring (28-Nov-2026, user request: improvements 1, 6, 7) - warnings and logging only ----
 # NIFTY level check (improvement 7): widths and credit lines were judged near FWD_LEVEL_REF_NIFTY (README section 7, % widths entry);
 # `strikes` warns when NIFTY is FWD_LEVEL_REVIEW_PCT or more away -> re-check widths / credit lines.

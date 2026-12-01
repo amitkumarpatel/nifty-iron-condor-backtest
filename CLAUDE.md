@@ -48,7 +48,11 @@ Used by the forward-test skill only – `backtest.py` defaults stay the earlier 
   journal row with empty CE legs; template has structure, move_5d_pct, pcs_credit_200/300_pts.
 - RULE C (ADOPTED 28-Nov-2026, user's decision; README §1b; `FWD_DC_*`): in a month the condor skips – 5-day-filter skip → no trade; else India VIX (close
   before entry) >= 15 → DOUBLE CALENDAR (sell the expiry month's ~30Δ CE + PE, buy the same strikes in the next monthly expiry; TP +50% / SL −100% of the
-  debit; far-month bid-ask <= 3% of mid else a 0.20–0.40Δ round strike; none → 20Δ/200 PCS fallback); VIX < 15 → NO TRADE (PCS shadow-logged). Backtest
+  debit; far-month bid-ask <= 3% of mid else a 0.20–0.40Δ round strike; none → 20Δ/200 PCS fallback); VIX < 15 → NO TRADE (PCS shadow-logged), EXCEPT
+  (ADOPTED 1-Dec-2026, user's decision, `FWD_CC_*`) VIX < 15 after a 10-day rise > +2% ("group A") → CALL CALENDAR (sell front ~30Δ CE, buy the same strike next
+  monthly expiry, TP +50% / SL −100% of the debit, DC strike search; no fair price → no trade) with the 20Δ/200 PCS shadow-logged beside it; review at
+  6–12 months which one to keep; `FWD_CC_MIN_5D_PCT` (5-day > +1%) built but OFF. Group A backtest CC 10 tr ₹13,422 vs PCS ₹5,980; rulebook ₹1,90,685 / DD −₹5,523;
+  CC max loss = debit (≈ ₹12k at lot 65 on 1-Dec-2026). Backtest
   2019–26 ₹1,77,265 / DD −₹5,523 (old IC + PCS ₹1,15,668 / −₹7,675); 19 DC trades, all won – paper-trade it. Monitoring added the same day (improvements 1, 6, 7):
   journal columns vix_entry / nifty_entry / margin_rs / back_expiry / exit_bidask_*; `ic_tools.py fills` (slippage vs mid, return on margin) and `account`
   (closed trades, drawdown vs the ₹15,000-per-lot review line `FWD_DD_REVIEW_RS`, average slippage vs 0.5 pt, margins); `check` prints the account line and

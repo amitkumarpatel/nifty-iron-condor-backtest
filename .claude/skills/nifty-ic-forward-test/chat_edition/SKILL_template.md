@@ -17,8 +17,10 @@ from the skill folder.
 
 __RULES__
 
-Rule C (adopted 28-Nov-2026) decides the months the condor skips: VIX ≥ 15 → double calendar, VIX < 15 → no trade, 5-day-filter months →
-no trade; the put spread is only the double calendar's fallback. Backtest 2019–26 (1 lot, after costs; small sample, thresholds fitted – not a
+Rule C (adopted 28-Nov-2026) decides the months the condor skips: VIX ≥ 15 → double calendar; VIX < 15 after a 10-day rise > +2% → call
+calendar (added 1-Dec-2026; the put spread is shadow-logged beside it, the user picks one at the 6–12-month review; max loss = the debit, and a
+fall > 2% after entry cost 70–86% of it in the backtest); other VIX < 15 months → no trade; 5-day-filter months → no trade; the put spread is
+otherwise only the double calendar's fallback. Rulebook with the call calendar 2019–26: ₹1,90,685, drawdown −₹5,523. Backtest 2019–26 (1 lot, after costs; small sample, thresholds fitted – not a
 forecast): ₹1,77,265, max drawdown −₹5,523 (2021–26 ₹1,43,188; 2019–20 ₹34,077) against ₹1,15,668 / −₹7,675 for the earlier IC + put spread.
 Only 19 double-calendar trades decide it and live far-month fills are untested – paper-trade it first.
 Batman (ratio spreads) was tested on 13-Nov-2026 and NOT adopted – the condor makes more for the same or less drawdown.
@@ -64,6 +66,8 @@ LEVEL CHECK (NIFTY's distance from 22,500; at ±20% tell the user to re-check wi
   `--back-chain back.csv --back-expiry YYYY-MM-DD`. The script prices the double calendar (sold month = the expiry, bought month = the next
   one, same strikes), skipping strikes whose far-month bid-ask is wider than 3% of mid (usually it lands on a round 500/100 strike). If none
   passes it falls back to the 20-delta/200 put spread. Journal: `structure` DC, `back_expiry`.
+- A call-calendar month (VIX < 15 after a 10-day rise > +2%) needs the same `--back-chain` / `--back-expiry`; the script prices the call side
+  only (journal `structure` CC, put legs empty). No fair price → no trade. Always also note the 200-pt put spread it prints as the shadow line.
 - Show the user the decision, the legs, the credit, the target, the stop and the time-exit date.
 - Pass on every WARNING and CLOSE CALL line. A credit that does not rise with the width, or a far strike priced above a nearer
   one, means a stale price: check it in the broker.
@@ -74,7 +78,7 @@ LEVEL CHECK (NIFTY's distance from 22,500; at ±20% tell the user to re-check wi
 **4. Daily check at 15:16** – the user pastes the journal line and the four current leg prices (from Kite quotes or typed in;
 0 for the call legs of a put spread):
 `check --row "<journal line>" --now "sce,bce,spe,bpe" [--open O --prev-close P] [--closed "x,y,..."]`
-(double calendar: sce/spe = the sold front-month legs, bce/bpe = the bought back-month legs; `--closed` = the rupee results of the closed paper
+(double calendar: sce/spe = the sold front-month legs, bce/bpe = the bought back-month legs; call calendar: "sce,bce,0,0"; `--closed` = the rupee results of the closed paper
 trades so far, for the account line)
 - Report the P&L (points, % of credit, ₹) and the ACTION: HOLD, STOPLOSS, TARGET or TIME.
 - One check a day at 15:16; stop first, then target, then time exit.
@@ -91,7 +95,7 @@ leg and per fill (the backtest assumes 0.5 pt) and the result as % of margin.
 
 ## Rules to keep
 
-- No adjustments, re-entry, extra lots or extra filters. Do not trade the double calendar in a 5-day-filter month or when VIX < 15. If the user deviates, say so and note it as a deviation in the journal
+- No adjustments, re-entry, extra lots or extra filters. Do not trade the double calendar in a 5-day-filter month or when VIX < 15; the call calendar only when VIX < 15 after a 10-day rise > +2%. If the user deviates, say so and note it as a deviation in the journal
   line's `notes`.
 - One month proves nothing; the backtest is not a forecast.
 - Holiday lists are built in only for the years `rules` shows. In December, ask the user to rebuild the skill once NSE publishes

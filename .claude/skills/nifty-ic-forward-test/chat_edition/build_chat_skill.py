@@ -42,6 +42,8 @@ def values():
         fwd_pcs_tp=float(c.FWD_PCS_TP_FRACTION),
         dc_min_vix=float(c.FWD_DC_MIN_VIX), dc_delta=float(c.FWD_DC_DELTA), dc_band=[float(x) for x in c.FWD_DC_DELTA_BAND],
         dc_tp=float(c.FWD_DC_TP_FRACTION), dc_sl=float(c.FWD_DC_SL_FRACTION), dc_max_spread_pct=float(c.FWD_DC_MAX_SPREAD_PCT),
+        cc_min_rise=float(c.FWD_CC_MIN_RISE_PCT), cc_min_5d=None if c.FWD_CC_MIN_5D_PCT is None else float(c.FWD_CC_MIN_5D_PCT),
+        cc_tp=float(c.FWD_CC_TP_FRACTION), cc_sl=float(c.FWD_CC_SL_FRACTION),
         level_ref=float(c.FWD_LEVEL_REF_NIFTY), level_review_pct=float(c.FWD_LEVEL_REVIEW_PCT),
         capital_per_lot=float(c.FWD_CAPITAL_PER_LOT), dd_review_rs=float(c.FWD_DD_REVIEW_RS), backtest_slip=float(c.FWD_BACKTEST_SLIP_PTS),
         fallback_shifts=[int(x) for x in c.FALLBACK_SHIFTS], fallback_hedge_extra=[int(x) for x in c.FALLBACK_HEDGE_EXTRA],
