@@ -2068,6 +2068,16 @@ rule C ₹1,77,263 / −₹5,523; + PCS in all group A (11) ₹1,83,243 / −₹
 calendar losing 86% of a ₹10.6k debit → ≈ −₹14.6k (at the ₹15k review line); a PCS at its realised worst (−216% of ≈ ₹1.9k credit) → ≈ −₹9.6k; a PCS full max loss (gap
 through both strikes) → ≈ −₹16.6k. VERDICT: same backtest drawdown, the calendar ≈ ₹7.4k more profit, but its realistic bad-month loss is ≈ 2–4× the PCS's (₹5–9k vs ₹2–4k)
 because a calendar loses its value gradually and the stop does not bite; group A happened to have no fall > 2% after entry. User's decision.
+RULE C ROBUSTNESS WITH THE CALL CALENDAR (1-Dec-2026, user request; adopted rulebook = IC + DC (VIX >= 15) + CC (VIX < 15 after a 10-day rise > 2%); 2019 – Nov-2026,
+month-order DD; sheet 'Checks 1-Dec (with CC)' in output/double_calendar/rulebook_rule_c_robustness.xlsx; net / DD). Base ₹1,90,685 / −₹5,523 (without CC ₹1,77,265).
+PERIODS: 2019–20 ₹37,023 / −₹1,986 (1 CC); 2021–23 ₹62,760 / −₹5,044 (6 CC); 2024–26 ₹90,902 / −₹5,523 (3 CC); every expiry year positive (2023 weakest ₹13,935). VIX LINE (DC above, CC
+below): 13 ₹1,83,487 / −₹9,368; 14 ₹1,91,655; 15 ₹1,90,685; 16 ₹1,82,770; 17 ₹1,80,815 – −₹5,523 from 14 up. CC RISE LINE: > 2% 10 CC ₹1,90,685; > 2.5% 5 CC ₹1,86,375; > 3% 2 CC
+₹1,84,104 (all −₹5,523; lines below 2% change nothing – condor months). CC 5-DAY: > +1% 7 CC ₹1,91,633 (1 loser); > +1.5% ₹1,89,322. CC TARGET: 25% ₹1,94,362 (10/10 won, fitted); 35%
+₹1,89,355; 50% ₹1,90,685; 75% ₹1,91,280; none ₹1,92,288; SL 50% ₹1,90,985 – DD −₹5,523 in all. CC EXIT: 15 DTE ₹1,90,350; 21 DTE ₹1,86,840. SLIPPAGE 0.5 / 1 / 2 pt: ₹1,74,715 /
+−₹5,783; ₹1,58,745 / −₹6,444; ₹1,26,805 / −₹7,844. WITHOUT BEST CC: top 1 (2401) ₹1,86,066; top 3 (2401, 2510, 1904) ₹1,80,055 – the other 7 CC make ₹2,791; top 3 DC + top 3 CC
+₹1,58,167. RESHUFFLE (20,000): median −₹5,717, 5% −₹9,503, 1% −₹11,837. CC worst marks: −64% (2310), −44% (2408), −32% (2510), −30% (2306), median −6%. STRESS: worst DD + a CC
+losing 86% of ₹12k → −₹15,843 (review line); + Mar-2026 DC → −₹24,106; both −₹34,426. VERDICT: rulebook robust; the CC adds ≈ ₹13k with no backtest DD cost but rests on 3
+months and 1 out-of-sample trade – keep the PCS shadow and decide at the review. Summary page v32 robustness section rewritten.
   FINALISED by the user 11-Oct-2026: "±2% both" (400-pt if credit>=45%, 300-pt if 40–45%, skip below 40%; `FWD_NARROW_MOVE_PCT` 1.5 → 2.0).
   Details behind it are listed in §1b "Small print": trade 24 (no Breeze data) would have been a 300-pt trade (move −0.09%, StockMock
   credit 177.7 pts = 44.4%, StockMock −₹1,925 gross) → 2021–26 ≈ ₹83.5k, 2022 ≈ −₹1.5k, DD ≈ −₹5.8k; trade 35 at 2.00% would give

@@ -739,34 +739,38 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 
 <section aria-labelledby="h-robust">
   <div class="sec-head">
-    <span class="eyebrow">Robustness checks · rechecked 28 Nov 2026 for the adopted rulebook (condor + rule C)</span>
-    <h2 id="h-robust">The result holds across periods, VIX lines, exits and slippage – but a crash-month double calendar has not been seen</h2>
-    <p>Eight checks on the whole adopted rulebook over 2019 – Nov 2026 (1 lot, after costs, drawdown in month order). The condor part was already checked on 28 Oct (900 threshold versions, all profitable in every period; re-optimising did not beat the chosen thresholds out of sample) and is unchanged.</p>
+    <span class="eyebrow">Robustness checks · rechecked 1 Dec 2026 for the adopted rulebook (condor + rule C incl. the call calendar)</span>
+    <h2 id="h-robust">The rulebook holds across periods, VIX lines, exits and slippage; the call calendar adds a little and rests on a few trades</h2>
+    <p>Checks on the whole adopted rulebook over 2019 – Nov 2026 (1 lot, after costs, drawdown in month order), now with the call calendar in the months after a 10-day rise with VIX below 15. The condor part was already checked on 28 Oct (900 threshold versions, all profitable in every period; re-optimising did not beat the chosen thresholds out of sample) and is unchanged.</p>
   </div>
   <div class="verdict">
-    <div><span class="k">Adopted rulebook, 2019 – Nov 2026</span><span class="v good">₹1,77,265</span><span class="s">64 trades · every sub-period and year positive · checks run before the 1-Dec call calendar (₹1,90,685 with it)</span></div>
-    <div><span class="k">Max drawdown, backtest</span><span class="v">−₹5,523</span><span class="s">trade-order reshuffle: 5% worst −₹9,254, 1% worst −₹11,240</span></div>
-    <div><span class="k">VIX lines 14–18 that kept the −₹5,523 drawdown</span><span class="v good">7 / 7</span><span class="s">profit ₹1.53–1.80L; only VIX ≥ 13 breaks it</span></div>
+    <div><span class="k">Adopted rulebook, 2019 – Nov 2026</span><span class="v good">₹1,90,685</span><span class="s">74 trades · every sub-period and expiry year positive · without the call calendar ₹1,77,265</span></div>
+    <div><span class="k">Max drawdown, backtest</span><span class="v">−₹5,523</span><span class="s">trade-order reshuffle: 5% worst −₹9,503, 1% worst −₹11,837</span></div>
+    <div><span class="k">Call calendar's share</span><span class="v">₹13,421</span><span class="s">10 trades, 3 losers · the best 3 trades are ₹10.6k of it</span></div>
   </div>
   <div class="tbl">
     <table>
       <thead><tr><th>Check</th><th>Result (net · max drawdown)</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr><td class="lbl">Sub-periods</td><td>2019–20 ₹34,077 · −₹1,986 (6 DC) · 2021–23 ₹58,952 · −₹3,731 (9 DC) · 2024–26 ₹84,236 · −₹5,523 (4 DC). No double calendar lost in any period</td><td>Works in all three periods, including the 2019–20 years the condor was never fitted on</td></tr>
-        <tr><td class="lbl">VIX line for the double calendar</td><td>13: ₹1,70,849 · <span class="neg">−₹9,368</span> (5 DC losers, incl. COVID Feb-2020) · 14: ₹1,80,034 · −₹5,523 · 14.5: ₹1,74,861 · <b>15: ₹1,77,265 · −₹5,523</b> · 15.5: ₹1,71,903 · 16: ₹1,69,019 · 17: ₹1,62,976 · 18: ₹1,53,331 – all −₹5,523. No double calendar: ₹97,707</td><td>A plateau from 14 to 18; 15 sits inside it. Below 14 the losers come in. The line fitted on 2019–20 alone (≈ 15.5) also worked on 2021–26</td></tr>
-        <tr><td class="lbl">Double-calendar target</td><td>25%: ₹1,54,717 · 35%: ₹1,69,341 · <b>50%: ₹1,77,265</b> · 75% or none: ₹1,72,352 – drawdown −₹5,523 in all</td><td>Any target from 35% up is fine; 50% is the best and was chosen before this check</td></tr>
-        <tr><td class="lbl">Double-calendar stop</td><td>75%, 100% and 150% of the debit never fire in the rule's months; the worst mark of any rule trade was −37% of the debit (median −14%)</td><td>The stop is insurance only: it costs nothing here but has never been tested</td></tr>
-        <tr><td class="lbl">Double-calendar exit day</td><td>21 DTE: ₹1,71,910 (one small DC loser) against 18 DTE ₹1,77,265</td><td>Keep 18 DTE, as for the condor</td></tr>
-        <tr><td class="lbl">Slippage per leg per fill</td><td>0.5 pt: ₹1,62,345 · −₹5,783 · 1 pt: ₹1,47,425 · −₹6,043 · 2 pt: ₹1,17,585 · −₹6,563</td><td>Still well ahead of the old rulebook (₹1,15,668 with no slippage) at 2 points a leg</td></tr>
-        <tr><td class="lbl">Without the best double calendars</td><td>Drop the best 1: ₹1,69,335 · best 3: ₹1,55,376 · best 5: ₹1,43,795 (still ₹28k above the old rulebook)</td><td>The gain is spread over many months, not one or two lucky trades</td></tr>
-        <tr><td class="lbl">Trade order reshuffled (20,000 random orders)</td><td>Median drawdown −₹5,523; 5% of orders −₹9,254 or worse; 1% −₹11,240 or worse</td><td>Plan for about −₹9–11k a lot on closed trades, more on daily marks</td></tr>
-        <tr><td class="lbl">Stress: one crash-month double calendar</td><td>The worst double calendar ever priced (Mar-2026, −₹18,583, in a month the rule skips) placed right after the worst condor: drawdown −₹24,106</td><td>The real tail risk: rule C has no losing double calendar in the backtest, so its bad month is unseen</td></tr>
+        <tr><td class="lbl">Sub-periods</td><td>2019–20 ₹37,023 · −₹1,986 (6 DC, 1 CC) · 2021–23 ₹62,760 · −₹5,044 (9 DC, 6 CC) · 2024–26 ₹90,902 · −₹5,523 (4 DC, 3 CC). Every expiry year positive (2023 the weakest, ₹13,935)</td><td>Works in all three periods. The call calendar is almost untested out of sample: one 2019–20 trade</td></tr>
+        <tr><td class="lbl">VIX line (double calendar above, call calendar below)</td><td>13: ₹1,83,487 · <span class="neg">−₹9,368</span> · 14: ₹1,91,655 · −₹5,523 · <b>15: ₹1,90,685 · −₹5,523</b> · 16: ₹1,82,770 · 17: ₹1,80,815 – −₹5,523 from 14 up</td><td>Same plateau as before (14–17); below 14 the double-calendar losers come in</td></tr>
+        <tr><td class="lbl">Call calendar: rise line</td><td>10-day rise &gt; 2%: ₹1,90,685 (10 CC) · &gt; 2.5%: ₹1,86,375 (5 CC) · &gt; 3%: ₹1,84,104 (2 CC) – all −₹5,523. Below 2% nothing changes: those months are condor months</td><td>Every line adds profit without touching the drawdown; 2% (the condor's own line) uses the most months</td></tr>
+        <tr><td class="lbl">Call calendar: last 5 days &gt; +1%</td><td>Off: ₹1,90,685 (10 CC, 3 losers) · &gt; +0.5%: same · <b>&gt; +1%: ₹1,91,633 (7 CC, 1 loser)</b> · &gt; +1.5%: ₹1,89,322</td><td>A small gain; left off, logged each month for the review</td></tr>
+        <tr><td class="lbl">Call calendar: target / stop</td><td>Target 25%: ₹1,94,362 (10 of 10 won) · 35%: ₹1,89,355 · <b>50%: ₹1,90,685</b> · 75%: ₹1,91,280 · none: ₹1,92,288 · stop 50% ₹1,90,985 · stop 75% same as 100% – drawdown −₹5,523 in all</td><td>Flat from 35% up. The 25% result is the best but was found after looking; keep 50%. A tighter stop changes almost nothing here</td></tr>
+        <tr><td class="lbl">Call calendar: exit day</td><td>15 DTE: ₹1,90,350 (4 CC losers) · <b>18 DTE: ₹1,90,685</b> · 21 DTE: ₹1,86,840</td><td>Keep 18 DTE, as for the condor</td></tr>
+        <tr><td class="lbl">Call calendar: worst open mark</td><td>Rule trades' deepest 15:16 marks: −64% of the debit (Oct-2023, ended −₹3,552), −44% (Aug-2024), −32% (Oct-2025, ended +₹3,065), −30% (Jun-2023); median −6%</td><td>No rule month had a real fall after entry – the bad case is not in this sample</td></tr>
+        <tr><td class="lbl">Double calendar (28 Nov, unchanged)</td><td>Target 35–75% all within ₹8k of 50%; stops of 75–150% never fire (worst mark −37%); 21 DTE slightly worse; dropping the best 5 still leaves it well ahead</td><td>Unchanged by the call calendar</td></tr>
+        <tr><td class="lbl">Slippage per leg per fill</td><td>0.5 pt: ₹1,74,715 · −₹5,783 · 1 pt: ₹1,58,745 · −₹6,444 · 2 pt: ₹1,26,805 · −₹7,844 (call calendar at 2 pt still +₹9,221)</td><td>Still ahead of the old rulebook (₹1,15,668 with no slippage) at 2 points a leg</td></tr>
+        <tr><td class="lbl">Without the best trades</td><td>Best call calendar dropped: ₹1,86,066 · best 3 (Jan-2024, Oct-2025, Apr-2019): ₹1,80,055 – the other 7 calendars make only ₹2,791 · best 3 double calendars and best 3 call calendars: ₹1,58,167</td><td>The double-calendar gain is spread out; the call-calendar gain is not – it rests on 3 good months</td></tr>
+        <tr><td class="lbl">Trade order reshuffled (20,000 random orders)</td><td>Median drawdown −₹5,717; 5% of orders −₹9,503 or worse; 1% −₹11,837 or worse</td><td>Plan for about −₹10–12k a lot on closed trades, more on daily marks</td></tr>
+        <tr><td class="lbl">Stress tests</td><td>Worst drawdown −₹5,523, then a call calendar losing 86% of a ₹12k debit (as in Mar-2026 in the all-month test): <span class="neg">−₹15,843</span> · then instead the worst double calendar ever priced (Mar-2026, −₹18,583): <span class="neg">−₹24,106</span> · both: <span class="neg">−₹34,426</span></td><td>A single bad call calendar takes the account to the ₹15,000 review line; neither bad case has happened in a rule month</td></tr>
       </tbody>
     </table>
   </div>
   <ul class="risks">
-    <li><b>Robust is not the same as safe.</b> Only 19 double calendars decide rule C, all winners; no rich-credit condor lost much either. The bad month for each part has not happened in the data. The March-2020 crash month could be priced for the double calendar (it made +₹8,349 in two days) but not for the condor's put spread.</li>
-    <li><b>Out of sample means 2019–20 only</b> (14 trades). The forward test is the real test – paper-trade the double calendar first and log real far-month bid/ask.</li>
+    <li><b>Robust is not the same as safe.</b> 19 double calendars (all won) and 10 call calendars (3 small losses) decide rule C; the bad month for each has not happened in a rule month. Over all 80 priced months the call calendar lost in every month NIFTY fell more than 2% after entry (12 of 12, average −₹5.2k).</li>
+    <li><b>The call calendar adds ₹13.4k over 8 years for no extra backtest drawdown</b>, but most of it is three months, only one trade is from 2019–20, and the stress case reaches the review line. That is why the 20Δ put spread is logged beside it and one of the two is kept at the 6–12-month review.</li>
+    <li><b>Out of sample means 2019–20 only</b> (15 trades). The forward test is the real test – paper-trade the calendars first and log real far-month bid/ask.</li>
     <li><b>Unchanged from 28 Oct:</b> condor thresholds (±2%, 180 / 160 points) robust across 900 versions; 20-delta was the only put-spread delta solid in both periods; hedge widths as a % of NIFTY were worse than fixed 400 / 300 / 200.</li>
   </ul>
 </section>
