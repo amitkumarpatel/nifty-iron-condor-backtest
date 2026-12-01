@@ -105,7 +105,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Backtest summary · 28 Nov 2026 · rule C adopted: double calendar when VIX ≥ 15, no trade below 15 in the months the condor skips</span>
+  <span class="eyebrow">Backtest summary · 1 Dec 2026 · rule C: double calendar when VIX ≥ 15, call calendar after a rise when VIX &lt; 15, otherwise no trade in the months the condor skips</span>
   <h1>NIFTY Iron Condor Playbook</h1>
   <p class="lede">The rule set chosen for the forward test of a monthly NIFTY iron condor, and the backtest behind it: 68 monthly cycles from January 2021 to August 2026 (61 traded, 5 skipped by the rules, 2 without usable data), replayed on 1-minute option prices from ICICI Breeze and checked against StockMock.</p>
   <div class="meta">
@@ -117,23 +117,23 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <section aria-labelledby="h-verdict">
   <div class="sec-head">
     <span class="eyebrow">The short version</span>
-    <h2 id="h-verdict">A condor in calm months, a double calendar in skipped months with VIX ≥ 15, otherwise nothing</h2>
-    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. The chart below shows it in orange.</p>
+    <h2 id="h-verdict">A condor in calm months; in skipped months a double calendar when VIX ≥ 15, a call calendar after a rise when VIX is lower, otherwise nothing</h2>
+    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. <b>Update 1 Dec 2026:</b> after a 10-day rise above 2% with VIX below 15, a call calendar is now traded (the put spread is logged beside it for comparison) – ₹1,90,685 on 74 trades, drawdown still −₹5,523. The chart below shows it in orange.</p>
   </div>
   <div class="verdict">
-    <div><span class="k">Net P&amp;L, adopted rulebook 2021–26</span><span class="v good">₹1,43,188</span><span class="s">50 trades (37 condors + 13 double calendars) · condor alone ₹90,667 · earlier rule ₹69,855</span></div>
+    <div><span class="k">Net P&amp;L, adopted rulebook 2021–26</span><span class="v good">₹1,53,663</span><span class="s">59 trades (37 condors + 13 double calendars + 9 call calendars) · condor alone ₹90,667 · earlier rule ₹69,855</span></div>
     <div><span class="k">Max drawdown</span><span class="v">−₹5,523</span><span class="s">same as the condor alone · earlier rule −₹7,527 · no filter −₹11,860 · plan for more live</span></div>
-    <div><span class="k">Largest possible loss, one trade</span><span class="v">≈ ₹13,600</span><span class="s">400-pt condor at lot 65 · 2.7% of ₹5L</span></div>
+    <div><span class="k">Largest possible loss, one trade</span><span class="v">≈ ₹13,600</span><span class="s">400-pt condor at lot 65 · 2.7% of ₹5L · a call calendar's is its debit (≈ ₹12k at 1-Dec prices)</span></div>
   </div>
   <figure>
     <div class="legend" aria-hidden="true">
       <span class="o"><i></i>No filter (300-pt, every month)</span>
       <span class="b"><i></i>Earlier rule (300-pt, 10-day move within ±2.5%)</span>
       <span class="f"><i></i>Condor rule alone (400-pt when rich, else 300-pt)</span>
-      <span class="r"><i></i>Adopted rulebook: condor + rule C double calendar</span>
+      <span class="r"><i></i>Adopted rulebook: condor + rule C (double / call calendar)</span>
     </div>
     <div class="chart-scroll">
-<svg viewBox="0 0 760 300" role="img" aria-labelledby="eqTitle eqDesc" class="chart"><title id="eqTitle">Cumulative net P&amp;L</title><desc id="eqDesc">Cumulative net profit after costs by exit date for four rule sets, January 2021 to September 2026. No filter ends at 50.9 thousand rupees, the earlier rule at 69.9 thousand, the condor rule alone at 90.7 thousand, and the adopted rulebook with rule C (condor plus double calendar when VIX is 15 or more) at 143.2 thousand.</desc>
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="eqTitle eqDesc" class="chart"><title id="eqTitle">Cumulative net P&amp;L</title><desc id="eqDesc">Cumulative net profit after costs by exit date for four rule sets, January 2021 to September 2026. No filter ends at 50.9 thousand rupees, the earlier rule at 69.9 thousand, the condor rule alone at 90.7 thousand, and the adopted rulebook with rule C (condor, plus a double calendar when VIX is 15 or more or a call calendar after a rise when VIX is below 15) at 153.7 thousand.</desc>
 <line class="zero" x1="64" x2="642" y1="243.3" y2="243.3"/><text class="ylab" x="56" y="247.3" text-anchor="end">₹0k</text>
 <line class="grid" x1="64" x2="642" y1="186.5" y2="186.5"/><text class="ylab" x="56" y="190.5" text-anchor="end">₹40k</text>
 <line class="grid" x1="64" x2="642" y1="129.7" y2="129.7"/><text class="ylab" x="56" y="133.7" text-anchor="end">₹80k</text>
@@ -148,25 +148,25 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <path class="line orig" d="M66.0,243.3 H73.2 V241.9 H80.6 V238.7 H89.8 V230.5 H97.2 V226.5 H104.6 V229.5 H113.8 V224.0 H121.2 V225.4 H130.2 V233.0 H137.8 V235.6 H144.7 V231.7 H154.4 V232.6 H161.8 V230.9 H169.2 V228.4 H178.4 V226.4 H185.8 V231.1 H193.2 V237.7 H202.4 V234.7 H209.8 V232.2 H217.2 V239.7 H226.4 V236.4 H233.8 V235.7 H241.2 V240.9 H250.4 V236.1 H265.2 V231.2 H273.3 V226.2 H281.5 V221.3 H289.2 V222.7 H298.4 V219.0 H305.8 V224.3 H315.0 V221.0 H322.4 V221.2 H329.8 V217.9 H339.0 V216.0 H345.6 V226.3 H353.8 V229.6 H363.0 V227.2 H370.1 V227.4 H377.0 V221.8 H387.0 V220.6 H394.4 V222.4 H401.7 V224.1 H411.0 V222.1 H418.4 V221.4 H427.6 V220.2 H435.0 V222.4 H442.3 V221.6 H451.6 V225.1 H459.0 V218.1 H466.3 V221.5 H473.7 V215.9 H482.9 V221.9 H490.3 V218.5 H499.6 V209.2 H506.9 V212.3 H515.6 V204.3 H523.3 V197.5 H530.9 V193.1 H539.9 V185.6 H546.8 V179.7 H554.9 V172.9 H563.9 V184.9 H578.9 V179.8 H587.9 V172.9 H595.5 V166.7 H602.9 V163.2 H612.1 V171.1 H620.1"/>
 <path class="line best" d="M66.0,243.3 H80.6 V240.1 H89.8 V231.9 H97.2 V227.9 H113.8 V222.4 H121.2 V223.7 H144.7 V219.9 H154.4 V220.7 H178.4 V218.8 H185.8 V223.6 H209.8 V220.9 H233.8 V220.3 H241.2 V225.5 H265.2 V220.6 H273.3 V215.7 H281.5 V210.7 H298.4 V207.1 H305.8 V212.4 H315.0 V209.1 H322.4 V209.3 H339.0 V207.4 H345.6 V217.7 H363.0 V215.4 H370.1 V215.6 H377.0 V210.0 H387.0 V208.7 H394.4 V210.6 H401.7 V212.4 H411.0 V210.2 H418.4 V209.6 H427.6 V208.4 H442.3 V207.6 H459.0 V200.6 H473.7 V195.1 H490.3 V191.7 H499.6 V182.4 H506.9 V185.5 H515.6 V177.5 H530.9 V173.1 H539.9 V165.6 H546.8 V159.7 H554.9 V152.9 H587.9 V145.9 H595.5 V139.7 H602.9 V136.2 H612.1 V144.1 H620.1"/>
 <path class="line filter" d="M66.0,243.3 H89.8 V232.2 H97.2 V226.8 H121.2 V228.2 H144.7 V223.1 H154.4 V223.9 H178.4 V221.3 H209.8 V218.7 H233.8 V217.8 H241.2 V223.0 H265.2 V216.7 H273.3 V211.8 H281.5 V206.8 H305.8 V212.1 H315.0 V208.8 H322.4 V208.9 H339.0 V207.1 H363.0 V204.8 H377.5 V196.4 H387.0 V195.2 H401.7 V197.4 H418.4 V196.2 H427.6 V194.9 H442.3 V194.1 H459.0 V184.2 H473.7 V178.7 H490.3 V173.6 H499.6 V161.3 H506.9 V164.4 H515.6 V156.4 H530.9 V152.0 H539.9 V144.5 H546.8 V138.6 H554.9 V131.7 H588.1 V120.2 H595.5 V111.7 H602.9 V106.7 H612.1 V114.6 H620.1"/>
-<path class="line rulec" d="M66.0,243.3 H72.7 V233.2 H80.6 V231.5 H89.8 V220.4 H97.2 V215.1 H104.6 V214.5 H121.2 V215.9 H144.7 V210.8 H154.5 V211.7 H161.6 V203.1 H168.7 V195.2 H178.5 V192.6 H181.4 V185.2 H202.5 V180.7 H209.8 V178.2 H217.2 V172.8 H226.5 V171.2 H233.8 V170.3 H241.2 V175.5 H265.2 V169.2 H273.4 V164.2 H281.6 V159.3 H305.8 V164.6 H315.1 V161.3 H322.5 V161.4 H339.1 V159.6 H363.1 V157.3 H370.2 V151.2 H377.6 V142.8 H387.1 V141.5 H394.2 V138.0 H401.8 V140.2 H418.5 V139.1 H427.7 V137.7 H442.5 V136.9 H459.1 V127.1 H473.8 V121.5 H483.1 V110.2 H490.5 V105.1 H499.7 V92.8 H507.1 V95.9 H515.8 V87.9 H531.1 V83.5 H540.0 V76.0 H546.9 V70.1 H555.1 V63.2 H579.1 V57.1 H588.3 V45.5 H595.7 V37.1 H603.1 V32.0 H612.3 V39.9 H620.1"/>
+<path class="line rulec" d="M66.0,243.3 H72.7 V233.2 H80.6 V231.6 H89.9 V220.5 H97.3 V215.1 H104.6 V214.5 H113.9 V216.2 H121.3 V217.6 H127.6 V214.4 H144.8 V209.3 H154.5 V210.2 H161.6 V201.6 H168.8 V193.7 H178.5 V191.1 H181.4 V183.7 H202.6 V179.2 H209.9 V176.7 H217.3 V171.3 H226.6 V169.7 H234.0 V168.8 H241.4 V174.0 H265.4 V167.7 H273.6 V162.8 H281.7 V157.8 H289.4 V153.9 H298.1 V150.6 H306.0 V155.9 H315.2 V152.6 H322.6 V152.7 H330.0 V157.8 H339.3 V155.9 H346.7 V154.2 H349.3 V147.6 H363.3 V145.3 H370.4 V139.3 H377.8 V130.9 H387.3 V129.6 H394.4 V126.0 H402.1 V128.3 H411.3 V129.7 H418.7 V128.6 H427.9 V127.2 H442.7 V126.4 H459.3 V116.6 H474.1 V111.0 H483.4 V99.8 H490.8 V94.6 H500.0 V82.4 H507.4 V85.5 H516.1 V77.5 H524.0 V73.1 H531.4 V68.7 H540.4 V61.2 H547.2 V55.3 H555.4 V48.4 H579.4 V42.3 H588.7 V30.7 H596.1 V22.3 H603.4 V17.3 H612.7 V25.1 H620.1"/>
 <circle class="dot orig" cx="620.1" cy="171.1" r="3.5"/><text class="endlab orig" x="628.1" y="175.1">₹50.9k</text>
 <circle class="dot best" cx="620.1" cy="144.1" r="3.5"/><text class="endlab best" x="628.1" y="148.1">₹69.9k</text>
 <circle class="dot filter" cx="620.1" cy="114.6" r="3.5"/><text class="endlab filter" x="628.1" y="118.6">₹90.7k</text>
-<circle class="dot rulec" cx="620.1" cy="39.9" r="3.5"/><text class="endlab rulec" x="628.1" y="43.9">₹143.2k</text>
+<circle class="dot rulec" cx="620.1" cy="25.1" r="3.5"/><text class="endlab rulec" x="628.1" y="29.1">₹153.7k</text>
 </svg>
     </div>
-    <figcaption>Cumulative net P&amp;L after costs, stepped at each trade's exit date, 2021–26. The adopted rulebook (orange) is the condor plus a double calendar in the months the condor skips with VIX ≥ 15 (13 trades in these years, all won); its drawdown is the same −₹5,523 as the condor's. Lot size per expiry (75 → 50 from the Jul-2021 expiry → 25 → 75 → 65).</figcaption>
+    <figcaption>Cumulative net P&amp;L after costs, stepped at each trade's exit date, 2021–26. The adopted rulebook (orange) is the condor plus, in the months the condor skips, a double calendar when VIX ≥ 15 (13 trades in these years, all won) or a call calendar when VIX &lt; 15 after a 10-day rise above 2% (9 trades, 6 won); its drawdown is the same −₹5,523 as the condor's. Lot size per expiry (75 → 50 from the Jul-2021 expiry → 25 → 75 → 65).</figcaption>
   </figure>
 </section>
 
 <section aria-labelledby="h-rulec">
   <div class="sec-head">
-    <span class="eyebrow">Adopted 28 Nov 2026 · rule C</span>
-    <h2 id="h-rulec">In a month without a condor: double calendar when VIX is 15 or more, otherwise no trade</h2>
-    <p>The condor months are unchanged. In the months the condor skips, the 20-delta put spread earned about ₹99 a trade when VIX was below 15 (19 trades, 2019–26), while a double calendar entered on the same Monday won all 19 high-VIX months it was tested in. So those months now get a double calendar when India VIX is 15 or higher, and nothing when it is lower.</p>
+    <span class="eyebrow">Adopted 28 Nov 2026 · rule C · call calendar added 1 Dec 2026</span>
+    <h2 id="h-rulec">In a month without a condor: double calendar when VIX is 15 or more, call calendar after a rise when it is lower, otherwise no trade</h2>
+    <p>The condor months are unchanged. In the months the condor skips, the 20-delta put spread earned about ₹99 a trade when VIX was below 15 (19 trades, 2019–26), while a double calendar entered on the same Monday won all 19 high-VIX months it was tested in. So those months now get a double calendar when India VIX is 15 or higher. Since 1 Dec 2026, a month with VIX below 15 that follows a 10-day rise of more than 2% gets a <b>call calendar</b> (the put spread is logged beside it as a shadow line, to choose between them at the 6–12-month review); other low-VIX months get nothing.</p>
   </div>
   <div class="verdict">
-    <div><span class="k">Net P&amp;L, 2019 – Nov 2026</span><span class="v good">₹1,77,265</span><span class="s">64 trades · 55 winners · old rulebook ₹1,15,668</span></div>
+    <div><span class="k">Net P&amp;L, 2019 – Nov 2026</span><span class="v good">₹1,90,685</span><span class="s">74 trades · 62 winners · before the call calendar ₹1,77,265 · old rulebook ₹1,15,668</span></div>
     <div><span class="k">Max drawdown</span><span class="v">−₹5,523</span><span class="s">old rulebook −₹7,675 (incl. Sep/Oct 2026)</span></div>
     <div><span class="k">Double calendars</span><span class="v good">19 / 19 won</span><span class="s">₹73,939 · smallest +₹365 · stop never hit</span></div>
   </div>
@@ -178,18 +178,20 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
         <tr><td class="lbl">2</td><td>10-day move within ±2% and credit 160–180 pts</td><td><b>300-pt iron condor</b></td><td>50% / 100% of credit</td></tr>
         <tr><td class="lbl">3</td><td>Condor skipped; 10-day rise &gt; +2.5% and last 5 days ≤ +1%</td><td>No trade</td><td>–</td></tr>
         <tr class="hl"><td class="lbl">4</td><td>Condor skipped, <b>India VIX ≥ 15</b> (close before entry)</td><td><b>Double calendar</b>: sell the expiry month's ~30Δ call and put, buy the same strikes in the next monthly expiry</td><td>+50% / −100% of the debit</td></tr>
-        <tr><td class="lbl">5</td><td>Condor skipped, <b>VIX &lt; 15</b></td><td>No trade (put spread shadow-logged)</td><td>–</td></tr>
+        <tr class="hl"><td class="lbl">5</td><td>Condor skipped, <b>VIX &lt; 15</b> after a <b>10-day rise &gt; +2%</b> (added 1 Dec 2026)</td><td><b>Call calendar</b>: sell the expiry month's ~30Δ call, buy the same strike in the next monthly expiry; no fair price → no trade. 20Δ / 200-pt put spread shadow-logged</td><td>+50% / −100% of the debit</td></tr>
+        <tr><td class="lbl">6</td><td>Condor skipped, <b>VIX &lt; 15</b>, no 10-day rise above 2%</td><td>No trade (put spread shadow-logged)</td><td>–</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">Every trade: Monday 11:16 entry at 43 DTE · one check at 15:16 including the entry day (stop, then target, then time exit) · time exit at the (front) expiry − 18 days · 1 lot. Double-calendar strikes: the nearest 30Δ strike whose far-month bid-ask is within 3% of its mid price, else another strike between 0.20Δ and 0.40Δ (in practice a round 500 or 100 – the far month trades mainly there); if no pair passes, the 20Δ / 200-pt put spread is the trade instead.</p>
+  <p class="note">Every trade: Monday 11:16 entry at 43 DTE · one check at 15:16 including the entry day (stop, then target, then time exit) · time exit at the (front) expiry − 18 days · 1 lot. Double-calendar strikes: the nearest 30Δ strike whose far-month bid-ask is within 3% of its mid price, else another strike between 0.20Δ and 0.40Δ (in practice a round 500 or 100 – the far month trades mainly there); if no pair passes, the 20Δ / 200-pt put spread is the trade instead. The call calendar uses the same strike search on the call side only.</p>
   <div class="tbl">
     <table>
       <thead><tr><th>Backtest, 1 lot, after costs</th><th class="n">Trades</th><th class="n">Net P&amp;L</th><th class="n">Winners</th><th class="n">Max drawdown</th><th class="n">Profit factor</th></tr></thead>
       <tbody>
-        <tr><td class="lbl">2019–20 (out of sample for the condor)</td><td class="n">14</td><td class="n">₹34,077</td><td class="n">13</td><td class="n neg">−₹1,986</td><td class="n">18.2</td></tr>
-        <tr><td class="lbl">2021 – Nov 2026</td><td class="n">50</td><td class="n">₹1,43,188</td><td class="n">42</td><td class="n neg">−₹5,523</td><td class="n">8.8</td></tr>
-        <tr class="hl"><td class="lbl"><b>2019 – Nov 2026</b></td><td class="n"><b>64</b></td><td class="n"><b>₹1,77,265</b></td><td class="n"><b>55</b></td><td class="n neg"><b>−₹5,523</b></td><td class="n"><b>9.7</b></td></tr>
+        <tr><td class="lbl">2019–20 (out of sample for the condor)</td><td class="n">15</td><td class="n">₹37,022</td><td class="n">14</td><td class="n neg">−₹1,986</td><td class="n">19.6</td></tr>
+        <tr><td class="lbl">2021 – Nov 2026</td><td class="n">59</td><td class="n">₹1,53,663</td><td class="n">48</td><td class="n neg">−₹5,523</td><td class="n">7.4</td></tr>
+        <tr class="hl"><td class="lbl"><b>2019 – Nov 2026</b></td><td class="n"><b>74</b></td><td class="n"><b>₹1,90,685</b></td><td class="n"><b>62</b></td><td class="n neg"><b>−₹5,523</b></td><td class="n"><b>8.3</b></td></tr>
+        <tr><td class="lbl">Rule C before the call calendar (28 Nov)</td><td class="n">64</td><td class="n">₹1,77,265</td><td class="n">55</td><td class="n neg">−₹5,523</td><td class="n">9.7</td></tr>
         <tr><td class="lbl">Old rulebook (condor + put spread), same months</td><td class="n">83</td><td class="n">₹1,15,668</td><td class="n">–</td><td class="n neg">−₹7,675</td><td class="n">–</td></tr>
       </tbody>
     </table>
@@ -200,8 +202,9 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
       <tbody>
         <tr><td class="lbl">Iron condor (400 / 300-pt)</td><td class="n">41</td><td class="n">₹97,707</td><td class="n neg">−₹5,523</td><td class="n">₹8,618</td></tr>
         <tr><td class="lbl">Double calendar (VIX ≥ 15)</td><td class="n">19</td><td class="n">₹73,939</td><td class="n">+₹365</td><td class="n">₹7,930</td></tr>
+        <tr><td class="lbl">Call calendar (VIX &lt; 15 after a rise &gt; 2%)</td><td class="n">10</td><td class="n">₹13,422</td><td class="n neg">−₹3,552</td><td class="n">₹4,619</td></tr>
         <tr><td class="lbl">Put spread (double-calendar fallback, 2019–20)</td><td class="n">4</td><td class="n">₹5,618</td><td class="n">+₹106</td><td class="n">₹3,171</td></tr>
-        <tr><td class="lbl">No trade</td><td class="n">29</td><td class="n">–</td><td class="n" colspan="2">19 VIX &lt; 15 · 7 five-day skips · 3 no data</td></tr>
+        <tr><td class="lbl">No trade</td><td class="n">19</td><td class="n">–</td><td class="n" colspan="2">8 VIX &lt; 15 without a rise · 7 five-day skips · 1 call calendar unpriced · 3 no data</td></tr>
       </tbody>
     </table>
   </div>
@@ -209,8 +212,8 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <table>
       <thead><tr><th>By expiry year</th><th class="n">2019</th><th class="n">2020</th><th class="n">2021</th><th class="n">2022</th><th class="n">2023</th><th class="n">2024</th><th class="n">2025</th><th class="n">2026 (to Nov)</th></tr></thead>
       <tbody>
-        <tr><td class="lbl">Trades</td><td class="n">6</td><td class="n">7</td><td class="n">9</td><td class="n">10</td><td class="n">7</td><td class="n">9</td><td class="n">9</td><td class="n">7</td></tr>
-        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹11,429</td><td class="n">₹15,778</td><td class="n">₹29,128</td><td class="n">₹25,494</td><td class="n">₹11,201</td><td class="n">₹15,928</td><td class="n">₹42,868</td><td class="n">₹25,439</td></tr>
+        <tr><td class="lbl">Trades</td><td class="n">7</td><td class="n">7</td><td class="n">11</td><td class="n">10</td><td class="n">11</td><td class="n">11</td><td class="n">10</td><td class="n">7</td></tr>
+        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹14,374</td><td class="n">₹15,777</td><td class="n">₹30,203</td><td class="n">₹25,492</td><td class="n">₹13,936</td><td class="n">₹19,530</td><td class="n">₹45,934</td><td class="n">₹25,439</td></tr>
       </tbody>
     </table>
   </div>
@@ -218,6 +221,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>Why VIX 15:</b> a line fitted on 2019–20 alone (≈ 15.5) captured nearly all of 2021–26's gain, and every line from 15 to 17 works in both periods. Every double-calendar loser in the backtest had VIX below 15 (COVID entry Feb-2020 at 13.75, Apr-2019 at 14.9, Nov-2024 at 13.2, Oct-2023 at 10.8).</li>
     <li><b>Data check:</b> in 20 high-VIX months the ~30Δ far-month strikes had no price at 11:16. NSE's own daily F&amp;O files confirm zero contracts traded there – the far month trades on round strikes – so the backtest moved to the nearest round strike that did trade (0.20–0.40Δ). Strikes centred on VIX rather than a fixed 13% guess cost about ₹7k and are the figures above.</li>
     <li><b>Small sample:</b> only 19 double calendars decide this part; the 100%-of-debit stop never fired; live far-month fills are untested. The double calendar is not traded in five-day-skip months (May-2022 would have lost −₹5,490) and does not replace any condor (it earned less than the condor in condor months, at any VIX).</li>
+    <li><b>Call calendar (1 Dec 2026):</b> in the months after a 10-day rise with VIX below 15 the call calendar made ₹13,422 on 10 trades (7 won, worst −₹3,552) against ₹5,980 for the 20Δ put spread (10 of 11 won). It is a bet that NIFTY keeps rising or holds: its maximum loss is the debit (≈ ₹8k at lot 65 in the backtest, ≈ ₹12k at 1-Dec prices), and in the backtest a NIFTY fall of more than 2% after entry cost 70–86% of it – the stop rarely helps. Over all months it only worked when NIFTY rose, and classic trend filters (moving averages, RSI, ADX) did not predict that. The put spread is logged beside it in every such month; one of the two is kept at the 6–12-month review.</li>
     <li><b>Also from 28 Nov:</b> the journal records bid/ask next to every fill, VIX, NIFTY and the broker's margin; <code>fills</code> and <code>account</code> compare real slippage with the backtest's 0.5 point; the daily check prints the account drawdown against a pause-and-review line of ₹15,000 per lot; the strike tool warns when NIFTY is 20% from the 22,500 the widths were judged at (now +13.8%).</li>
   </ul>
 </section>
@@ -469,7 +473,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   <div class="sec-head">
     <span class="eyebrow">Results · 2021–26</span>
     <h2 id="h-results">Seven rule sets side by side</h2>
-    <p>Variants 3 to 6 use the same ±2% move limit and the same credit test. They differ only in the hedge width. Variant 3 is the condor of the adopted rulebook; the last column adds rule C (double calendar in skipped months with VIX ≥ 15) and is what is forward tested from 28 Nov 2026. All columns include the 29-Oct corrections.</p>
+    <p>Variants 3 to 6 use the same ±2% move limit and the same credit test. They differ only in the hedge width. Variant 3 is the condor of the adopted rulebook; the last column adds rule C (double calendar in skipped months with VIX ≥ 15; from 1 Dec 2026 a call calendar after a rise when VIX is below 15) and is what is forward tested. All columns include the 29-Oct corrections.</p>
   </div>
   <div class="tbl">
     <table>
@@ -478,16 +482,16 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
         <tr><td class="lbl">Credit ≥ 45%</td><td class="n">300</td><td class="n">300</td><td class="n">400</td><td class="n">500</td><td class="n">500</td><td class="n">600</td><td class="n hlc">400</td></tr>
         <tr><td class="lbl">Credit 40–45%</td><td class="n">300</td><td class="n">300</td><td class="n">300</td><td class="n">500</td><td class="n">300</td><td class="n">300</td><td class="n hlc">300</td></tr>
         <tr><td class="lbl">Credit below 40%</td><td class="n">300</td><td class="n">300</td><td class="n">skip</td><td class="n">skip</td><td class="n">skip</td><td class="n">skip</td><td class="n hlc">rule C</td></tr>
-        <tr><td class="lbl">Trades</td><td class="n">66</td><td class="n">45</td><td class="n">37</td><td class="n">37</td><td class="n">37</td><td class="n">37</td><td class="n hlc">50</td></tr>
-        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹50,851</td><td class="n">₹69,855</td><td class="n">₹90,667</td><td class="n">₹1,16,055</td><td class="n">₹1,06,462</td><td class="n">₹1,22,477</td><td class="n hlc"><b>₹1,43,188</b></td></tr>
+        <tr><td class="lbl">Trades</td><td class="n">66</td><td class="n">45</td><td class="n">37</td><td class="n">37</td><td class="n">37</td><td class="n">37</td><td class="n hlc">59</td></tr>
+        <tr><td class="lbl">Net P&amp;L</td><td class="n">₹50,851</td><td class="n">₹69,855</td><td class="n">₹90,667</td><td class="n">₹1,16,055</td><td class="n">₹1,06,462</td><td class="n">₹1,22,477</td><td class="n hlc"><b>₹1,53,663</b></td></tr>
         <tr><td class="lbl">Max drawdown</td><td class="n neg">−₹11,860</td><td class="n neg">−₹7,527</td><td class="n neg">−₹5,523</td><td class="n neg">−₹9,515</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td><td class="n neg hlc"><b>−₹5,523</b></td></tr>
         <tr><td class="lbl">Worst trade</td><td class="n neg">−₹8,529</td><td class="n neg">−₹7,243</td><td class="n neg">−₹5,523</td><td class="n neg">−₹9,515</td><td class="n neg">−₹5,523</td><td class="n neg">−₹5,523</td><td class="n neg hlc">−₹5,523</td></tr>
-        <tr><td class="lbl">Winners / losers</td><td class="n">42 / 24</td><td class="n">33 / 12</td><td class="n">29 / 8</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n hlc">42 / 8</td></tr>
-        <tr><td class="lbl">Win rate</td><td class="n">64%</td><td class="n">73%</td><td class="n">78%</td><td class="n">81%</td><td class="n">81%</td><td class="n">81%</td><td class="n hlc">84%</td></tr>
-        <tr><td class="lbl">Profit factor</td><td class="n">1.71</td><td class="n">3.32</td><td class="n">5.94</td><td class="n">4.88</td><td class="n">6.81</td><td class="n">7.63</td><td class="n hlc">8.8</td></tr>
+        <tr><td class="lbl">Winners / losers</td><td class="n">42 / 24</td><td class="n">33 / 12</td><td class="n">29 / 8</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n">30 / 7</td><td class="n hlc">48 / 11</td></tr>
+        <tr><td class="lbl">Win rate</td><td class="n">64%</td><td class="n">73%</td><td class="n">78%</td><td class="n">81%</td><td class="n">81%</td><td class="n">81%</td><td class="n hlc">81%</td></tr>
+        <tr><td class="lbl">Profit factor</td><td class="n">1.71</td><td class="n">3.32</td><td class="n">5.94</td><td class="n">4.88</td><td class="n">6.81</td><td class="n">7.63</td><td class="n hlc">7.4</td></tr>
         <tr><td class="lbl">Losing years</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n hlc">0</td></tr>
-        <tr><td class="lbl">With 0.5-pt slippage per leg</td><td class="n">₹36,371</td><td class="n">₹59,995</td><td class="n">₹82,307</td><td class="n">₹1,07,695</td><td class="n">₹98,102</td><td class="n">₹1,14,117</td><td class="n hlc">≈ ₹1,31,900</td></tr>
-        <tr><td class="lbl">Largest possible loss,<br>rich-credit trade (lot 65)</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹13,600</td><td class="n">≈ ₹18,800</td><td class="n">≈ ₹17,900</td><td class="n">≈ ₹22,500</td><td class="n hlc">≈ ₹13,600 condor · DC stop at its debit (avg ≈ ₹12,900)</td></tr>
+        <tr><td class="lbl">With 0.5-pt slippage per leg</td><td class="n">₹36,371</td><td class="n">₹59,995</td><td class="n">₹82,307</td><td class="n">₹1,07,695</td><td class="n">₹98,102</td><td class="n">₹1,14,117</td><td class="n hlc">≈ ₹1,41,500</td></tr>
+        <tr><td class="lbl">Largest possible loss,<br>rich-credit trade (lot 65)</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹10,000</td><td class="n">≈ ₹13,600</td><td class="n">≈ ₹18,800</td><td class="n">≈ ₹17,900</td><td class="n">≈ ₹22,500</td><td class="n hlc">≈ ₹13,600 condor · DC stop at its debit (avg ≈ ₹12,900) · call calendar = its debit (≈ ₹8–12k)</td></tr>
       </tbody>
     </table>
   </div>
@@ -740,7 +744,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <p>Eight checks on the whole adopted rulebook over 2019 – Nov 2026 (1 lot, after costs, drawdown in month order). The condor part was already checked on 28 Oct (900 threshold versions, all profitable in every period; re-optimising did not beat the chosen thresholds out of sample) and is unchanged.</p>
   </div>
   <div class="verdict">
-    <div><span class="k">Adopted rulebook, 2019 – Nov 2026</span><span class="v good">₹1,77,265</span><span class="s">64 trades · every sub-period and year positive</span></div>
+    <div><span class="k">Adopted rulebook, 2019 – Nov 2026</span><span class="v good">₹1,77,265</span><span class="s">64 trades · every sub-period and year positive · checks run before the 1-Dec call calendar (₹1,90,685 with it)</span></div>
     <div><span class="k">Max drawdown, backtest</span><span class="v">−₹5,523</span><span class="s">trade-order reshuffle: 5% worst −₹9,254, 1% worst −₹11,240</span></div>
     <div><span class="k">VIX lines 14–18 that kept the −₹5,523 drawdown</span><span class="v good">7 / 7</span><span class="s">profit ₹1.53–1.80L; only VIX ≥ 13 breaks it</span></div>
   </div>
@@ -788,7 +792,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <h2 id="h-next">Next steps</h2>
   </div>
   <ol class="steps">
-    <li><b>Forward test with 1 lot</b> under rule C: the condor; in a month without one, the double calendar when VIX ≥ 15, else nothing. Paper-trade the double calendar first. The 16 Nov entry was a five-day skip; the next decision is on Monday 14 December 2026, for the 25 January 2027 expiry.</li>
+    <li><b>Forward test with 1 lot</b> under rule C: the condor; in a month without one, the double calendar when VIX ≥ 15, the call calendar when VIX is below 15 after a 10-day rise above 2% (with the put spread logged beside it), else nothing. Paper-trade the calendars first. The 16 Nov entry was a five-day skip; the next decision is on Monday 14 December 2026, for the 25 January 2027 expiry.</li>
         <li><b>Shadow-log the earlier rule every month</b>, including this October's 300-point condor (time exit 5 November 2026).</li>
     <li><b>Keep a journal</b>: bid, ask and fill of every leg at entry and exit, VIX, the broker's margin, the 400-point credit, and the exit reason. Run <code>account</code> at each entry and exit; pause and review at a drawdown of ₹15,000 a lot.</li>
     <li><b>Flag borderline readings</b>: a 10-day move within 0.1 of ±2%, or a credit within a few points of 160 or 180.</li>
@@ -799,6 +803,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>Batman:</b> both versions were backtested on 13 Nov 2026 and not adopted (sections above): the unhedged one for its drawdown, the hedged one because the condor makes the same with half the drawdown, wins in its best months too, and no filter or earlier stop changes that.</li>
     <li><b>Covered call:</b> tested 18–19 Nov 2026 and not adopted (section above) – it needs a full lot of NIFTYBEES (≈ ₹15–17L) for ≈ 1% a year.</li>
     <li><b>Double calendar:</b> the month-start versions were not adopted; the 43-DTE version in high-VIX skipped months was adopted as rule C on 28 Nov 2026.</li>
+    <li><b>Call calendar vs put spread:</b> after 6–12 months of group-A months (about 1–2 a year), keep the call calendar only if it is still ahead of the shadow put spread and no loss went far beyond ₹4k; also look at whether a last-5-days rise above 1% would have helped (it did in the backtest: 7 trades ₹14,369).</li>
   </ol>
 </section>
 
