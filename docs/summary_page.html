@@ -105,7 +105,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Backtest summary · 1 Dec 2026 · rule C: double calendar when VIX ≥ 15, call calendar after a rise when VIX &lt; 15, otherwise no trade in the months the condor skips</span>
+  <span class="eyebrow">Backtest summary · 5 Dec 2026 · rule C: double calendar when VIX ≥ 15, call calendar after a rise when VIX &lt; 15, otherwise no trade in the months the condor skips · weekly expiry trade R18C in forward test from 8 Dec 2026</span>
   <h1>NIFTY Iron Condor Playbook</h1>
   <p class="lede">The rule set chosen for the forward test of a monthly NIFTY iron condor, and the backtest behind it: 68 monthly cycles from January 2021 to August 2026 (61 traded, 5 skipped by the rules, 2 without usable data), replayed on 1-minute option prices from ICICI Breeze and checked against StockMock.</p>
   <div class="meta">
@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   <div class="sec-head">
     <span class="eyebrow">The short version</span>
     <h2 id="h-verdict">A condor in calm months; in skipped months a double calendar when VIX ≥ 15, a call calendar after a rise when VIX is lower, otherwise nothing</h2>
-    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. <b>Update 1 Dec 2026:</b> after a 10-day rise above 2% with VIX below 15, a call calendar is now traded (the put spread is logged beside it for comparison) – ₹1,90,685 on 74 trades, drawdown still −₹5,523. The chart below shows it in orange.</p>
+    <p>The forward-test rule made ₹90,667 on 37 trades in the backtest, against ₹69,855 on 45 trades for the earlier rule, with a smaller drawdown. With a 20-delta put credit spread in the months the condor skips, the whole rulebook made ₹1,03,880 on 61 trades with the same −₹5,523 drawdown. A 600-point version earned more (₹1,22,477), but its worst case per trade breaks the limit of 2–3% of capital, so it is set aside for a review after 6–12 months. The thresholds were chosen on this same data, so treat the figures as an upper bound. <b>Update 28 Nov 2026:</b> the months the condor skips now follow rule C (next section) – ₹1,77,265 on 64 trades over 2019–26 with the same −₹5,523 drawdown. <b>Update 1 Dec 2026:</b> after a 10-day rise above 2% with VIX below 15, a call calendar is now traded (the put spread is logged beside it for comparison) – ₹1,90,685 on 74 trades, drawdown still −₹5,523. The chart below shows it in orange. <b>Update 3 Dec 2026:</b> running the weekly expiry trade R18C beside the rulebook every week made ₹2,63,011 with a −₹8,241 drawdown; using it only in the rulebook's idle weeks added just ≈ ₹2k a year (see the weekly expiry section). <b>Update 5 Dec 2026:</b> R18C goes into a forward test from Tuesday 8 December 2026 as its own every-week strategy – 1 lot, stop at 1.5×, with a 2× stop and a 150-point hedge logged beside it for comparison.</p>
   </div>
   <div class="verdict">
     <div><span class="k">Net P&amp;L, adopted rulebook 2021–26</span><span class="v good">₹1,53,663</span><span class="s">59 trades (37 condors + 13 double calendars + 9 call calendars) · condor alone ₹90,667 · earlier rule ₹69,855</span></div>
@@ -775,6 +775,64 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   </ul>
 </section>
 
+<section aria-labelledby="h-r18c">
+  <div class="sec-head">
+    <span class="eyebrow">Weekly expiry trade · forward test from Tue 8 Dec 2026</span>
+    <h2 id="h-r18c">R18C goes into a forward test from Tuesday 8 December 2026 – every weekly expiry, 1 lot, as its own strategy</h2>
+    <p>R18C is the weekly NIFTY expiry-day trade from the expiry project. At 10:15 on expiry day, sell the call closest to ₹18 and buy the call closest to ₹1.5 within 300 points above it. Exit both legs if the sold call reaches 1.5× its sale price; otherwise hold to the close. It was chosen on 5 Dec 2026 to trade from the next expiry, separately from the rulebook, with its own capital and journal. Backtest figures: lot 65, 0.25 point slippage a leg, costs included.</p>
+  </div>
+  <div class="verdict">
+    <div><span class="k">Backtest 2022 – Nov 2026</span><span class="v good">₹52,060</span><span class="s">256 expiry days · ≈ 1.04% a month on ₹85k · drawdown −₹3,895 · every year positive (2019–26: ₹72,326 / −₹6,258)</span></div>
+    <div><span class="k">Tuesday expiries only</span><span class="v good">₹10,892</span><span class="s">65 days, Sep 2025 – Nov 2026 · drawdown −₹3,730 · with the 2× stop ₹14,426 / −₹4,253</span></div>
+    <div><span class="k">Review line</span><span class="v">−₹8,500</span><span class="s">a drawdown of 10% of ₹85k → pause and review before the next expiry · worst case if a stop fails ≈ ₹19k</span></div>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Forward test</th><th>Setting</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">Start</td><td>Tuesday 8 December 2026, then every weekly NIFTY expiry (Tuesday; the trading day before if Tuesday is a holiday)</td></tr>
+        <tr><td class="lbl">Entry, 10:15</td><td>Sell the call closest to ₹18; buy the call closest to ₹1.5, at most 300 points above it. Hedge first, then the sale; limit orders near the mid.</td></tr>
+        <tr><td class="lbl">Exit</td><td>Stop-loss order right after the sale at 1.5× the sold call's fill (buy back both legs); otherwise hold to expiry. No target, no re-entry, no filters.</td></tr>
+        <tr><td class="lbl">Size and capital</td><td>1 lot (65) · ≈ ₹85–90k margin + ≈ ₹10k cash, separate from the rulebook's ₹1.5L</td></tr>
+        <tr><td class="lbl">Shadow logs</td><td>Two versions of the same trade, logged only, never traded: (1) the stop at 2×; (2) from 5 Dec 2026, the hedge no more than 150 points above the sold call – backtest 2022 – Nov 2026 ₹44,046 (≈ 0.88% a month) with the same drawdown (−₹3,902), and a worst case of ≈ ₹9.4k instead of ≈ ₹19k if a stop fails. Both are compared with the live trade after 12–15 expiries with real fills – the user's choice; the live trade is not changed mid-way.</td></tr>
+        <tr><td class="lbl">Journal</td><td>Fills and bid/ask of both legs, the sold call's 09:20 price, India VIX 5-day change, the first time the sold call trades at 1.5× and at 2× its fill, and its high of the day; the 150-point hedge's price at the pick and, on a stop, at that moment.</td></tr>
+        <tr><td class="lbl">Helper</td><td>Chat skill for Claude (and a portable copy for ChatGPT / Gemini), rebuilt 5 Dec 2026: pick, stop and 2× level, the 150-point hedge shadow, journal line, close, both shadows, account. It never places orders.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="risks">
+    <li><b>Why 1.5× live and 2× only logged:</b> over 2023 – Nov 2026 the 2× stop made more (₹43,130 against ₹30,718) with about twice the drawdown (−₹7,489 against −₹3,895). On the Tuesday expiries the gap is smaller (₹14,426 / −₹4,253 against ₹10,892 / −₹3,730).</li>
+    <li><b>Slippage decides the result.</b> At 0.5 point a leg instead of 0.25, 2023 – Nov 2026 falls from ₹30,718 to ₹18,263 and the Tuesdays from ₹10,892 to ₹8,539. Log bid/ask with every fill.</li>
+    <li><b>Tested 3–5 Dec 2026 and not adopted:</b> naked ₹2 / ₹3 / ₹5 calls with stops, NIFTY strike-cross exits and skip filters. On the Tuesdays the naked ₹2 and ₹3 calls never lost but made less than R18C; over 2023–26 only a buy-back at 2–3× the premium avoided their big losses, for about a third of R18C's profit, on naked-sell margin. No filter known at 10:15 picked out the losing days reliably.</li>
+    <li><b>Cheaper sold calls are not safer (tested 5 Dec 2026).</b> Selling the ₹10, ₹12 or ₹15 call instead of ₹18, at 14 entry times from 09:20 to 14:00: 10:15 was best for every premium, at 0.42–0.68% a month in 2022 – Nov 2026 with drawdowns of −₹3.6k to −₹5.4k (R18C 1.04% / −₹3.9k). They hit the 1.5× stop about as often, and the loss if a stop fails stays ≈ ₹19k, because it depends on how far away the hedge is. The lower-risk version is R18C with the hedge within 150 points (0.88% a month, same drawdown, worst case ≈ ₹9.4k) – now the second shadow log.</li>
+  </ul>
+  <h3 style="margin:28px 0 8px">Combined with the rulebook (tested 3 Dec 2026): run it every week, not only in the rulebook's idle weeks</h3>
+  <p>R18C was combined with the adopted rulebook (condor + rule C incl. the call calendar), 2019 – Nov 2026, 1 lot each. Rulebook trades are booked on the exit date, R18C on the expiry day.</p>
+  <div class="verdict">
+    <div><span class="k">Both, every week</span><span class="v good">₹2,63,011</span><span class="s">drawdown −₹8,241 = 3.5% of ₹2.35L · 14.3% a year · every year positive</span></div>
+    <div><span class="k">Do they lose together?</span><span class="v">Rarely</span><span class="s">monthly correlation 0.04 · both lost in 4 of 94 months</span></div>
+    <div><span class="k">R18C only when no rulebook trade is open</span><span class="v">+₹16.6k</span><span class="s">over 8 years (≈ ₹2k a year) · drawdown 3.7% → 5.3% of ₹1.5L</span></div>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Version (capital)</th><th>Net</th><th>Max drawdown</th><th>% a year on capital</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">A. Rulebook alone (₹1.5L)</td><td>₹1,90,685</td><td>−₹5,523 (3.7%)</td><td>16.7%</td></tr>
+        <tr><td class="lbl">B. R18C alone, every expiry day, 407 trades (₹85k)</td><td>₹72,326</td><td>−₹6,258 (7.4%)</td><td>10.9%</td></tr>
+        <tr><td class="lbl"><b>C. Both, every week (₹2.35L)</b></td><td><b>₹2,63,011</b></td><td><b>−₹8,241 (3.5%)</b></td><td><b>14.3%</b></td></tr>
+        <tr><td class="lbl">D. Rulebook + R18C only on expiry days with no rulebook trade open (133 days; ₹1.5L)</td><td>₹2,07,263</td><td>−₹7,966 (5.3%)</td><td>17.7%</td></tr>
+        <tr><td class="lbl">E. Rulebook + R18C only in the months the rulebook skipped (76 days; ₹1.5L)</td><td>₹1,92,769</td><td>−₹7,574 (5.0%)</td><td>16.6%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="risks">
+    <li><b>The free weeks are the weak weeks.</b> A rulebook trade is open on 274 of the 407 expiry days. The other 133 are mostly months the rulebook skipped after a big move, and those weeks are bad for R18C too: ₹125 a trade, with losing years in 2020, 2021 and 2025. On the days a rulebook trade was open, R18C made ₹203 a trade.</li>
+    <li><b>Running both needs both margins</b> on most expiry days, about ₹1.5L plus ₹85k. R18C's stop needs watching from 10:15 to the close on expiry day; the rulebook needs only the 15:16 check.</li>
+    <li><b>Different bases.</b> The rulebook figures assume no extra slippage (0.5 point a leg costs it about ₹16k) and use each period's actual lot. R18C includes 0.25 point a leg and uses lot 65 throughout.</li>
+    <li><b>Verdict:</b> trade R18C as its own every-week strategy with its own ₹85k (C). Filling only the rulebook's gaps (D or E) adds little and deepens the drawdown. Chosen by the user on 5 Dec 2026 – forward test above.</li>
+  </ul>
+</section>
+
 <section aria-labelledby="h-risks">
   <div class="sec-head">
     <span class="eyebrow">Before real money</span>
@@ -797,6 +855,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   </div>
   <ol class="steps">
     <li><b>Forward test with 1 lot</b> under rule C: the condor; in a month without one, the double calendar when VIX ≥ 15, the call calendar when VIX is below 15 after a 10-day rise above 2% (with the put spread logged beside it), else nothing. Paper-trade the calendars first. The 16 Nov entry was a five-day skip; the next decision is on Monday 14 December 2026, for the 25 January 2027 expiry.</li>
+    <li><b>Weekly expiry trade (R18C), forward test from Tuesday 8 December 2026:</b> 1 lot every weekly expiry, stop at 1.5× with the 2× stop and a 150-point hedge logged beside it; pause and review at a drawdown of ₹8,500; compare them after 12–15 expiries with real fills. Own capital (≈ ₹85–90k margin + ≈ ₹10k cash) and own journal, separate from the rulebook's.</li>
         <li><b>Shadow-log the earlier rule every month</b>, including this October's 300-point condor (time exit 5 November 2026).</li>
     <li><b>Keep a journal</b>: bid, ask and fill of every leg at entry and exit, VIX, the broker's margin, the 400-point credit, and the exit reason. Run <code>account</code> at each entry and exit; pause and review at a drawdown of ₹15,000 a lot.</li>
     <li><b>Flag borderline readings</b>: a 10-day move within 0.1 of ±2%, or a credit within a few points of 160 or 180.</li>

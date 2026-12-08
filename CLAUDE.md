@@ -703,6 +703,14 @@ below): 13 ₹1,83,487 / −₹9,368; 14 ₹1,91,655; 15 ₹1,90,685; 16 ₹1,82
 losing 86% of ₹12k → −₹15,843 (review line); + Mar-2026 DC → −₹24,106; both −₹34,426. VERDICT: rulebook robust; the CC adds ≈ ₹13k with no backtest DD cost but rests on 3
 months and 1 out-of-sample trade – keep the PCS shadow and decide at the review. Summary page v32 robustness section rewritten.
 
+RULEBOOK + WEEKLY EXPIRY R18C (3-Dec-2026, user request; strategies/iron_condor/analysis/rulebook_plus_r18c.py -> output/iron_condor/rulebook_plus_weekly_R18C.xlsx;
+rulebook = adopted rule C + CC, actual lots, as quoted; R18C = expiry repo trade list, lot 65, 0.25 pt; P&L on exit / expiry date; 2019 – Nov-2026; net / max DD / %/yr on capital).
+A rulebook alone ₹1,90,685 / −₹5,523 / 16.7% on ₹1.5L. B R18C alone 407 tr ₹72,326 / −₹6,258 / 10.9% on ₹85k. C both every week ₹2,63,011 / −₹8,241 (3.5% of ₹2.35L) /
+14.3% on ₹2.35L; monthly P&L correlation 0.04, both lost in 4 of 94 months. D R18C only on expiry days with no rulebook position open (133 of 407 days, mostly
+skipped cycles): ₹2,07,263 / −₹7,966 / 17.7% on ₹1.5L (+₹16.6k = ₹2.1k/yr, DD 3.7% → 5.3%). E R18C only inside skipped cycles (76 days): ₹1,92,769 / −₹7,574 (+₹2.1k).
+R18C on free days ₹125/trade (2020, 2021, 2025 negative) vs busy days ₹203/trade – the skipped cycles are the big-move months, bad for R18C too. VERDICT: R18C is
+better as a separate, every-week strategy with its own ₹85k (C); filling only the rulebook's gaps adds little and deepens the drawdown. User's decision.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
@@ -897,7 +905,10 @@ Built in as optional `CE_BREACH_EXIT_PTS` / `IC_CE_BREACH_EXIT=hedge` (off by de
 gap-up ₹68,023/−₹5,523; CE cross ₹66,898/−₹6,018; both ₹67,989/−₹5,523 (CE cross redundant once gap-up is on; fires once,
 trade 30). 400-pt: gap-up ₹88,148/−₹6,976; CE cross alone ₹81,190/−₹9,814; both = gap-up. Gap-up remains the one useful exit.
 Summary web page: https://claude.ai/artifact/SHyqgqYkgyeEAg4FkPVwqm (republish on changes; shared by the user as "anyone with the link";
-last republished 1-Dec-2026 (v32: robustness rechecked with the call calendar; v31: call calendar in rule C group A – cards, chart line (₹153.7k), steps table, structure / year tables, adopted column, next steps; v30: robustness section rechecked for rule C; v29: headline cards, equity chart with a rule C line (axis to ₹160k) and a rule C column in the comparison table; v28) with the rule C section (adopted: DC when VIX >= 15, no trade below 15 in condor-skipped months; summary tables 2019–Nov-2026) and updated next steps; v27 (26-Nov) added the credit-spread follow-up section (EMA trend rule, extra PCS filters – nothing adopted); v26 added the double-calendar section (not adopted); v25 (19-Nov) added the covered-call section; before that (v24) the 500-pt-wing Batman table and the hedged Batman follow-up section (IC vs Batman trade by trade, filters, predictability, early stop) and the unhedged Batman section (after 29-Oct-2026 corrected figures (lot fix, trades 38/41/45, entry-day check; 'Corrections' section; variants 4–6 and the 400 vs 600 table re-run 29-Oct; walk-forward grid still pre-fix); source kept in docs/summary_page.html –
+last republished 5-Dec-2026 (v36: R18C second shadow log – the hedge within 150 pts – in the forward-test table, short version and next steps, plus the 'cheaper sold calls are not safer' bullet; v35: wording fix (naked ₹2 and ₹3 calls); v34: R18C FORWARD TEST from Tue 8-Dec-2026 (user decision 5-Dec) – header, short-version note, R18C section rewritten: cards (2022–Nov-26
+₹52,060 / −₹3,895; Tuesdays 65 tr ₹10,892 / −₹3,730, 2× ₹14,426 / −₹4,253; review line −₹8,500), forward-test settings table (entry / exit / 1 lot / ₹85–90k + ₹10k / 2× shadow /
+journal / chat helper), notes on 1.5× vs 2×, slippage and the naked ₹2/₹3/₹5 calls (not adopted); the 3-Dec combination study kept below an h3; R18C now next step 2;
+v33: weekly expiry R18C combined with the rulebook – section, short-version note, next step; v32: robustness rechecked with the call calendar; v31: call calendar in rule C group A – cards, chart line (₹153.7k), steps table, structure / year tables, adopted column, next steps; v30: robustness section rechecked for rule C; v29: headline cards, equity chart with a rule C line (axis to ₹160k) and a rule C column in the comparison table; v28) with the rule C section (adopted: DC when VIX >= 15, no trade below 15 in condor-skipped months; summary tables 2019–Nov-2026) and updated next steps; v27 (26-Nov) added the credit-spread follow-up section (EMA trend rule, extra PCS filters – nothing adopted); v26 added the double-calendar section (not adopted); v25 (19-Nov) added the covered-call section; before that (v24) the 500-pt-wing Batman table and the hedged Batman follow-up section (IC vs Batman trade by trade, filters, predictability, early stop) and the unhedged Batman section (after 29-Oct-2026 corrected figures (lot fix, trades 38/41/45, entry-day check; 'Corrections' section; variants 4–6 and the 400 vs 600 table re-run 29-Oct; walk-forward grid still pre-fix); source kept in docs/summary_page.html –
 edit that file and publish it with the artifact url).
 18-DTE StockMock manual run (data/iron_condor/reference/Iron condor sell 30delta and buy 300 points hedge with
 18DTE exit_StockMock.xlsx) validated 28-Sep-2026 (output/iron_condor/manual18_data_check.xlsx,
@@ -1577,3 +1588,72 @@ Action items:
    only; refresh each January) and `strikes --expiry` (NSE option chain -> ~30Δ sold strikes, 300-pt hedges with the fallback
    rule, bid/ask, credit, target/stop). NSE chain lags a few minutes; user confirms strikes and prices. 2026-11-08 (Sunday
    Muhurat) added to MUHURAT_DAYS. Nov-2026 monthly expiry is Mon 23-Nov (24-Nov holiday) -> entry Mon 12-Oct-2026.
+
+CALENDAR + WING ("CW", strategies/calendar_wing/, rules from the user 5-Dec-2026; PRELIMINARY – 50-pt strikes; round-100 run pending a download). Per side: SELL 2 front-month ~30Δ, BUY 1 front-month
+WING pts further out (100 first, 200 next), BUY 1 back-month (next monthly expiry, ≈ 71–80 DTE) at the SAME strike as the sold leg; entry = condor Monday 11:16 (43 DTE), 15:16 check incl. entry day,
+time exit 18 DTE; sold / back strikes reused from the double-calendar set dc30_w6_fbv (+ 2019–20), 1 lot-set, 78 of 81 cycles priced (2004–2006 not). NET DEBIT, not credit: avg 162 pts (₹10.5k at lot 65;
+Black-Scholes check 150–310 pts), model max profit at the 18-DTE exit avg 72 pts (₹4.7k, 0.43 × debit), model worst case avg −349 pts (≈ ₹20k per set) – max loss is NOT capped at the debit. TP/SL base:
+CW_MODE = maxprofit (Black-Scholes peak at the exit date, each leg at its own entry IV) | debit | rupees | capital (needs CW_MARGIN_K from a real margin sample). Commands: download.py --dry-run
+(--wing 200), backtest.py (--wing, --mode, --tp, --sl); output/calendar_wing/CW_backtest_w100.xlsx. n / net / max DD (exit order) / worst, ALL 2019–26 (2019–20 | 2021–26 split in the xlsx):
+USER RULE maxprofit TP 50% SL 100% 78 / −₹27,230 / −₹56,249 / −₹8,867 / PF 0.78 / 5 losing years (43 targets +₹88.1k, 20 stops −₹113.5k, 15 time exits −₹1.8k; stops overshoot to 1.4 × the stop
+because one check a day); no stop ₹12,619 / −₹21,774; hold to 18 DTE with no TP/SL ₹49,534 / −₹21,774 / PF 1.41 (2019–20 +₹8.1k, 2021–26 +₹41.4k); debit TP50 SL100 ₹33,420 / −₹32,011.
+POST-HOC (chosen after seeing the data, treat as hints): maxprofit TP 100% no stop ₹70,386 / −₹21,774 / PF 1.67 (both periods +); rupees TP ₹5,000 / SL ₹10,000 ₹85,724 / −₹19,891 / 0 losing years
+(≈ 5% / 10% of ₹1L capital); rupees TP ₹7,500 / SL ₹15,000 ₹54,682 / −₹25,831. FILTER: user rule + VIX >= 15 (rule C's line) 38 / ₹23,895 / −₹11,801 / PF 1.68, 2019–20 +₹12.0k / 2021–26 +₹11.9k;
+±2% 10-day filter worse (−₹29,132). SLIPPAGE kills it: 8 fills per side × 2 → 0.5 pt/leg ≈ −₹36k over 78 trades (user rule −₹63.6k; hold-only would lose ≈ the same). Worst trades 2602 (Feb-2026 fall)
+−₹8.9k, 2003 −₹8.7k, 2503 −₹8.5k, 2603 −₹7.8k (stops); day-0 stops (2507, 2309) come from the back-month entry print (2507 24450 PE back 426 at 11:16 vs 347 at 15:16 with NIFTY flat) – the
+back-month 11:16 prints are noisy, a real fill would be at bid/ask. VERSUS the rulebook ₹1,90,685 / −₹5,523 and the plain double calendar 43→18 (all 81 months TP 50% no stop ₹76,537): the wing version
+makes less than the plain DC (hold-only ₹49.5k) with a similar drawdown – the credit-spread leg cuts the debit ≈ 22% but adds a short-gamma leg. Not adopted. Round-100 sold strikes (user 5-Dec: 50-pt
+strikes illiquid, far month especially): code built (CW_STEP=100, default), needs ≈ 230 entry-day + ≈ 350–1,000 candle Breeze calls (download.py --dry-run) – NOT run; 200-pt wing needs ≈ 120 calls on 50-pt strikes.
+CW ON ROUND-100 STRIKES (5-Dec-2026, data downloaded; 77 of 81 cycles – 2306, 2004–2006 have no usable round strike; output/calendar_wing/CW_backtest_w100.xlsx / _w200.xlsx; n / net / max DD, 2019–26).
+USER RULE (maxprofit TP 50% SL 100%): wing 100 ₹1,320 / −₹29,370 / PF 1.01; wing 200 ₹22,636 / −₹26,355 / PF 1.19. Hold 18 DTE no TP/SL: 100 ₹75,760 / −₹19,495; 200 ₹93,107 / −₹22,428.
+Post-hoc: maxprofit TP 100% no stop 100 ₹80,901 / 200 ₹105,620 (DD −₹19.5k / −₹22.4k); rupees TP ₹5k / SL ₹10k 100 ₹88,025 / −₹15,771, 200 ₹1,01,243 / −₹17,612; user rule + VIX >= 15 (38 tr) 100 ₹45,037 / −₹10,106 / PF 2.63,
+200 ₹48,461 / −₹13,381 (both periods positive). Slippage 0.5 pt/leg: user rule 100 −₹34,640, 200 −₹13,324. Round strikes lifted every result vs 50-pt strikes. Still far from the rulebook (₹1.9L / −₹5.5k). Not adopted.
+CW ENTRY FILTERS, WING 200, 43 DTE, ROUND-100 STRIKES (5-Dec-2026, user request: a filter to skip the losers as in the condor; strategies/calendar_wing/analysis/filter_study.py (all single-feature lines, walk-forward,
+permutation) and filter_prespecified.py (lines fixed in advance, luck test, plain DC in the same months); output/calendar_wing/CW_filter_study_w200.xlsx / CW_filter_prespecified_w200.xlsx; rule A = user rule maxprofit TP50 SL100
+(77 tr ₹22,636 / −₹26,355), B = hold to 18 DTE (₹93,107 / −₹22,428), C = maxprofit TP100 no stop (₹105,620 / −₹22,428); n / net / max DD / worst, ALL | 2019–20 | 2021–26 net).
+THE CONDOR'S FILTERS DO NOT TRANSFER: |10-day move| <= 2% A 44 / ₹15,355 / −₹12,079 (2019–20 −₹5.6k), <= 2.5% ₹20,596; B ₹83.7k / ₹77.0k (less than no filter); 5-day move <= +1.5% worse (A −₹2.8k); credit-test analogues (max profit ÷ debit,
+÷ model worst case) 2019–20 negative / no help (they are proxies for VIX: VIX >= 15 months avg 1.28 vs 0.83). The losers are NOT the big 10-day-move months: 11 of the 17 rule-A losers (< −₹3k) had VIX 10.6–14.5 – calm-market
+months followed by a fall (2603 Mar-2026 −₹22.4k hold, 2003 COVID, 2508, 2503, 2404, 2602) plus 2021–22 bear months (2210, 2201, 2205, 2112). ONLY VOLATILITY LEVEL WORKS, in both periods and all three rules (collinear: VIX / front IV / sold-strike distance,
+corr 0.82–0.95): VIX (close before entry) >= 15 – A 38 / ₹48,461 / −₹13,381 / −₹6,345 / PF 2.44 | +₹12,043 | +₹36,419 (stops 18 → 4); B 38 / ₹100,230 / −₹11,192 / −₹9,110 / PF 4.74 | +₹16,633 | +₹83,597; C ₹100,105 / −₹11,192.
+Plateau VIX >= 14 / 16 / 17 / 18: A ₹53,564 / ₹42,133 / ₹46,731 / ₹54,055 (DD −₹12.1k / −₹10.1k / −₹10.1k / −₹4.8k at 24 tr); VIX >= 13 does NOT work (₹25,378 / −₹18,452); front IV >= 14 A ₹60,382 / −₹10,060 / PF 3.11 (n 39).
+Luck test (random subsets of the same size, one pre-fixed line): VIX >= 15 p = 0.017 (A) / 0.020 (B); IC lines p 0.09–0.44. BUT the scan of ~300 lines is NOT significant (best-of-all gain ₹37.7k vs ₹47.4k = 95th percentile of shuffled P&L, p = 0.27), walk-forward fits
+pick unrelated features and test mixed, and VIX >= 15 is rule C's own line (from the same 2019–26 months) – not independent evidence. 38 trades ≈ 5 a year; by entry year (A): 2019 −₹2.3k, 2020 +₹14.4k, 2021 −₹0.9k, 2022 +₹0.1k, 2023 +₹2.5k (1 tr), 2024 +₹6.3k,
+2025 +₹13.4k, 2026 +₹15.1k – 2021–22 break-even. Remaining losers inside VIX >= 15 are 2021–22 bear months (2210 −₹6.3k, 2201, 2205, 2112) and 1905. VERSUS THE PLAIN DOUBLE CALENDAR in the same 38 VIX >= 15 months (43 → 18 DTE, TP 50% no stop, all priced): ₹87,774 /
+worst −₹5,490 vs calendar + 200-pt wing ₹48,461 (rule A) or ₹100,230 (hold) with worst −₹6.3k / −₹9.1k – the wing adds nothing over the DC that rule C already trades. Drawdown with the filter −₹11–13k per lot-set, 2× the rulebook's. Slippage ≈ ₹470 per trade per 0.5 pt (~₹18k over 38 trades).
+Not adopted; candidate = 'VIX >= 15' if the CW is ever forward-tested.
+CW AT 35 DTE (5-Dec-2026, user request: entry Monday 5 weeks before the expiry week = 36 DTE for Tuesday expiries (35–38 over the history), back month ≈ 64 DTE (64–73); CW_ENTRY_WEEKS=5, files with suffix _e5;
+81 of 90 cycles (no round strike: 1905, 1906, 1912, 2004, 2005, 2212, 2301, 2307, 2604); exit still 18 DTE; output/calendar_wing/CW_backtest_w100_e5.xlsx / _w200_e5.xlsx, CW_filter_prespecified_w*_e5.xlsx) – WORSE THAN 43 DTE, NOT ADOPTED.
+n / net / max DD, 2019–26 (43-DTE in brackets). USER RULE (maxprofit TP50 SL100): wing 100 −₹64,930 / −₹71,859 / PF 0.56 / 7 losing years (₹1,320); wing 200 −₹53,779 / −₹64,234 / PF 0.67 (₹22,636); both periods negative (2019–20 −₹17.2k, 2021–26 −₹36.6k / −₹47.8k);
+stops 26 / 25 (18 / 18), avg days held 10 (13), model max profit 61 / 72 pts (73 / 88). HOLD to 18 DTE no TP/SL: wing 100 ₹25,864 / −₹31,827 (₹75,760 / −₹19,495); wing 200 ₹40,297 / −₹29,474 (₹93,107 / −₹22,428). Best post-hoc: wing 200 debit TP 50% no stop ₹44,327 / −₹31,863
+(both periods +); wing 100 rupees TP ₹5k / SL ₹10k ₹24,813 / −₹24,303. VIX >= 15: user rule 40 tr wing 100 −₹7,313, wing 200 −₹5,016 (43 DTE ₹45,037 / ₹48,461) – the filter no longer rescues the rule (only VIX >= 17–18 are positive, 21–25 tr ₹6.7–18k); hold + VIX >= 15 wing 200 ₹53,861 /
+−₹16,552 / PF 2.28 (43 DTE ₹100,230 / −₹11,192), wing 100 ₹48,025 / −₹13,359. IC |10-day| filter hurts again (A −₹73k / −₹70k). Slippage 0.5 pt/leg: user rule −₹103k / −₹92k. Why (likely): the profit is made in the last weeks before the 18-DTE exit – the same pattern as the condor's 50-DTE test
+(entering a week later gives 17 days instead of 25 for the shorts to decay, strikes ~30Δ sit closer at 35 DTE so more stops, and the smaller model max profit makes the max-profit TP/SL tighter relative to day noise). Keep 43 DTE if the CW is ever forward-tested; do not re-test other entry weeks.
+CW AT 35 DTE ENTRY, 11 DTE TIME EXIT (6-Dec-2026, user request; CW_ENTRY_WEEKS=5 CW_EXIT_DTE=11 / --exit-dte 11, files …_e5_x11.xlsx; extra candles downloaded by the user; same 81 cycles; holding ≈ 24 days like 43 → 18) – WORSE, NOT ADOPTED.
+n / net / max DD, 2019–26 (35 → 18 in brackets). USER RULE: wing 100 −₹62,864 / −₹71,731 / PF 0.66 (−₹64,930), wing 200 −₹36,625 / −₹74,221 / PF 0.82 (−₹53,779); stops 23 / 23; model max profit 90 / 111 pts. HOLD to 11 DTE no TP/SL: wing 100 ₹6,623 / −₹69,473
+(₹25,864 / −₹31,827), wing 200 ₹11,854 / −₹91,523 (₹40,297 / −₹29,474) – holding the last week triples the drawdown (short gamma: 2022 −₹27k / −₹33k, 2023 −₹19k, 2026 −₹16k / +₹15k). Best post-hoc: wing 200 debit TP 50% no stop ₹13,531 / −₹80,496; 2019–20 positive
+(+₹26k) but 2021–26 negative in every wing-100 variant. VIX >= 15 does NOT rescue it: user rule 40 tr wing 100 −₹12,587 / −₹39,056, wing 200 ₹230 / −₹46,108; hold + VIX >= 15 ₹18,994 / −₹36,070 (100), ₹22,651 / −₹45,595 (200); only VIX >= 18 (21 tr) is clearly positive
+(₹19,056 / ₹13,179, DD −₹8.7k / −₹12.1k). IC |10-day| <= 2% worse again. Slippage 0.5 pt/leg: −₹101k / −₹75k. SUMMARY OF CW TIMINGS (wing 200, user rule | hold, 2019–26): 43 → 18 ₹22,636 | ₹93,107 (VIX >= 15: ₹48,461 | ₹100,230) is the only timing that works; 35 → 18 −₹53,779 | ₹40,297;
+35 → 11 −₹36,625 | ₹11,854. The CW is not adopted at any timing; do not re-test entry / exit days.
+
+RULEBOOK CONDOR AT 35 DTE ENTRY, EXIT 18 / 14 / 11 DTE (6-Dec-2026, user request; trade set w5 = Monday 5 weeks before the expiry week (35–38 DTE), strike set d30_w5, 400 / 300-pt hedges;
+variant-3 condor rule only (|10d| <= 2%, 400-pt C/W >= 45% -> 400-pt TP 60%, 40–45% -> 300-pt TP 50%, SL 100%); strategies/iron_condor/analysis/w5_entry35_exit11_sim.py ->
+output/iron_condor/w5_entry35_exit11.xlsx; n / net / max DD / worst / PF / losing years, ALL 2019–26). BASELINE 43 -> 18 same simulator 40 / ₹96,214 / −₹5,503 / 5.73 / 0.
+35 -> 18: 35 / ₹15,685 / −₹11,331 / 1.34 / 4 (2021–26 ₹1,699); 35 -> 14: ₹12,340 / −₹28,835 (2021–26 −₹7,076); 35 -> 11: 35 / ₹14,992 / −₹30,843 / 1.20 / 4 (2021–26 −₹1,353).
+Same verdict as the 50-DTE test and the CW timings: the profit is made in the 43 -> 36 DTE weeks' theta plus the 25 -> 18 window; a later entry earns ≈ 1/6 of the profit with 2–5× the
+drawdown, and holding to 11 DTE adds drawdown, not profit. NOT ADOPTED; do not re-test entry or exit days for the condor.
+
+RULEBOOK CONDOR AT 49–50 → 25 DTE AND 56–57 → 32 DTE (8-Dec-2026, user request; trade sets w7 (Monday 7 weeks before the expiry week) / w8 (8 weeks, ids = EXPIRY YYMM because two
+entries can share an entry month), strike sets d30_w7 / d30_w8, 400 / 300-pt hedges; variant-3 condor rule only, 2021–26; strategies/iron_condor/analysis/w7_w8_entry49_56_sim.py ->
+output/iron_condor/w7_w8_entry49_56.xlsx; n / net / max DD / worst / PF / losing years). BASELINE 43 -> 18 36 / ₹89,216 / −₹5,503 / 5.87 / 0. 49–50 -> 25: 32 / ₹62,800 / −₹6,523 /
+−₹6,523 / 3.31 / 1 (2022 −₹2.9k; 28 time exits, 4 targets, 0 stops). 56–57 -> 32 (complete data, re-run 8-Dec): 25 / ₹28,238 / −₹11,636 / −₹7,074 / 2.19 / 2 (2021 −₹1.2k, 2026 −₹8.6k; 24 time exits, 1 target).
+Together with the 35-DTE tests (35 -> 18 ₹15,685, 35 -> 11 ₹14,992) and the 50 -> 25 TP40 test: 43 -> 18 is clearly the best timing; every shift earlier or later loses profit and adds
+drawdown. NOT ADOPTED. Far-month / quarterly IC feasibility (bhavcopy 2022–24): next quarterly (≈110–136 DTE) trades only on 500s with large OI; ≥ 227 DTE too thin – not tested.
+
+ENTRY / CHECK MINUTE ROBUSTNESS (8-Dec-2026, user request; rulebook condor variant 3, 43 -> 18 DTE, 2019–26 reference months, strikes as picked at 11:16, only the pricing minute
+changes; strategies/iron_condor/analysis/entry_check_time_robustness.py -> output/iron_condor/entry_check_time_robustness.xlsx; n / net / max DD / PF / losing years). 11:16 & 15:16
+40 / ₹96,214 / −₹5,503 / 5.73 / 0. Entry 10:30 ₹97,133; 11:00 ₹1,01,262; 11:30 ₹1,00,774; 12:00 ₹98,253; 13:00 ₹1,07,835 (22 × 400-pt – the credit tier moves); check 14:30 ₹92,191;
+15:00 ₹94,074; 15:25 ₹95,257; 11:00/15:00 ₹99,529; 11:30/15:25 ₹99,896. Every combination ₹92–108k, DD −₹5.4k…−₹5.9k, 0 stops, no losing year. ROBUST – the result does not depend
+on the exact minute; 11:16 sits mid-range (no reason to change it, and do not pick a 'best' minute). A few minutes late or early live is harmless.
+15:00 ENTRY (8-Dec-2026, user request; same method, output/iron_condor/entry_check_time_1500.xlsx): entry 15:00 / check 15:00 40 / ₹1,06,301 / −₹5,791 / PF 7.59 / 0 losing years;
+entry 15:00 / check 15:16 ₹1,07,962 / −₹5,420 / 7.85 (11:16 / 15:16 ₹96,214 / −₹5,503). Same pattern as 13:00 (22 × 400-pt: the credit tier moves) – inside the robust range,
+strikes still the 11:16 ~30Δ picks (a 15:00 pick could differ). Not a reason to move the entry.
