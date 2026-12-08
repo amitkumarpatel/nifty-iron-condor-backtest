@@ -1,4 +1,5 @@
 <title>NIFTY Iron Condor Playbook</title>
+<meta name="claude:search" content="A long-form backtest report for a monthly NIFTY options strategy: rule set, equity chart, result tables and verdicts on alternatives such as calendars, Batman and covered calls. Readers scroll through sections of tables and notes. Plain report styling with teal accents; also called a trading playbook or strategy summary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -105,7 +106,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Backtest summary · 5 Dec 2026 · rule C: double calendar when VIX ≥ 15, call calendar after a rise when VIX &lt; 15, otherwise no trade in the months the condor skips · weekly expiry trade R18C in forward test from 8 Dec 2026</span>
+  <span class="eyebrow">Backtest summary · 8 Dec 2026 · timing re-checked: 43 → 18 DTE stays · rule C: double calendar when VIX ≥ 15, call calendar after a rise when VIX &lt; 15, otherwise no trade in the months the condor skips · weekly expiry trade R18C in forward test from 8 Dec 2026</span>
   <h1>NIFTY Iron Condor Playbook</h1>
   <p class="lede">The rule set chosen for the forward test of a monthly NIFTY iron condor, and the backtest behind it: 68 monthly cycles from January 2021 to August 2026 (61 traded, 5 skipped by the rules, 2 without usable data), replayed on 1-minute option prices from ICICI Breeze and checked against StockMock.</p>
   <div class="meta">
@@ -681,6 +682,36 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
   </ul>
 </section>
 
+<section aria-labelledby="h-cw">
+  <div class="sec-head">
+    <span class="eyebrow">Calendar + wing · 5–8 Dec 2026 · not adopted</span>
+    <h2 id="h-cw">Calendar + wing: a calendar with extra sold legs – less than the plain double calendar, with twice the condor's drawdown at best</h2>
+    <p>Per side, at the condor's Monday (11:16, 43 DTE): sell 2 front-month ~30Δ options on a round-100 strike, buy 1 front-month option 100 or 200 points further out (the wing), and buy 1 option at the sold strike in the next monthly expiry. It is paid as a net debit (≈ 115–160 points), and because two lots are sold against one wing the loss is not capped at the debit (model worst case ≈ −350 points ≈ ₹20k per set). One check a day at 15:16, time exit 18 DTE. 77 of 81 months 2019–26 could be priced.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Version (2019 – Nov 2026)</th><th class="n">Trades</th><th class="n">Net P&amp;L</th><th class="n">Max drawdown</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl">30Δ, 100-pt wing, target 50% / stop 100% of max profit</td><td class="n">77</td><td class="n">₹1,320</td><td class="n neg">−₹29,370</td></tr>
+        <tr><td class="lbl">30Δ, 200-pt wing, same target and stop</td><td class="n">77</td><td class="n">₹22,636</td><td class="n neg">−₹26,355</td></tr>
+        <tr><td class="lbl">30Δ, 200-pt wing, held to 18 DTE (no target or stop)</td><td class="n">77</td><td class="n">₹93,107</td><td class="n neg">−₹22,428</td></tr>
+        <tr><td class="lbl">200-pt wing + VIX ≥ 15, held to 18 DTE</td><td class="n">38</td><td class="n">₹1,00,230</td><td class="n neg">−₹11,192</td></tr>
+        <tr><td class="lbl">Plain double calendar in the same 38 VIX ≥ 15 months</td><td class="n">38</td><td class="n">₹87,774</td><td class="n">worst trade −₹5,490</td></tr>
+        <tr><td class="lbl">Entry 35 → exit 18 DTE (200-pt wing, target and stop)</td><td class="n">81</td><td class="n neg">−₹53,779</td><td class="n neg">−₹64,234</td></tr>
+        <tr><td class="lbl">Entry 35 → exit 11 DTE (200-pt wing, target and stop)</td><td class="n">81</td><td class="n neg">−₹36,625</td><td class="n neg">−₹74,221</td></tr>
+        <tr><td class="lbl">15Δ, 300-pt wing, target and stop (best variant +₹1,712)</td><td class="n">61</td><td class="n neg">−₹36,885</td><td class="n neg">−₹42,605</td></tr>
+        <tr class="hl"><td class="lbl">Adopted rulebook (condor + rule C), same years</td><td class="n">–</td><td class="n">₹1,90,685</td><td class="n neg">−₹5,523</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="risks">
+    <li><b>The stops are the losses.</b> With one check a day the 100% stop overshoots to about 1.4× and stops out trades that would have recovered; holding to the time exit does better in every version.</li>
+    <li><b>Only volatility separates good months from bad.</b> The condor's 10-day filter does not help; VIX ≥ 15 does in both periods – but that is rule C's own line, and in those months the plain double calendar, which rule C already trades, earns about the same with a smaller worst trade.</li>
+    <li><b>Timing and strikes:</b> a 35-DTE entry (exit 18 or 11 DTE) and 15Δ sold legs with a 300-pt wing all lose money. 50-pt strikes were illiquid, especially in the far month, so round-100 strikes were used.</li>
+    <li><b>Verdict:</b> not adopted at any timing, delta or wing. If it is ever paper-traded: 43 → 18 DTE, 200-pt wing, VIX ≥ 15 only.</li>
+  </ul>
+</section>
+
 <section aria-labelledby="h-small">
   <div class="sec-head">
     <span class="eyebrow">Small print</span>
@@ -713,6 +744,11 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
       <tbody>
         <tr><td class="lbl">2019–2020,<br>earlier rule</td><td>15 trades, −₹7,579, drawdown −₹18,795 (lot 75). No filter: −₹34,106</td><td>The earlier rule lost money in these years. A fast 6–9% fall hits the stop even from a calm start</td></tr>
         <tr><td class="lbl">2019–2020,<br>credit test (400-pt)</td><td>4 trades, +₹7,040, drawdown −₹1,986</td><td>The credit floor kept the rule out of the losing months, but only 4 of 23 months pass, so these years barely test it</td></tr>
+        <tr><td class="lbl">Condor rule, entry<br>35 DTE → exit 18 / 11 DTE</td><td>35 trades 2019–26: ₹15,685 / drawdown −₹11,331 and ₹14,992 / −₹30,843, against ₹96,214 / −₹5,503 at 43 → 18 (same simulator)</td><td>A later entry gives the sold legs less time to decay; holding into the last two weeks only adds drawdown</td></tr>
+        <tr><td class="lbl">Condor rule, entry<br>49–50 DTE → exit 25 DTE</td><td>2021–26: 32 trades ₹62,800, drawdown −₹6,523, 1 losing year, against 36 trades ₹89,216 / −₹5,503</td><td>About ₹26k less for a slightly deeper drawdown</td></tr>
+        <tr><td class="lbl">Condor rule, entry<br>56–57 DTE → exit 32 DTE</td><td>2021–26: 25 trades ₹28,238, drawdown −₹11,636, 2 losing years</td><td>A third of the profit with twice the drawdown. 43 → 18 is the best timing of every one tested</td></tr>
+        <tr><td class="lbl">Entry and check<br>minute</td><td>Entry 10:30–15:00 and check 14:30–15:25: every combination ₹92k–₹1.08L, drawdown −₹5.4k to −₹5.9k, no stop, no losing year (11:16 / 15:16: ₹96,214 / −₹5,503). Check at 15:00: ₹94,074 / −₹5,874</td><td>The result does not hang on the minute; a check at 15:00 (if the broker blocks 15:15–15:30) costs almost nothing. Later entries look better only because more months pass the 400-point credit test – not a reason to move</td></tr>
+        <tr><td class="lbl">Quarterly expiry<br>(feasibility only)</td><td>NSE trade data 2022–24: the next quarterly expiry (≈ 110–136 DTE) trades only on 500-point strikes, with large open interest; expiries ≥ 227 DTE are too thin</td><td>Testable later on 500-point strikes; not backtested</td></tr>
         <tr><td class="lbl">Entry 50–52 DTE,<br>exit 25 DTE, 40% target</td><td>±2.5% &amp; credit ≥ 42%: ₹50,978, drawdown −₹7,491, against ₹75,635 / −₹6,976 at the current timing</td><td>Worse under every filter: most of the profit is made between 25 and 18 days to expiry</td></tr>
         <tr><td class="lbl">BANKNIFTY,<br>1,000-pt hedges</td><td>±2.5% filter: 34 trades, ₹35,593, drawdown −₹13,944</td><td>About half of NIFTY's profit for nearly twice the drawdown; 500-point hedges barely cover costs</td></tr>
         <tr><td class="lbl">BANKNIFTY as<br>an alternative</td><td>Both indices pass the filter in 32 months; only 4 pass on BANKNIFTY alone, and those lost money</td><td>It adds size, not diversification: 7 of NIFTY's 10 worst months also lose on BANKNIFTY</td></tr>
@@ -865,6 +901,8 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:.82rem;color:
     <li><b>Review the hedge width after 6–12 months</b> (around April–October 2027): 400 against 600 points for the condor and 200 against 300 points for the put spread, with real fills and margin.</li>
     <li><b>Batman:</b> both versions were backtested on 13 Nov 2026 and not adopted (sections above): the unhedged one for its drawdown, the hedged one because the condor makes the same with half the drawdown, wins in its best months too, and no filter or earlier stop changes that.</li>
     <li><b>Covered call:</b> tested 18–19 Nov 2026 and not adopted (section above) – it needs a full lot of NIFTYBEES (≈ ₹15–17L) for ≈ 1% a year.</li>
+    <li><b>Calendar + wing:</b> tested 5–8 Dec 2026 (30Δ and 15Δ, wings 100 / 200 / 300, entries 43 and 35 DTE) and not adopted (section above).</li>
+    <li><b>Daily check at 15:00?</b> If the broker's 15:15–15:30 block stops the 15:16 exit on the next trade, move the forward test's check to 15:00 (backtest cost ≈ ₹2k over 8 years). Decision after that trade.</li>
     <li><b>Double calendar:</b> the month-start versions were not adopted; the 43-DTE version in high-VIX skipped months was adopted as rule C on 28 Nov 2026.</li>
     <li><b>Call calendar vs put spread:</b> after 6–12 months of group-A months (about 1–2 a year), keep the call calendar only if it is still ahead of the shadow put spread and no loss went far beyond ₹4k; also look at whether a last-5-days rise above 1% would have helped (it did in the backtest: 7 trades ₹14,369).</li>
   </ol>
