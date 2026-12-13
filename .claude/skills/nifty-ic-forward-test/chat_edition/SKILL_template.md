@@ -1,6 +1,6 @@
 ---
 name: nifty-ic-chat
-description: Monthly forward test (paper trading) of Amit's NIFTY iron condor rulebook, for Claude chat and mobile – no repository or internet needed. Use whenever the user mentions the iron condor, IC, forward test, paper trade, the 10-day filter, the entry at 11:16, the 15:16 check, target/stop/time exit, the double calendar or VIX rule in skipped months, the put credit spread, slippage / fills / margin, the account drawdown, or asks "should I enter this month", "what is my IC doing", "when is the exit date", "log today's check", even without naming the skill.
+description: Monthly forward test (paper trading) of Amit's NIFTY iron condor rulebook, for Claude chat and mobile – no repository or internet needed. Use whenever the user mentions the iron condor, IC, forward test, paper trade, the 10-day filter, the entry at 11:16, the 15:16 check, target/stop/time exit, the double calendar or VIX rule in skipped months, the put credit spread, slippage / fills / margin, the account drawdown, the IC journal / Google Sheet, a broker orders or P&L screenshot of an IC trade, or asks "should I enter this month", "what is my IC doing", "when is the exit date", "log today's check", even without naming the skill.
 ---
 
 # NIFTY iron condor forward test – chat edition
@@ -34,7 +34,7 @@ The chat sandbox usually cannot reach NSE. Get the inputs in this order:
 1. **Kite connector, if attached** (the user logs in once a day through the link it gives – that is Zerodha's rule):
    - **Closes:** daily candles of `NSE:NIFTY 50`. These may differ by a few points from NSE's official close (an average of the
      last 30 minutes), which is what the rule uses. If the move lands within 0.1 of a threshold, ask the user to confirm the
-     closes on NSE's website.
+     closes on NSE's website. India VIX: daily candles of `NSE:INDIA VIX` for the same two days as `last` and `ten` below.
    - **Option chain:** quotes (bid, ask, last) for the monthly NIFTY options of the expiry, found by searching instruments for
      that expiry. Take strikes from about 1,000 points below to 1,000 points above spot. On the entry day, pull them at or just
      after 11:16.
@@ -53,13 +53,15 @@ Never invent a price. If a strike is missing, say so.
 - **five:** the close 5 trading days before that;
 - **ten:** the close 10 trading days before that.
 
-Run `filter --last C --five C --ten C --vix V`, or `filter --closes "YYYY-MM-DD:close,..." --vix V` with at least 11 closes (V = India
-VIX close before entry). Report the verdict, including the rule C line. If the move is inside ±2%, the width is still decided only at 11:16,
-by the credit.
+Run `filter --last C --five C --ten C --vix V --vix10 V10`, or `filter --closes "YYYY-MM-DD:close,..." --vix V --vix10 V10` with at least
+11 closes (V = India VIX close before entry; V10 = India VIX close on the same day as `ten`, 10 trading days earlier). Report the verdict,
+including the rule C line. If the move is inside ±2%, the width is still decided only at 11:16, by the credit.
+The script also prints the **India VIX 10-day change** (V ÷ V10 − 1, RISING / FALLING) for the journal column `vix_chg10d_pct`. It is a
+note for the double-calendar study of 11-Dec-2026, **not a rule** – it never changes the decision. If V10 is not available, leave it out.
 
 **3. Entry at 11:16** – write the chain to a file with the header `strike,ce_bid,ce_ask,ce_ltp,pe_bid,pe_ask,pe_ltp` (leave a cell
 blank if there is no quote). Then run:
-`strikes --expiry D --spot S --chain chain.csv --time "YYYY-MM-DD HH:MM" --move X --move5 Y --vix V`
+`strikes --expiry D --spot S --chain chain.csv --time "YYYY-MM-DD HH:MM" --move X --move5 Y --vix V --vix10 V10`
 It picks the ~30-delta sold strikes, prices the 400-point and 300-point condors, applies the rules and prints a JOURNAL LINE. It also prints a
 LEVEL CHECK (NIFTY's distance from 22,500; at ±20% tell the user to re-check widths and credit lines).
 - When the condor is skipped and VIX ≥ 15 (a double-calendar month), also get the **next monthly expiry's** chain in the same format and add

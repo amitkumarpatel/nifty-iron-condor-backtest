@@ -67,7 +67,18 @@ def main():
                            check=True).stdout.splitlines()[1:-1]
     md = (HERE / "SKILL_template.md").read_text().replace("__BUILT__", v["built"])
     md = md.replace("__RULES__", "\n".join("- " + r.strip() for r in rules if r.strip()))
-    (dist / "SKILL.md").write_text(md)
+    sec = (HERE / "sheet_section.md").read_text()
+    sid = os.environ.get("IC_SHEET_ID", "").strip()
+    url = f"https://docs.google.com/spreadsheets/d/{sid}/edit" if sid else "(not set yet - ask the user for the link once)"
+    ncols = len(v["journal_cols"])
+    def colname(n):
+        r = ""
+        while n:
+            n, m = divmod(n - 1, 26); r = chr(65 + m) + r
+        return r
+    sec = (sec.replace("__SHEET_URL__", url).replace("__SHEET_ID__", sid or "UNKNOWN").replace("__N__", str(ncols))
+           .replace("__FIRST__", v["journal_cols"][0]).replace("__LAST__", v["journal_cols"][-1]).replace("__LASTCOL__", colname(ncols)))
+    (dist / "SKILL.md").write_text(md.rstrip() + "\n\n" + sec)
     zp = HERE / "nifty-ic-chat.zip"
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(dist.rglob("*")):

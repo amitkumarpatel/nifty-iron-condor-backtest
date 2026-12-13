@@ -11,8 +11,10 @@ Commands
   plan    --expiry YYYY-MM-DD                  entry day and time-exit day
   filter  --last C --five C --ten C            10-day / 5-day move and the verdict (closes: last close before entry,
                                                5 and 10 trading days earlier); or --closes "d:c,d:c,..." (11+ closes)
+          [--vix V --vix10 V10]                India VIX close before entry (rule C) and 10 trading days earlier (journal
+                                               vix_chg10d_pct: a note, NOT a rule)
   strikes --expiry D --spot S --chain FILE     picks strikes from a pasted option chain, prices the condors / put spread,
-          [--time "YYYY-MM-DD HH:MM"] [--move X --move5 Y]   applies the rules, prints the journal line
+          [--time "YYYY-MM-DD HH:MM"] [--move X --move5 Y] [--vix V --vix10 V10]   applies the rules, prints the journal line
   check   --row "<journal line>" --now "sce,bce,spe,bpe" [--date D] [--open O --prev-close P]
           (or --expiry D --entry-date D --strikes "sce,bce,spe,bpe" --entry-px "sce,bce,spe,bpe" instead of --row;
            leave the CE values 0 / empty for a put credit spread)
@@ -220,6 +222,12 @@ def cmd_plan(a):
     print(f"evening before {en}: run filter with the last close before {en}.")
 
 
+def vix_chg10(a):
+    """India VIX change over 10 trading days in % (journal vix_chg10d_pct) - a note for the double-calendar study of
+    11-Dec-2026, NOT a rule: --vix (close before entry) vs --vix10 (close 10 trading days before that); None if not given."""
+    return None if (a.vix is None or not a.vix10) else (a.vix / a.vix10 - 1) * 100
+
+
 def cmd_filter(a):
     if a.closes:
         pts = sorted((d(x.split(":")[0]), float(x.split(":")[1])) for x in a.closes.split(",") if x.strip())
@@ -247,8 +255,14 @@ def cmd_filter(a):
         if near(move, line, 0.1):
             print(f"CLOSE CALL: the 10-day move is within 0.1 of {line}% - confirm both closes are NSE's OFFICIAL closes.")
             break
+    vc = vix_chg10(a)
+    if vc is not None:
+        print(f"India VIX 10-day change = {vc:+.2f}% -> {'RISING' if vc > 0 else ('FALLING' if vc < 0 else 'FLAT')} "
+              f"({a.vix:.2f} vs {a.vix10:.2f} 10 trading days earlier) - a note for the double-calendar study, NOT a rule")
+    elif a.vix is not None:
+        print("India VIX 10-day change: give --vix10 (VIX close 10 trading days before the last close) for the journal note")
     print(f"journal: filter_move_pct={move:.2f}" + (f", move_5d_pct={move5:.2f}" if move5 is not None else "")
-          + (f", vix_entry={a.vix:.2f}" if a.vix is not None else ""))
+          + (f", vix_entry={a.vix:.2f}" if a.vix is not None else "") + (f", vix_chg10d_pct={vc:.2f}" if vc is not None else ""))
 
 
 def read_chain(path):
@@ -369,7 +383,8 @@ def cmd_strikes(a):
                    credit_400_pts=f"{credits.get(400, ''):.2f}" if 400 in credits else "",
                    credit_300_pts=f"{credits.get(300, ''):.2f}" if 300 in credits else "",
                    earlier_rule_decision="" if move is None else ("SKIP" if abs(move) > C["earlier_limit_pct"] else f"IC{narrow}"),
-                   vix_entry="" if a.vix is None else f"{a.vix:.2f}", nifty_entry=f"{spot:.2f}")
+                   vix_entry="" if a.vix is None else f"{a.vix:.2f}", nifty_entry=f"{spot:.2f}",
+                   vix_chg10d_pct="" if vix_chg10(a) is None else f"{vix_chg10(a):.2f}")
     for w, (legs, _) in built.items():
         if legs:
             role = "CHOSEN" if widths and w in widths else ("credit test" if w == sig else "shadow / not chosen")
@@ -562,6 +577,7 @@ def main():
     x.add_argument("--ten", type=float)
     x.add_argument("--closes", help='"YYYY-MM-DD:close,..." - at least 11 closes ending with the last close before entry')
     x.add_argument("--vix", type=float, help="India VIX close before entry (rule C)")
+    x.add_argument("--vix10", type=float, help="India VIX close 10 trading days before that (journal vix_chg10d_pct; not a rule)")
     x = s.add_parser("strikes")
     x.add_argument("--expiry", required=True)
     x.add_argument("--spot", type=float, required=True)
@@ -570,6 +586,7 @@ def main():
     x.add_argument("--move", type=float)
     x.add_argument("--move5", type=float)
     x.add_argument("--vix", type=float, help="India VIX close before entry (rule C)")
+    x.add_argument("--vix10", type=float, help="India VIX close 10 trading days before that (journal vix_chg10d_pct; not a rule)")
     x.add_argument("--back-chain", help="CSV of the NEXT monthly expiry's chain (for the double calendar)")
     x.add_argument("--back-expiry", help="that expiry, YYYY-MM-DD")
     x = s.add_parser("check")

@@ -53,6 +53,8 @@ EXIT_PX = ("exit_px_sell_ce", "exit_px_buy_ce", "exit_px_sell_pe", "exit_px_buy_
 NSE_INDEX_URL = "https://archives.nseindia.com/content/indices/ind_close_all_{:%d%m%Y}.csv"
 NSE_INDEX_NAME = "nifty 50"
 NSE_VIX_NAME = "india vix"
+VIX_CSV = "data/shared/india_vix_daily.csv"
+VIX_CHANGE_DAYS = 10            # journal column vix_chg10d_pct: India VIX change over 10 trading days - a note, NOT a rule
 NSE_MAX_LOOKBACK_DAYS = 45      # calendar days searched for the trading days needed
 NSE_TRIES = 3
 NSE_HOME = "https://www.nseindia.com/option-chain"
@@ -118,11 +120,16 @@ def load_closes_csv(path="data/shared/nifty_daily.csv"):
     return out
 
 
-def nse_close(day, name=None):
-    """Close of one index (default NIFTY 50; "india vix" for VIX) from NSE's daily index file; None if NSE has no file for
-    that day (weekend, holiday, or today's file not published yet - it appears in the evening)."""
-    name = name or NSE_INDEX_NAME
+_NSE_FILES = {}                     # day -> NSE daily index file text (None = no file); one download per day per run
+
+
+def nse_file(day):
+    """NSE's daily index file for `day` (every index's close - NIFTY and India VIX come from the same file), or None if NSE
+    has no file for that day (weekend, holiday, or today's file not published yet - it appears in the evening)."""
+    if day in _NSE_FILES:
+        return _NSE_FILES[day]
     req = urllib.request.Request(NSE_INDEX_URL.format(day), headers={"User-Agent": "Mozilla/5.0"})
+    text = None
     for attempt in range(NSE_TRIES):
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
@@ -130,13 +137,24 @@ def nse_close(day, name=None):
             break
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
-                return None
+                break
             raise
         except OSError:                              # timeout / connection reset: try again
             if attempt == NSE_TRIES - 1:
                 raise
             time.sleep(2)
-    if not text.lstrip().lower().startswith("index name"):
+    if text is not None and not text.lstrip().lower().startswith("index name"):
+        text = None
+    _NSE_FILES[day] = text
+    return text
+
+
+def nse_close(day, name=None):
+    """Close of one index (default NIFTY 50; "india vix" for VIX) from NSE's daily index file; None if NSE has no file for
+    that day (weekend, holiday, or today's file not published yet - it appears in the evening)."""
+    name = name or NSE_INDEX_NAME
+    text = nse_file(day)
+    if text is None:
         return None
     for row in csv.DictReader(text.splitlines()):
         if (row.get("Index Name") or "").strip().lower() == name:
@@ -186,8 +204,26 @@ def get_vix(before):
             return v[-1][1], v[-1][0], "NSE daily index files"
     except Exception:  # noqa: BLE001
         pass
-    rows = [c for c in load_closes_csv("data/shared/india_vix_daily.csv") if c[0] < before]
-    return (rows[-1][1], rows[-1][0], "data/shared/india_vix_daily.csv") if rows else (None, None, "none")
+    rows = [c for c in load_closes_csv(VIX_CSV) if c[0] < before]
+    return (rows[-1][1], rows[-1][0], VIX_CSV) if rows else (None, None, "none")
+
+
+def get_vix_change(before, source="auto", days=VIX_CHANGE_DAYS):
+    """India VIX change over `days` trading days for an entry on `before` - journal column vix_chg10d_pct, a note for the
+    double-calendar study of 11-Dec-2026, NOT a rule: the last VIX close before the entry day vs the close `days` trading days
+    earlier (the same counting as the NIFTY 10-day move). Returns (pct, (date0, close0), (date1, close1), source) or None."""
+    closes, src = [], ""
+    if source in ("auto", "nse"):
+        try:
+            closes, src = load_closes_nse(before, days + 1, NSE_VIX_NAME), "NSE daily index files"
+        except Exception:  # noqa: BLE001
+            closes = []
+    if len(closes) < days + 1:
+        closes, src = [c for c in load_closes_csv(VIX_CSV) if c[0] < before][-(days + 1):], VIX_CSV
+    if len(closes) < days + 1:
+        return None
+    (d0, c0), (d1, c1) = closes[0], closes[-1]
+    return (c1 / c0 - 1) * 100, (d0, c0), (d1, c1), src
 
 
 def mon(cfg, name, default):
@@ -364,10 +400,21 @@ def cmd_filter(cfg, a):
     print(f"FORWARD-TEST RULE: {fwd_band(cfg, move)}")
     vix, vday, vsrc = get_vix(before) if a.source != "csv" else (None, None, "")
     if vix is None:
-        rows = [c for c in load_closes_csv("data/shared/india_vix_daily.csv") if c[0] < before]
-        vix, vday, vsrc = (rows[-1][1], rows[-1][0], "data/shared/india_vix_daily.csv") if rows else (None, None, "none")
+        rows = [c for c in load_closes_csv(VIX_CSV) if c[0] < before]
+        vix, vday, vsrc = (rows[-1][1], rows[-1][0], VIX_CSV) if rows else (None, None, "none")
     print(f"India VIX {vix:.2f} on {vday} ({vsrc})" if vix is not None else "India VIX: not available")
     print(f"  if the condor is skipped (rule C): {skip_month_text(cfg, move, move5, vix)}")
+    vc = get_vix_change(before, "csv" if a.source == "csv" else "auto")
+    if vc is None:
+        print(f"India VIX {VIX_CHANGE_DAYS}-day change: not available")
+    else:
+        pct, (e0, x0), (e1, x1), vcs = vc
+        word = "RISING" if pct > 0 else ("FALLING" if pct < 0 else "FLAT")
+        print(f"India VIX {VIX_CHANGE_DAYS}-day change = {pct:+.2f}% -> {word} ({x1:.2f} on {e1} vs {x0:.2f} on {e0}, "
+              f"{VIX_CHANGE_DAYS} trading days earlier; {vcs})")
+        print(f"  journal vix_chg10d_pct = {pct:.2f} - a note for the double-calendar study, NOT a rule (it changes no decision)")
+        if e1 != d1:
+            print(f"WARNING: latest VIX close ({e1}) and NIFTY close ({d1}) are from different days - check the data.")
     print(f"earlier rule (shadow log, {int(cfg.HEDGE_WIDTH)}-pt, limit +/-{lim}%): {verdict}")
     if a.entry_date:
         print(f"valid for an entry on {before} (closes before that day)")

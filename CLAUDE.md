@@ -1658,6 +1658,38 @@ on the exact minute; 11:16 sits mid-range (no reason to change it, and do not pi
 entry 15:00 / check 15:16 ₹1,07,962 / −₹5,420 / 7.85 (11:16 / 15:16 ₹96,214 / −₹5,503). Same pattern as 13:00 (22 × 400-pt: the credit tier moves) – inside the robust range,
 strikes still the 11:16 ~30Δ picks (a 15:00 pick could differ). Not a reason to move the entry.
 
+IC vs DOUBLE CALENDAR IN THE CONDOR MONTHS, TRADE BY TRADE (11-Dec-2026, user: 'DC should have the higher drawdown'; strategies/double_calendar/analysis/ic_vs_dc_in_ic_months.py ->
+output/double_calendar/IC_vs_DC_in_IC_months_2021_2026.xlsx; the 37 rulebook condor months 2021–26; DC = rule C's DC in the same month (43 → 18, TP 50% / SL 100%, strike set dc30_w6_fbv;
+Sep-2026 = dc30_w6_fbv_2609, 24 Breeze calls 11-Dec-2026 – downloader run with ic_trades_oct_nov26.csv added to DC EXPIRY_FILES). n / net / closed DD / daily-marked DD / worst):
+IC 37 / ₹90,668 / −₹5,523 / −₹8,044 / −₹5,523 (29 W) vs DC 37 / ₹16,584 / −₹22,382 / −₹25,520 / −₹12,035 (22 W, 15 L, PF 1.30). Sep-2026 (trade 67): DC −₹9,412 (worst mark −80% of the
+₹13.0k debit, NIFTY −3.7%) vs IC −₹5,523. IC better in 25 of 37; both won 19, IC won / DC lost 10, IC lost / DC won 3, both lost 5; corr 0.20. VIX < 15 (23): IC ₹51,340 / −₹5,523 vs DC ₹3,159 /
+−₹19,812; VIX >= 15 (14): IC ₹39,328 / −₹3,654 vs DC ₹13,425 / −₹4,332. 400-pt months (18): IC ₹64,001 / −₹1,558 vs DC ₹7,210 / −₹15,916; 300-pt months (19): IC ₹26,667 / −₹5,523 vs DC ₹9,374 /
+−₹9,732. DC by NIFTY move entry → exit: < −2% 5 tr −₹25.8k (IC −₹4.2k); −2…−1% −₹4.6k; ±1% +₹7.3k; > +2% 11 tr +₹31.7k (IC ₹10.5k). DC worst marks reach −52…−80% of the debit in 9 months;
+worst trades Apr-2024 −₹12,035 (IV drop, NIFTY +0.8%), Aug-2025 −₹9,732 (−2.9% fall), Sep-2026 −₹9,412. DC debit avg ₹13.2k (₹5.3–23.3k) vs IC max loss avg ₹10.6k (capped).
+STALE PRICES: Breeze writes zero-volume candles, so 'EXACT' 11:16 prices can be hours old – 18 of 37 DC entries had a leg (mostly the far month) not traded in the 15 min before 11:16 (8 with no
+trade at all before 11:16) vs 6 of 37 IC entries. Volume-aware re-pricing (nearest real trade that day): IC ₹88,874 / −₹5,523 / −₹8,953; DC ₹30,051 / −₹16,853 / −₹19,716 – same verdict. Rule C's
+own DCs (19, 2019–26) were priced on fresh legs (only Mar-2024, May-2026 stale) and stay 19 of 19 winners (₹73,937; volume-aware ₹75,383); their closed DD is 0 but the DAILY-MARKED DD is
+−₹7,856 (worst marks −40% of debit, Feb-2021 / Jan-2022; −32% Mar-2024) ≈ the IC's −₹8,044. VERDICT: the user is right for the condor months; the DC's low backtest drawdown is a property of
+the months rule C picks (high VIX, condor skipped), not of the structure. Do not replace condors with DCs; do not re-test.
+
+DC FILTER STUDY – 'VIX IS RISING' (11-Dec-2026, user idea: the DC beats the IC with a VIX-rising filter; strategies/double_calendar/analysis/dc_filter_study.py ->
+output/double_calendar/DC_filter_study_2021_2026.xlsx; DC = rule C's DC (43 → 18, TP 50 / SL 100, VIX-centred strikes) in EVERY cycle 2021–26 (66 priced; 2212, 2301 none) + 16 in 2019–20;
+features at the close before entry / 11:16 IVs; n / net / closed DD / daily-marked DD). No filter 66 / ₹38,692 / −₹24,877 / −₹31,832. USER FILTER (VIX close above its close 10 trading days
+earlier) 21 / ₹65,822 / −₹4,708 / −₹14,312, PF 10.5, 2021–23 ₹22.8k, 2024–26 ₹43.1k, 2019–20 5 / ₹11,664 / −₹3,818; volume-aware ₹69,873 / −₹4,708; 0.5-pt slip ₹61,142; random-subset luck p 0.005 (net)
+/ 0.023 (DD). VIX falling 10 days 45 / −₹27,130 / −₹44,824. 5-day version 29 / ₹65,992 / −₹18,583. LOOKBACK (threshold 0): 3–8 and 20 days keep the Mar-2026 loss (DD −₹18,583; profit ₹23.6–51.3k); 9–15
+days DD −₹2.5k…−₹4.7k (15 days 35 / ₹95,507 / −₹4,708 / daily −₹12,536 – picked after the ladder); threshold −2…+10% plateau (DD −₹4,708). The DD cut = excluding ONE trade: 2603 (entry
+16-Feb-2026, VIX +11.3% over 5 days, −12.0% over 10, DC −₹18,583). Mechanism: VIX 10-day change vs term spread (back − front IV) corr −0.33 – after a VIX rise the front month is rich, the calendar
+is cheap. VIX >= 15 alone (rule C's line) 29 / ₹68,151 / −₹5,490 / −₹11,345, 2019–20 12 / ₹22,899. SCAN 196 filters (quantile thresholds, n >= 15): 44 beat the unfiltered DC on net and DD,
+0 beat the condor rule (₹90,668 / −₹5,523) on both; best (5-day NIFTY move >= +1.33%, 22 / ₹67,111 / −₹3,644) is no better than chance – permutation p 0.22. Walk-forward fits fail (2021–23 →
+2024–26 DD −₹16k). VERSUS THE IC: DC + VIX rising (10 d) has ~₹25k less profit, a similar closed DD and ~1.8× the daily-marked DD (−₹14.3k vs −₹8.0k). INSIDE THE RULEBOOK (2021–26, adopted
+₹1,53,665 / −₹5,523): DC if VIX rising 10 d instead of VIX >= 15 ₹1,30,215; VIX >= 15 OR rising ₹1,49,923 / −₹5,556; AND ₹1,33,956; DC replaces the condor when rising ₹1,38,521 / −₹7,148 (IC better in
+those 7 months: ₹29.9k vs DC ₹14.7k); OR rising incl. 5-day skips ₹1,55,108 (+₹1.4k, one-trade effect); 15-day versions worse. Of the 21 VIX-rising months 8 are already rule C DCs (₹32.8k). VERDICT:
+the user is right that VIX direction matters for the DC, but it does not make the DC better than the condor and adds nothing to the rulebook. Not adopted; logged in the forward test since 11-Dec-2026
+as journal column vix_chg10d_pct (LAST column, after notes, so old journal lines / a sheet header stay aligned; ic_tools `filter` prints it from NSE's
+daily file, same day-count as the NIFTY 10-day move incl. Muhurat sessions; chat edition `--vix10`, zip rebuilt). Not a rule. Do not re-test.
+NOTE (user, 13-Dec-2026): VIX is rising filter is giving +ve results in DC trades – 2021–26: 21 trades, net ₹65,822 / DD −₹4,708, vs 66 trades, ₹38,692 / −₹24,877 for the DC every month;
+2019–20 also positive (5 trades, ₹11,664). It compares the monthly DC with itself, not with the condor. In the WEEKLY double calendar (branch `weekly-ic-dc`) the same filter still lost (129 trades, net −₹39,849).
+
 CALENDAR + WING 15Δ SOLD, 300-PT WING (8-Dec-2026, user request; CW_DELTA=0.15 CW_WING=300, delta band 0.09–0.21, round-100 strikes, 43 → 18 DTE, 2 sold lots per side; 61 of 81 cycles priced
 (20 without a usable 15Δ round strike); output/calendar_wing/CW_backtest_w300_d15.xlsx; n / net / max DD / worst / losing years). Debit avg 102 pts, model max profit 51 pts, model worst case −456 pts.
 User rule (maxprofit TP 50% SL 100%) 61 / −₹36,885 / −₹42,605 / −₹6,819 / 5; TP 50% no stop −₹11,687 / −₹22,044; best variant TP 25% no stop +₹1,712 / −₹15,276 / 3; hold to 18 DTE −₹11,046 / −₹23,914;

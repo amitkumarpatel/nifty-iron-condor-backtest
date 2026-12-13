@@ -82,7 +82,8 @@ VIX < 15 months → no trade** (the put spread is shadow-logged in all VIX < 15 
 verdict), `strikes` (prices the double calendar from NSE's two chains), `check` (DC rows), `fills`, `account`. Backtest 2019–26 (VIX-centred strikes):
 ₹1,77,265 / max DD −₹5,523 (2019–20 ₹34,077 / −₹1,986; 2021–26 ₹1,43,188 / −₹5,523) vs IC + put spread ₹1,15,668 / −₹7,675. Caveats: 19 double-calendar
 trades decide it (all won), far-month fills untested live, the stop never fired in the backtest. Also from 28-Nov-2026 (improvements 1, 6, 7):
-journal columns `vix_entry`, `nifty_entry`, `margin_rs`, `back_expiry`, `exit_bidask_*`; account drawdown review line ₹15,000 per lot
+journal columns `vix_entry`, `nifty_entry`, `margin_rs`, `back_expiry`, `exit_bidask_*` (and from 11-Dec-2026 `vix_chg10d_pct`, the India VIX 10-day
+change printed by `filter` – a note, not a rule; last column); account drawdown review line ₹15,000 per lot
 (`FWD_DD_REVIEW_RS`); NIFTY level check vs 22,500 at ±20% (`FWD_LEVEL_*`). Section 7 has the tests behind it.
 
 This is the version being paper traded from the October-2026 cycle. It adds a credit test and wider hedges
@@ -250,6 +251,8 @@ Sep-2026. Details and tables for each point are in §7.
 | Shift strikes with the trend, close only the tested side, lock in profit | All worse or no drawdown benefit |
 | Entry day | Monday 11:16 best. Wednesday much worse. Previous-Friday 15:16 roll ≈ Monday only with the filter on live NIFTY, and it does not work with the gap-up exit |
 | Collateral overlay (Liquidcase + index fund) and benchmarks (18-Nov-2026) | Rulebook ≈ 11%/yr vs bond 8.06%; plan with pledged collateral 17.3%/yr but DD −6.9% (index fund); liquid-only −3.75%. Trend-timed Nifty (200-DMA) lost to buy-and-hold. See §7 |
+| Double calendar instead of the condor in the condor months (11-Dec-2026; all 37 months 2021–26) | **No – the DC's drawdown is far higher there.** IC ₹90.7k / closed DD −₹5.5k / daily-marked −₹8.0k / worst −₹5.5k vs DC ₹16.6k / −₹22.4k / −₹25.5k / worst −₹12.0k (15 losers vs 8; Sep-2026 DC −₹9.4k vs IC −₹5.5k). The DC's clean record in rule C (19 of 19 won) comes from the months it is used in (condor skipped, VIX ≥ 15); in calm months it loses on falls and on IV drops. Far-month entry prices are often hours old (18 of 37 DC entries) – re-priced at real trades DC ₹30.1k / −₹16.9k, same verdict. `strategies/double_calendar/analysis/ic_vs_dc_in_ic_months.py` |
+| Double calendar only when India VIX is rising (user idea, 11-Dec-2026; DC in every month 2021–26, VIX close before entry vs 10 trading days earlier) | **VIX rising gives positive results in DC trades (user note, 13-Dec-2026); it does not beat the condor or the rulebook.** DC every month ₹38.7k / DD −₹24.9k → VIX rising 10 days 21 trades ₹65.8k / closed DD −₹4.7k / daily-marked −₹14.3k (2019–20: 5 tr +₹11.7k); VIX falling months lose −₹27k. But the drawdown cut rests on one trade (Mar-2026: VIX up over 5 days, down over 10) – lookbacks of 3–8 and 20 days keep the −₹18.6k loss; condor rule ₹90.7k / −₹5.5k / daily −₹8.0k. Inside the rulebook every 'VIX rising' version is ≤ the adopted ₹1,53,665 / −₹5,523. Logged in the forward test as journal column `vix_chg10d_pct` (not a rule). `strategies/double_calendar/analysis/dc_filter_study.py` |
 
 ---
 
