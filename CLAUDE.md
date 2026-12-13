@@ -786,6 +786,69 @@ better as a separate, every-week strategy with its own ₹85k (C); filling only 
 - Possible lot error to check (found 10-Dec-2026): the expiry-day repo says 50 → 25 applied to every contract expiring after 26-Apr-2024 (May-2024 monthly =
   25), but shared/config.py's monthly table keeps 50 up to 2024-05-30 – one monthly rulebook trade may be booked at twice its lot. Not checked or changed.
 
+## Weekly double calendar (strategies/weekly_dc/, SEPARATE strategy – rules agreed with the user 11-Dec-2026; strategies/weekly_dc/README.md)
+- Own folder (config, common, engine, downloader, report, scripts/), output/weekly_dc/. READS the weekly IC's trade set and sold strikes
+  (data/weekly_ic/, never written) and shares shared/; weekly_ic/common.py gained last_trade_minutes (stale-entry flag, same definition as the
+  monthly DC price check). Offline test: python tests/weekly_dc_smoke_test.py (the fake Breeze's FAKE_BS_MISSING CSV makes a contract return no data).
+- Rules (user answers 11-Dec-2026): timing = "the best entry/exit day of the weekly IC backtest" = Monday 11:16 → Friday 15:16 (mon_fri, the least-bad
+  weekly IC timing in the base run, the TP/SL grid and the ₹1L rupee test; 13→6 had the best in-sample credit filter – one-line switch if the user
+  wants it); sell the sold week's ~30Δ CE + PE (the weekly IC strikes), buy the SAME strikes in the weekly expiry TWO WEEKS later (BACK_WEEKS = 2,
+  +14 days, 12–15 in holiday weeks); 1 lot, the sold week's lot for all four legs (10 weeks straddle a lot change – noted); 15:16 check incl. entry
+  day; TP +50% / SL −100% of the debit (first run), time exit Friday; no filter. Fallback per side ±50/±100 pts priced in both weeks with the bought
+  leg dearer. Closed before the sold week's expiry → no expiry-day margin (calendar benefit removed on expiry day). Next after the first run: TP/SL
+  grid, the ₹500 + charges + slippage target, filters (VIX >= 15, VIX rising, rich/calm), stale-entry check.
+- Data: 1,518 Breeze calls (bought-week legs), downloaded by the user 12-Dec-2026.
+- PRICE RULE (12-Dec-2026): the +2-week legs are thin and Breeze fills untraded minutes with PLACEHOLDER prices (7-Apr-2025 30-Apr 22550 CE '960' all day,
+  0 volume; real ≈ 250) → WDC_PRICE_RULE=volume (default): entry = real trade (volume > 0) within 15 min of 11:16, 15:16 check = last real trade within 60 min
+  (else check skipped); candle rule kept as an option. Candle-rule run: 292 tr −₹2,39,150, worst −₹44,754 (placeholder) – unusable.
+- RESULT (volume rule, COMPLETE data incl. the volume-rule fallback strikes downloaded 12-Dec-2026; output/weekly_dc/WDC_mon_fri_b2.xlsx): 278 of 308 weeks
+  (127 on fallback strikes, 30 never priced). TP50/SL100: gross −₹26,323, costs ₹69,176 (≈ ₹249/trade), net −₹95,499, after 0.5-pt slip −₹1,56,819, DD −₹1.15L,
+  worst −₹15,641, 272 of 278 time exits, EVERY year loses; debit avg 204 pts ≈ ₹11.2k. Other exits (net): TP25/SL50 −₹86,975, TP25 no stop −₹92,506, TP15 −₹1,06,866,
+  no TP/SL −₹98,279, SL50 only −₹92,748 – gross −₹18…−₹38k everywhere. Move < 1% in the week +₹89.0k on 120, 1–2% −₹20.6k on 83, > 2% −₹1.64L on 75. VIX >= 15
+  (rule C line, pre-set): 112 tr net +₹7,747 / after slip −₹17,193 / DD −₹33.1k. (Partial-data run before: 197 tr −₹64,200.) VERDICT: not tradeable; not adopted;
+  do not re-test. Untested: bought legs +1 week (≈ 1,400 calls) – same cost problem.
+- VIX-RISING FILTER (12-Dec-2026, user request; analysis/vix_rising_filter.py -> output/weekly_dc/WDC_vix_rising_filter.xlsx; TP50/SL100, after charges / after
+  0.5-pt slip). PRE-DECLARED 'VIX close before entry > 10 trading days earlier': 129 tr net −₹39,848 / −₹68,288 / DD −₹78k, luck p 0.43 – FAILS (fewer weeks, not
+  better weeks); rising 1/3/5/15/20 d all negative after slip; rising 10d & VIX >= 15 64 tr −₹21,215; VIX >= 15 −₹17,193. Lead found in the scan: VIX JUMP > 10% in 5 days
+  46 tr +₹39,299 / +₹28,919 / DD −₹6.4k (plateau 5-day 7.5–12.5%: +₹22.2k / +₹28.9k / +₹18.8k; 3-day > 10–12.5% +₹16.6k / +₹18.9k; best-of-49 shuffle p 0.009) but by year
+  −₹5.1k / +₹9.3k / +₹0.7k / −₹4.3k / +₹8.3k / +₹20.1k (70% in 2026), walk-forward from 2021–23 picks '20-day > 7.5%' → −₹42k on 2024–26; ≈ 5%/yr on ₹1L (≈ 3% at 1-pt
+  slip). VERDICT: weekly DC still not adopted; 'VIX jumped > 10% in 5 days' = shadow-log candidate only.
+- CAPITAL TARGET / STOP (12-Dec-2026, user rule; analysis/capital_tp_sl.py -> output/weekly_dc/WDC_capital_tp_sl.xlsx): TP +0.5% / SL −1% of capital per trade (0.5%/week
+  ≈ 2%/month), MTM before charges, 15:16 check; capital = margin estimate engine.capital_rs = 2% ELM on each sold leg + 1% notional SPAN (assumption) + debit, avg ₹69.6k
+  (₹48k at lot 25 … ₹1.08L at lot 75) → median TP ₹282 / SL ₹565. 278 tr gross +₹17,283, charges ₹69,361, net −₹52,078, after slip −₹1,13,398, DD −₹1.14L, 188 targets /
+  84 stops, 119 exits on the entry day, every year loses; overshoot (one check a day): targets +₹763 gross avg, stops −₹1,491 (≈ 180% of the stop). Grid TP 0.25–1% × SL
+  0.5–2%: 0 of 25 positive after charges. VIX up > 10% in 5d: net +₹1,726 / after slip −₹8,653 (debit TP50 was +₹28.9k). VERDICT: target ≈ charges – not adopted.
+- INTRADAY STOP (12-Dec-2026, user rule; analysis/intraday_stop.py -> output/weekly_dc/WDC_intraday_stop.xlsx): same TP +0.5% / SL −1% of capital, stop checked every 1/5/15
+  min (last real trade per leg, all 4 legs traded within 15 min), target 15:16 or intraday; 15:16-only run reproduces −₹52,076. Net / after slip: stop 1 min −₹1,19,960 /
+  −₹1,81,280 (stops 84 → 155, stop trades −₹1,491 → −₹878, worst −₹3.3k); 5 min −₹1,11,366; 15 min −₹83,177; stop + target every 1 min −₹47,194 / −₹1,08,514 (best; targets
+  fill near the trigger, +₹466 gross, 256 of 278 exit on the entry day); every 15 min −₹51,274. Every year loses; VIX filters all negative. VERDICT: not adopted.
+- FIXED RUPEE TP/SL + INTRADAY STOP (12-Dec-2026, user request; analysis/fixed_rs_intraday.py -> output/weekly_dc/WDC_fixed_rs_intraday.xlsx): MAIN target ₹500 NET (trigger
+  ₹500 + charges + 0.5-pt slip ≈ ₹1,000) / stop ₹1,000 MTM. Net / after slip: 15:16 only −₹55,090 / −₹1,16,410; stop 1 min −₹1,55,204; stop + target 1 min −₹67,326 / −₹1,28,646;
+  stop 15 min −₹97,949; stop + target 15 min −₹45,447 / −₹1,06,767; every year loses. VIX up > 10% in 5d (15:16 only) +₹9,736 / −₹644. Grid ₹250–1,500 net × ₹1,000–3,000 stop
+  (×5 check modes = 100): 2 positive after charges, 0 after slip; best ₹250 / ₹3,000 both every minute +₹13,682 / −₹47,638. VERDICT: no exit rule (debit %, capital %,
+  fixed ₹; 15:16 or intraday) beats costs – weekly DC closed; do not re-test exits.
+- RULE SEARCH (12-Dec-2026, user: 'is the DC profitable with any rules'; analysis/rule_search.py -> output/weekly_dc/WDC_rule_search.xlsx, analysis/candidate_checks.py ->
+  WDC_candidate_checks.xlsx): both / CE only / PE only × TP 10–75%/none × SL 25–100%/none × exit Wed/Thu/Fri × no filter or one entry feature (VIX level / changes, NIFTY
+  moves, RV, VIX−RV, gap, sold IV, term = bought-week IV − sold-week IV, skew, cheapness, strike distance, DTE, weekday) = 169,560 rules (>= 40 tr); engine reproduced exactly.
+  No filter: both best −₹62,898 after slip, PE all lose, CE exit Wed +₹12,392 (2024–26 −₹24.4k). Screens (after slip > 0 → both halves → 1-pt slip → <= 2 losing years →
+  neighbours) 29,583 → 16,147 → 13,234 → 11,455 → 10,774 (9,276 CE); shuffled weeks pass screens 1–3 ≈ 2,400–2,700 (95% 4,800); best rule ₹63,246 vs shuffled best
+  median ₹43k / 95% ₹54k (p 0.003; circular shifts 0/257) → real information in 2021–26. BUT the search walks forward badly: rules good in 2021–23 → 32% positive in 2024–26
+  (avg −₹15k); best 2021–23 rule −₹46,528 in 2024–26. SURVIVORS (lines from 2021–23; neighbours, 15-min freshness, exit staleness checked; after 0.5 / 1 / 2-pt slip):
+  R4 CALL calendar only, sold IV >= 14.56%, exit Wed TP75/SL50: 119 tr +₹60,843 / +₹47,553 / +₹20,973, 2021–23 +₹34.2k / 2024–26 +₹26.7k, DD −₹7.6k, worst −₹3.8k, 1 losing
+  year (2024 −₹3.0k); 116/120 neighbours positive; Fri TP50/SL100 +₹44.3k; partly bullish (NIFTY up weeks +₹65.1k, down −₹4.2k, falls > 1% −₹15.3k); capital ≈ ₹34.7k →
+  ≈ 30%/yr in sample. R7 DOUBLE calendar, term <= −0.44 vol pts (sold week richer), exit Thu TP50/SL100: 91 tr +₹49,705 / +₹29,625 / −₹10,535, halves +₹18.1k / +₹31.6k, DD
+  −₹12.2k, worst −₹9.9k, 2025 +₹31.0k; 73/84 neighbours; term <= 0 too loose (Fri −₹20.3k). R3 VIX 5d >= +10% 46 tr +₹28,916 / +₹18,536 / −₹2,224. VERDICT: plain weekly
+  DC not tradeable; R4 / R7 = candidates only (picked from 170k rules on the same years, R4 leans on the 2021–26 rise, thin bought week, estimated margin, no
+  out-of-sample period). NOT adopted. Next: 2019–20 weekly out-of-sample run with R4 / R7 fixed as above (needs Breeze downloads), then paper trading.
+- IC RICH CREDIT vs DC VIX WEEKS, HEAD TO HEAD (12-Dec-2026, user request; analysis/ic_rich_vs_dc_vix.py -> output/weekly_dc/WEEKLY_IC_rich_vs_DC_vix.xlsx; both Mon→Fri, same sold strikes,
+  real-trade prices, TP50/SL100; n / before costs per trade / costs per trade / after charges + 0.5-pt slip / halves / DD). IC 150-pt every week 306 / +₹7 / ₹444 / −₹1,33,947; credit >= 45% of
+  width 210 / +₹183 / ₹446 / −₹55,358 / −₹32.6k, −₹22.7k / −₹57.6k (luck p 0.005). DC every week 278 / −₹95 / ₹469 / −₹1,56,819; VIX rising 10d OR > 15 177 / +₹113 / ₹476 / −₹64,266 /
+  −₹36.6k, −₹27.7k / −₹80.1k (p 0.07); VIX > 15 only 112 / +₹328 / ₹482 / −₹17,193 / −₹18.4k, +₹1.2k / −₹33.1k (p 0.03); VIX rising only 129 / −₹55 / −₹68,289 (p 0.43 – adds 65 losing weeks,
+  −₹47.1k). Same weeks, both filters on (137): IC −₹34,880 vs DC −₹31,223, worst −₹6.0k vs −₹15.9k, P&L corr 0.62 (the same small-move bet; both lose ≈ ₹1.1L in the third of weeks with a > 2%
+  move). Combined (DC in VIX weeks, else IC if rich) −₹84,745. Richer lines, all IC timings / widths, 4 exits: no setting with >= 40 trades positive in both halves; DC only 'VIX up > 5–15% in
+  5d' is positive (46 tr +₹28,919 at > 10%, but +₹101 without its best five trades, −₹644 with Rs500/1,000 exits). WHY monthly works and weekly does not: ≈ ₹2,700 vs ₹183 a trade before
+  costs, ≈ ₹470 vs ₹446 of costs. VERDICT: neither tradeable, they tie on the same weeks; not adopted. Do not re-test.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.
