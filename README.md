@@ -10,6 +10,11 @@ slippage, and have a rule-based engine that can later be extended towards live t
 Since 11-Nov-2026 the repository holds more than one strategy: shared code in `shared/`, one folder per strategy in
 `strategies/` (`iron_condor/`, `batman/` – rules being finalised). See §2.
 
+**The weekly strategies are on their own branch (note, 13-Dec-2026).** The weekly iron condor and the weekly double calendar are pushed to the
+branch `weekly-ic-dc`, not `main`, and can be resumed there in future for further analysis: run `git switch weekly-ic-dc`, then start with
+`strategies/weekly_ic/README.md` and `strategies/weekly_dc/README.md`; `git switch main` brings you back to the monthly work. Nothing from them
+is adopted: on 2021 – Nov-2026 data neither was worth trading after charges and slippage.
+
 ---
 
 ## Quick start

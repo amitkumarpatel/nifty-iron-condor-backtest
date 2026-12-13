@@ -10,6 +10,13 @@ target ~1–1.5%/month, capital preservation first. Explain trading/code decisio
 Full user documentation: README.md. Settings: `shared/config.py` (index table, folders, calendar/holidays, lot sizes, entry/check
 times, price rules, Breeze limits, costs) and `strategies/<strategy>/config.py` (that strategy's rules; re-exports the shared values).
 
+## Weekly iron condor and weekly double calendar – on the branch `weekly-ic-dc`, not on `main` (user note, 13-Dec-2026)
+- This work (10–13 Dec-2026) is pushed to GitHub on the branch `weekly-ic-dc` and can be resumed there in future for further analysis. The user chose to keep it off `main`: do not merge it unless asked.
+- To resume: `git switch weekly-ic-dc` (commit or stash other changes first), then read strategies/weekly_ic/README.md, strategies/weekly_dc/README.md and the two "Weekly …" sections of that
+  branch's CLAUDE.md; `git switch main` goes back. Candles (data/shared/cache) and reports (output/weekly_ic, output/weekly_dc) are git-ignored, so they stay in this folder on both branches.
+- Where it stopped: on 2021 – Nov-2026 data neither strategy is worth trading after charges and 0.5-pt slippage; nothing adopted, do not repeat those tests. Open leads, candidates only: weekly DC
+  rules R4 / R7 and 'VIX up > 10% in 5 days'; weekly IC rules C1 / C8. Next step there: a 2019–20 out-of-sample run with the rules fixed in advance (needs Breeze downloads by the user).
+
 ## Strategy rules (do not change without the user's explicit request)
 - Entry at 11:16 (close of the 1-min candle labelled 11:16); next-month expiry. Forward test: 43 DTE = the Monday six weeks
   before a Tuesday expiry (`ENTRY_DTE`, `EXPIRY_WEEKDAY` in config, set 4-Oct-2026 at the user's request; next trading day if a
