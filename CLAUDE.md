@@ -711,6 +711,81 @@ skipped cycles): ₹2,07,263 / −₹7,966 / 17.7% on ₹1.5L (+₹16.6k = ₹2.
 R18C on free days ₹125/trade (2020, 2021, 2025 negative) vs busy days ₹203/trade – the skipped cycles are the big-move months, bad for R18C too. VERDICT: R18C is
 better as a separate, every-week strategy with its own ₹85k (C); filling only the rulebook's gaps adds little and deepens the drawdown. User's decision.
 
+## Weekly iron condor (strategies/weekly_ic/, SEPARATE strategy – user request 10-Dec-2026; strategies/weekly_ic/README.md)
+- Keep it apart from the monthly condor: own folder (config, tradeset, strikes, downloader, engine, report, scripts/), data/weekly_ic/, output/weekly_ic/,
+  its own summary page and (later) its own skill. Shares only shared/ (candle cache, calendar, closes, costs) and WEEKLY_LOT_SIZES in shared/config.py
+  (copied from the expiry-day repo, StockMock-checked). Do not add weekly options to strategies/iron_condor.
+- Structure: sell ~30Δ CE + PE at 11:16, hedges 150 or 100 pts out (each run on its own), TP 50% / SL 100% of credit, 15:16 check incl. entry day, 1 lot.
+  FIRST RUNS (user): every week, NO credit test, NO filters – filters / credit lines only after those results.
+- Timings (days not fixed): mon_fri = Monday → Friday on the first weekly expiry after that Friday (Tue expiries 8 → 4 DTE, Thu 10 → 6);
+  exp_exp = day after a weekly expiry → next expiry, held to expiry day 15:16 (6 → 0); 13_6 = day after an expiry, expiry after next, exit the day after
+  the expiry in between (13 → 6). 309 weeks each, 2021 – Nov-2026; expiry list = expiry-day repo's 307 expiries exactly.
+- Data: ≈ 7,000–7,600 Breeze calls per timing (bash strategies/weekly_ic/scripts/download_all.sh, one shared daily budget via IC_CALL_LIMIT).
+  Offline test: python tests/weekly_ic_smoke_test.py (Black-Scholes fake Breeze in tests/fake_breeze_bs). Download stops after 20 API errors in a row.
+- RESULT exp_exp (10-Dec-2026, 309 weeks 2021 – Nov-2026, every week, no filter; output/weekly_ic/WIC_exp_exp.xlsx; net / gross / max DD / worst / PF / T-S-time):
+  150-pt −₹63,883 / +₹1,354 / −₹86,708 / −₹7,729 / 0.87 / 159-94-56; 100-pt −₹72,968 / −₹7,176 / −₹90,590 / −₹5,242 / 0.81 / 158-79-72. Costs ≈ ₹211/week (₹65k)
+  = the whole loss; 0.5-pt slip −₹1.33L / −₹1.42L; all 6 years lose; stops overshoot to −112…−119% of credit (one check a day); all entries EXACT, no fallback.
+- INTRADAY STOP on exp_exp (10-Dec-2026, user idea; strategies/weekly_ic/analysis/intraday_stop.py --cap; spread values capped at width – stale far-hedge prints
+  otherwise give impossible losses): checks every 60/30/15/5/1 min cut the overshoot (stop median −118% → −102%) and the worst week a little, but stop more weeks
+  that recover by 15:16 → no gain. 150-pt net / DD: 15:16 −₹60.8k / −₹83.7k, 60 min −₹60.8k / −₹80.2k, 15 min −₹98.5k / −₹107k, 1 min −₹95.5k / −₹105k; 100-pt 15:16 −₹70.9k,
+  30 min −₹65.3k, 1 min −₹82.0k; best 100-pt 15 min SL100 + intraday TP −₹58.1k / −₹71.3k; SL 50/75/150% no better. Not adopted – no edge before costs.
+- RESULT mon_fri (11-Dec-2026, 308 weeks, no filter; output/weekly_ic/WIC_mon_fri.xlsx; net / gross / max DD / worst / PF / T-S-time): 150-pt −₹52,349 / +₹15,684 /
+  −₹74,589 / −₹6,113 / 0.78 / 21-11-276; 100-pt −₹64,679 / +₹4,020 / −₹70,538 / −₹4,556 / 0.62 / 14-6-288. 4 days too short for the 50% target – 90% time exits,
+  avg time exit ≈ 0 pts; gross ₹51/week vs costs ₹221. Intraday stop (capped): no help; 150-pt every 15 min + intraday TP −₹32.5k, SL 50% every 15 min −₹37.8k / DD −₹59.4k
+  (best) – none break even. Not adopted.
+- TP/SL STUDY (11-Dec-2026, user: monthly TP 50 / SL 100 wrong for weeklies; analysis/tp_sl_study.py -> output/weekly_ic/WIC_<timing>_tp_sl_study.xlsx; capped values).
+  Median best / worst point (% of credit) at 15:16: Mon→Fri +22% / −10% (only 7% reach +50%); exp→exp +58% / −41% (intraday +81% / −76%). Grid TP 10–60/none × SL 50–300/none,
+  15:16 or every 15 min, both widths and timings = 560 runs: NONE profitable after costs, none positive in both 2021–23 and 2024–26; walk-forward fits all lose out of sample.
+  Mon→Fri gross > 0 in 278/280 runs but at most ₹212/week vs costs ≈ ₹221 (brokerage ₹160). Best: Mon→Fri 150-pt, 15 min, TP 30 / SL 50 −₹2,773 / DD −₹33.8k (0.5-pt slip −₹71.7k);
+  exp→exp 150 no TP / SL 100 −₹19.5k / −₹73.2k. Engine TP 25 / SL 50 (WIC_<t>_tp25_sl50.xlsx): Mon→Fri 150 −₹25,980 / DD −₹50.0k; exp→exp 150 −₹1,07,638. Realistic weekly setting
+  TP 20–30 / SL 50 (Mon→Fri), but no TP/SL makes the weekly IC profitable. NOTE: report.py --tp/--sl writes a separate file; WIC_TP/WIC_SL env vars overwrite the base file.
+- EXPIRE LEGS ON EXPIRY DAY (exp_exp, 11-Dec-2026, user idea; analysis/expiry_settle.py -> output/weekly_ic/WIC_exp_exp_expiry_settle.xlsx): no exit order for legs OTM at
+  NSE's official close (and ITM legs cash-settled, 0.125% STT on long ITM) saves ≈ ₹79/trade vs closing at 15:16; helps only hold-to-expiry versions. 150-pt net (close → settle):
+  15:16 no TP SL 100 −₹17.7k → −₹3.1k (OTM-expire +₹1.7k); 15 min no TP SL 150 −₹21.8k → +₹700 / DD −₹52.6k; no TP/SL −₹35.2k → −₹10.9k. 1 of 280 runs > 0, none in both
+  periods (2021–23 negative, 2024–26 positive); 0.5-pt slip −₹36k…−₹48k. Break-even at best – not adopted.
+- RESULT 13_6 (11-Dec-2026, 308 weeks, no filter; output/weekly_ic/WIC_13_6[_tp25_sl50].xlsx; net / gross / max DD / PF): TP 50 / SL 100 150-pt −₹73,213 / −₹3,971 / −₹88,792 / 0.71,
+  100-pt −₹64,292 / +₹5,536 / −₹75,133; TP 25 / SL 50 150-pt −₹32,794 / +₹36,447 / −₹44,452 / 0.85, 100-pt −₹44,002. TP/SL grid (WIC_13_6_tp_sl_study.xlsx): 0 of 280 runs > 0, best
+  150-pt 15 min TP 20 no stop −₹6.5k / DD −₹30.0k, 15:16 TP 15 / SL 50 −₹6.6k / −₹30.7k; walk-forward fails. Intraday stop worse (every 15 min −₹91k). Median best +24% / worst −14% at 15:16.
+  ALL THREE TIMINGS (840 grid runs): none profitable after costs, none positive in both periods; gross ≤ ≈ ₹210/week vs costs ≈ ₹220 + slippage. Weekly IC: no tradable edge as tested.
+- RUPEE TP/SL = 0.5% / 1% OF CAPITAL (11-Dec-2026, user request; analysis/capital_tp_sl.py -> output/weekly_ic/WIC_capital_tp_sl.xlsx). Capital ₹90k / ₹1L (user) -> TP ₹450 / ₹500,
+  SL ₹900 / ₹1,000 on MTM before charges; static (same ₹ every week) and scaled (capital × NIFTY × lot / (NIFTY today × 65)); checks 15:16 / 15 min / 1 min. MARGIN ESTIMATE (lot 65,
+  Nov-2024 rules): SPAN ≈ wing × lot (₹6.5–9.8k) + 2% ELM on each sold leg (≈ ₹66.8k) ≈ ₹73–77k; expiry day +2% per sold leg (≈ ₹1.4L, exp_exp only); exact = Kite basket margin;
+  Dec-2025 SEBI proposal (hedged ELM 0.5–1%) unconfirmed. RESULT: all 72 runs lose (−₹28k … −₹1.24L; static ₹1L 15:16: Mon→Fri 150 −₹31,841 / DD −₹50.5k, 13→6 150 −₹36,737 / −₹37.3k,
+  13→6 100 −₹35,603 / −₹36.1k, exp→exp 150 −₹1,21,030); neighbours TP 0.25–1% × SL 0.5–2% (288 runs) 0 profitable, best −₹22.1k – worse than the %-of-credit exits. Arithmetic: target
+  nets ≈ ₹280 (₹20 after slippage), stop ≈ −₹1,220 -> break-even win rate 81% (99% with slippage) vs 59–73% actual. FILTERS (20 entry features, 5,040 rule tests): 2 positive after
+  0.5-pt slippage; walk-forward fails 17 of 18; shuffle p < 0.05 only for CREDIT filters. Credit filter on the %-of-credit grid (1,296 runs): best 13→6 150-pt 15:16 TP 15 / SL 75,
+  C/W >= 50.2% 94 tr +₹38,078 / +₹16,938 after slip / DD −₹5,259, out of sample (line from 2021–23) −₹636 after slip, only TP 15% works; exp→exp 150 15 min TP 50 / SL 50, C/W >= 45.9%
+  +₹10,175 after slip (oos +₹9,748) but 9 of 108 settings. ≈ 2–3%/yr on ₹1L at best, fitted. Not adopted. 3 impossible-credit entries (credit >= wing: mon_fri 150 220307, 260323;
+  13_6 100 210226) left out here; earlier weekly totals include them (+₹13.6k / +₹5.0k), verdicts unchanged.
+  TARGET = ₹500 + CHARGES + 0.5-PT SLIPPAGE (user, 11-Dec-2026; nets ≈ ₹500 per target; trigger ≈ ₹920–1,000 at lot 65; SL ₹1,000 / ₹2,000; sheet 'Net Rs500 target'): after
+  charges and slippage no filter 0 of 36 > 0 (best −₹1.0L); credit filter (C/W >= 70% line) 0 of 36 (best 13→6 150 15:16 SL ₹2k +₹20,417 before / −₹723 after slip); 2024–26 with the
+  2021–23 line 1 of 36 (Mon→Fri 150 +₹2,012). Weekly IC conclusion (user + backtest): loss-making after costs 2021–26; a filter makes it positive only before slippage – not tradeable.
+- RICH CREDIT + CALM WEEKS (12-Dec-2026, user request; analysis/rich_calm_filter.py -> output/weekly_ic/WIC_rich_calm_filter.xlsx; all after charges AND
+  0.5-pt slippage). Filters: C/W >= 50/60/70/80% quantile line × |10-day move| <= 1–3% or |5-day| <= 0.75–2%; exits fixed in advance: A TP50/SL100, B TP25/SL50,
+  C hold, D ₹500 net target / SL ₹1k. PRE-DECLARED P = |10d| <= 2% & C/W >= the 2021–23 median (84–101 of ≈ 308 weeks): 22 of 24 combinations lose (Mon→Fri 150
+  A −₹21,161 / B −₹16,230 / D −₹14,383; Mon→Fri 100 −₹18.1…−₹24.9k; 13→6 −₹35…−₹54k); positive only Exp→exp 150 A +₹2,559 / C +₹8,226 with DD −₹66k / −₹81k,
+  −₹12…−₹17k a year in 2021–23, all profit 2024–26 (2025 +₹28k / +₹44k). No filter −₹0.95…−₹1.93L. Before slippage P ≈ break-even in Mon→Fri (−₹70…+₹70 a trade vs
+  ≈ ₹230 slippage + ₹220 charges). The CREDIT filter carries the gain (calm weeks, poorest → richest C/W fifth: Mon→Fri 150 A −₹836 → −₹210 a trade); the 10-day
+  move does not separate rich weeks ('calm only' ≈ the unfiltered loss per trade – it only trades fewer weeks); 13→6 helped by neither (P luck p 0.59–0.92).
+  Best in-sample cells (top 20–30% C/W & |10d| <= 1.5–2%, 31–35 tr ≈ 6 a year): Exp→exp 150 A +₹18,941 / DD −₹9.5k (2021–23 −₹2.0k) ≈ 3%/yr on ₹1L; Mon→Fri 150
+  +₹811 (D); data-mining p 0.06–0.56, neighbours mostly 0–1 of 4 positive. Walk-forward 13 of 48 positive (≤ +₹8k; 2024–26 picks on 2021–23: 2 of 24). Stale
+  entry legs in 0–2 weeks per set – not the cause. VERDICT: right direction (the monthly credit idea), not tradeable after costs; weekly IC not adopted; do not re-test.
+- RULE SEARCH (12-Dec-2026, user: 'can the weekly IC be traded with any rules'; analysis/rule_search.py -> output/weekly_ic/WIC_rule_search.xlsx, pair_filter_search.py ->
+  WIC_pair_filter_search.xlsx, candidate_checks.py -> WIC_candidate_checks.xlsx; real-trade prices (weekly_ic.common.real_price, placeholder candles excluded), spreads capped at width,
+  entries with credit >= wing dropped; engine base reproduced exactly with the candle rule; Mon→Fri 150 base −₹52.3k → −₹65.5k = two impossible entries dropped (220307, 260323, +₹13.6k),
+  other bases move −₹5.4k…+₹2.0k): 3 timings × 2 widths × IC / CCS / PCS / with / against the 10-day trend × 144 exits × every single entry filter = 1.96M rules, + every PAIR of filters on
+  the condor = 64.7M. CONDOR: no filter 0 of 864 exits positive even before slippage (best −₹13.0k; −₹81.9k after slip). One filter: best ₹53,973 vs ≈ ₹47k typical best on shuffled weeks
+  (p 0.23–0.29), 60 rules pass all screens vs 31–39 (p 0.25–0.35). Pairs: best ₹78,454 vs ≈ ₹79–80k shuffled (p 0.53–0.56). Walk-forward: condor rules good in one half are positive in the
+  other 10% of the time (pairs 19% / 13%). ONE-SIDED: only the PUT spread passes the screens more often than luck (4,538 vs ≈ 975, p < 0.01; 3,959 Mon→Fri).
+  CANDIDATES (lines fixed on 2021–23; after 0.5-pt slip): C8 exp→exp 150 CONDOR, VIX 1-day change before entry >= +1.7%, SL 50, no target, held to expiry: 68 tr +₹44,647 / +₹29,567 (1 pt) /
+  −₹593 (2 pt), halves +₹7.9k / +₹36.8k, DD −₹20.6k, 2021 and 2024 lose, 2026 = ₹33k; every line +1…+5% positive in both halves, but only held to expiry and only in this timing; margin ≈ ₹1.0L →
+  ≈ 7.6%/yr, below the 8.05% bond. C1 Mon→Thu 150 PUT SPREAD, sold put IV >= 15.83, TP75/SL100: 119 tr +₹34,052 / +₹20,182 / −₹7,558, halves +₹16.4k / +₹17.7k, DD −₹10.1k, 1 losing
+  year (2024), bullish (corr with NIFTY move 0.76), 99 of 119 weeks shared with the weekly DC's R4 (P&L corr 0.46) = same high-IV-rebound bet; same filter on the full IC −₹35.3k. C3 13→6 call
+  spread VIX−RV <= 3.1 +₹30.9k and C4 exp→exp put spread after a +0.4% morning +₹44.3k – fragile neighbours. Condors C6 (flat skew) and C7 (rich put credit) lose in 2021–23. VERDICT: no
+  weekly condor rule worth trading – closed; C1 and C8 candidates only (2019–20 data or paper trading), NOT adopted. Do not re-test on 2021–26.
+- Possible lot error to check (found 10-Dec-2026): the expiry-day repo says 50 → 25 applied to every contract expiring after 26-Apr-2024 (May-2024 monthly =
+  25), but shared/config.py's monthly table keeps 50 up to 2024-05-30 – one monthly rulebook trade may be booked at twice its lot. Not checked or changed.
+
 ## Second index: BANKNIFTY (engine made index-aware 11-Oct-2026 at the user's request; README §5.3e)
 - `--symbol banknifty` on any script (= `IC_INDEX=BANKNIFTY`); default NIFTY. Per-index values live in `INDEXES` in `shared/config.py`
   (breeze code, strike step, default hedge width, fallback shifts, lot sizes, expiry weekdays). Rules are shared.

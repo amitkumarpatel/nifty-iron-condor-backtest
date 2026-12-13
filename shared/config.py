@@ -36,6 +36,12 @@ INDEXES = {
         # 75 for expiries up to Jun-2021: NSE circular FAOP47854 (31-Mar-2021) cut 75 -> 50 only from the Jul-2021
         # expiry contracts (fixed 29-Oct-2026; StockMock's quantity of 50 for Feb-Jun 2021 expiries was too small).
         lot_sizes=[("2021-06-24", 75),("2024-05-30", 50), ("2025-01-30", 25), ("2025-12-30", 75), ("2099-12-31", 65)],
+        # WEEKLY expiries (read by strategies/weekly_ic and strategies/weekly_dc): copied 10-Dec-2026 from the expiry-day
+        # repo (../nifty-expiry-ccs-backtest, reconciled with StockMock's weekly rows): 75 till the 22-Jul-2021 weekly, 50 till
+        # 25-Apr-2024 (50 -> 25 applied to every contract expiring after 26-Apr-2024), 25 till 26-Dec-2024, 75 till 30-Dec-2025,
+        # 65 after; 30-Jan-2025 kept 25 (listed before 20-Nov-2024).
+        weekly_lot_sizes=[("2021-07-22", 75), ("2024-04-25", 50), ("2024-12-26", 25), ("2025-12-30", 75), ("2099-12-31", 65)],
+        weekly_lot_overrides={"2025-01-30": 25},
     ),
     # BANKNIFTY added 11-Oct-2026. hedge_width 500 and the 18-DTE exit = the user's StockMock run ("Banknifty IC
     # backtesting_StockMock.xlsx", 67 trades). expiry_weekdays reproduce all 67 expiries of that report. lot_sizes
@@ -90,6 +96,8 @@ DIV_YIELD      = 0.0
 
 # ---- lot size by expiry (1 lot per trade): the index's table in INDEXES above ----
 LOT_SIZES = _IDX["lot_sizes"]
+WEEKLY_LOT_SIZES = _IDX.get("weekly_lot_sizes")             # weekly strategies (None = not set up for this index)
+WEEKLY_LOT_OVERRIDES = _IDX.get("weekly_lot_overrides", {})
 EXPIRY_WEEKDAYS  = _IDX["expiry_weekdays"]      # make_trades.py
 START_VOL_FACTOR = _IDX["start_vol_factor"]     # make_trades.py
 
@@ -133,7 +141,7 @@ NSE_HOLIDAYS = [
 
 # ---- Breeze API limits ----
 PAUSE_SEC        = float(os.environ.get("IC_PAUSE_SEC", 0.65))   # stays under 100 calls/min
-DAILY_CALL_LIMIT = 4800                                         # Breeze allows 5000/day
+DAILY_CALL_LIMIT = int(os.environ.get("IC_CALL_LIMIT", 4800))   # Breeze allows 5000/day; IC_CALL_LIMIT = calls left today
 
 # ---- costs (approximate; check your broker's contract note) ----
 COSTS = dict(
