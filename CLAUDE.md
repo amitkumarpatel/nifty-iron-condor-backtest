@@ -65,6 +65,10 @@ Used by the forward-test skill only – `backtest.py` defaults stay the earlier 
   (closed trades, drawdown vs the ₹15,000-per-lot review line `FWD_DD_REVIEW_RS`, average slippage vs 0.5 pt, margins); `check` prints the account line and
   handles DC rows; `strikes` prints the NIFTY level check (22,500, warn at ±20%, `FWD_LEVEL_*`) and prices the DC from NSE's two chains. Chat edition rebuilt.
 - NOTE: the earlier rule (300-pt IC whenever |move| <= 2.5%) is the SHADOW LOG – record every month what it would have done.
+- IRON FLY SHADOW LOG (15-Dec-2026, user's decision; `FWD_IF_*`; README §1b): in every 300-pt condor month also price and log an iron fly – sell the
+  round-100 call + put nearest NIFTY at 11:16, wings 700 pts out, target 20% of its credit, NO stop, same check / 18-DTE exit; NOT traded, not in the
+  account. `strikes` prints it (backtest fallback strikes) and the shadow row (trade_id …S, structure IF, hedge_width 700); `check` handles IF rows
+  (20% target, no stop); chat edition rebuilt. Backtest in those 19 months 2021–26 fly ₹60,505 vs 300-pt IC ₹26,667; review at 6–12 months.
 - USER DECISIONS: 11-Oct-2026 one ±2% limit for all widths (was ±1.5% for 300-pt); 12-Oct-2026 first "variant 5 and 6 in place of variant 3", then the same
   day "finalise version 6" → 600-pt only on rich months (500-pt can be logged again via FWD_WIDE_WIDTHS = [500, 600]). Do not re-open
   thresholds or widths unless the user asks.
@@ -912,7 +916,7 @@ Built in as optional `CE_BREACH_EXIT_PTS` / `IC_CE_BREACH_EXIT=hedge` (off by de
 gap-up ₹68,023/−₹5,523; CE cross ₹66,898/−₹6,018; both ₹67,989/−₹5,523 (CE cross redundant once gap-up is on; fires once,
 trade 30). 400-pt: gap-up ₹88,148/−₹6,976; CE cross alone ₹81,190/−₹9,814; both = gap-up. Gap-up remains the one useful exit.
 Summary web page: https://claude.ai/artifact/SHyqgqYkgyeEAg4FkPVwqm (republish on changes; shared by the user as "anyone with the link";
-last republished 8-Dec-2026 (v37: calendar + wing section (30Δ / 15Δ, wings 100/200/300, 43 / 35 DTE – not adopted), IC timing rows (35 → 18 / 11, 49 → 25, 56 → 32 DTE), entry/check-minute robustness incl. 15:00, quarterly-expiry feasibility, next steps (CW closed, 15:00 check decision); claude:search meta added; v36: R18C second shadow log – the hedge within 150 pts – in the forward-test table, short version and next steps, plus the 'cheaper sold calls are not safer' bullet; v35: wording fix (naked ₹2 and ₹3 calls); v34: R18C FORWARD TEST from Tue 8-Dec-2026 (user decision 5-Dec) – header, short-version note, R18C section rewritten: cards (2022–Nov-26
+last republished 15-Dec-2026 (v38: iron fly section – rule, results 2021–26 / 2019–20, by credit tier vs the condor and the double calendar, whole rulebook with the fly in the 300-pt months, shadow log; header, short version, shadow-log row, next steps (next decision Mon 11-Jan-2027 for the 23-Feb-2027 expiry); v37 (8-Dec-2026): calendar + wing section (30Δ / 15Δ, wings 100/200/300, 43 / 35 DTE – not adopted), IC timing rows (35 → 18 / 11, 49 → 25, 56 → 32 DTE), entry/check-minute robustness incl. 15:00, quarterly-expiry feasibility, next steps (CW closed, 15:00 check decision); claude:search meta added; v36: R18C second shadow log – the hedge within 150 pts – in the forward-test table, short version and next steps, plus the 'cheaper sold calls are not safer' bullet; v35: wording fix (naked ₹2 and ₹3 calls); v34: R18C FORWARD TEST from Tue 8-Dec-2026 (user decision 5-Dec) – header, short-version note, R18C section rewritten: cards (2022–Nov-26
 ₹52,060 / −₹3,895; Tuesdays 65 tr ₹10,892 / −₹3,730, 2× ₹14,426 / −₹4,253; review line −₹8,500), forward-test settings table (entry / exit / 1 lot / ₹85–90k + ₹10k / 2× shadow /
 journal / chat helper), notes on 1.5× vs 2×, slippage and the naked ₹2/₹3/₹5 calls (not adopted); the 3-Dec combination study kept below an h3; R18C now next step 2;
 v33: weekly expiry R18C combined with the rulebook – section, short-version note, next step; v32: robustness rechecked with the call calendar; v31: call calendar in rule C group A – cards, chart line (₹153.7k), steps table, structure / year tables, adopted column, next steps; v30: robustness section rechecked for rule C; v29: headline cards, equity chart with a rule C line (axis to ₹160k) and a rule C column in the comparison table; v28) with the rule C section (adopted: DC when VIX >= 15, no trade below 15 in condor-skipped months; summary tables 2019–Nov-2026) and updated next steps; v27 (26-Nov) added the credit-spread follow-up section (EMA trend rule, extra PCS filters – nothing adopted); v26 added the double-calendar section (not adopted); v25 (19-Nov) added the covered-call section; before that (v24) the 500-pt-wing Batman table and the hedged Batman follow-up section (IC vs Batman trade by trade, filters, predictability, early stop) and the unhedged Batman section (after 29-Oct-2026 corrected figures (lot fix, trades 38/41/45, entry-day check; 'Corrections' section; variants 4–6 and the 400 vs 600 table re-run 29-Oct; walk-forward grid still pre-fix); source kept in docs/summary_page.html –
@@ -1696,6 +1700,101 @@ as journal column vix_chg10d_pct (LAST column, after notes, so old journal lines
 daily file, same day-count as the NIFTY 10-day move incl. Muhurat sessions; chat edition `--vix10`, zip rebuilt). Not a rule. Do not re-test.
 NOTE (user, 13-Dec-2026): VIX is rising filter is giving +ve results in DC trades – 2021–26: 21 trades, net ₹65,822 / DD −₹4,708, vs 66 trades, ₹38,692 / −₹24,877 for the DC every month;
 2019–20 also positive (5 trades, ₹11,664). It compares the monthly DC with itself, not with the condor. In the WEEKLY double calendar (branch `weekly-ic-dc`) the same filter still lost (129 trades, net −₹39,849).
+
+IRON FLY, EVERY MONTH, NO FILTER (13-Dec-2026, user request; strategies/iron_fly/, README there; 3,360 Breeze calls; output/iron_fly/IRONFLY_backtest_w1000.xlsx / _w700.xlsx; report.py --filter adds the 10-day-filter
+blocks; tests/iron_fly_smoke_test.py). Sell round-100 ATM CE + PE (nearest NIFTY at entry), wings 1,000 or 700 pts; Monday 11:16 (43 DTE) vs the previous Friday 15:16 (46 DTE); 15:16 check, 18 DTE; TP / SL = % of capital used,
+capital = ESTIMATE (wing − credit) × lot + 2% of contract value per sold lot (avg ≈ ₹68k at 1,000, ₹56k at 700; ≈ ₹85k / ₹74k at lot 65) – replace with a Kite basket margin. 1 lot, 2021–26 69 months (24 no data), net / max DD.
+MONDAY 1,000: user's rule TP2 SL2 −₹10,209 / −₹18,033; 4/4 ₹26,236 / −₹26,968; 10/10 ₹53,660 / −₹38,395; 15/15 ₹88,609 / −₹31,302; 20/20 ₹140,081 / −₹22,258; no TP/SL ₹125,916 / −₹30,261 (worst −₹22,985, Nov-2026 expiry; 0.5-pt
+slip ₹110,656). MONDAY 700: −₹14,350; ₹21,727; ₹45,452 / −₹17,428; ₹70,350 / −₹14,230; ₹64,810 / −₹15,528; none ₹64,093 / −₹16,246 (worst −₹12,455). FRIDAY 1,000: −₹34,716 / −₹41,168; 15/15 ₹29,654 / −₹51,424; 20/20 ₹86,327 /
+−₹32,159; none ₹79,638 / −₹36,712. FRIDAY 700: −₹20,536; 15/15 ₹36,715 / −₹21,633; none ₹33,045. 2019–20 no TP/SL: −₹13.0k / −₹16.2k / −₹23.1k / −₹19.9k, DD −₹36k…−₹52k – all four lose. 2% IS NOISE: ≈ 23 pts, trades last 3 days, stop
+overshoots to −4.0% on average vs +2.4% on targets. MONDAY BEATS FRIDAY at both widths (P&L corr ≈ 0.9). Result = |NIFTY move| entry → exit: < 1.5% 29 months +₹247k, 1.5–3% 15 +₹39k, > 3% 25 −₹160k. 2025 alone is ₹85k of ₹126k.
+Max loss per lot at 65 ≈ ₹22.6k (1,000) / ₹11.4k (700). Unfiltered condor for comparison 400-pt ₹66,440 / −₹14,946. Real vs smoothed prices: totals move up to ≈ ₹20–35k → do not read small differences between TP/SL settings.
+PREVIEW WITH THE CONDOR'S |10d| <= 2% (same 37 months, filter fitted on them): Monday 700 15/15 ₹108,024 / −₹7,617, none ₹106,651 / −₹6,827; Monday 1,000 15/15 ₹155,094 / −₹15,230, none ₹193,595 / −₹9,672 (2019–20 DD −₹22k…−₹71k)
+vs the condor rule ₹90,667 / −₹5,523. User will choose the filter next. Not adopted.
+
+IRON FLY MONDAY 43 DTE, 700-PT WINGS – 10-DAY MOVE AND VIX FILTERS (13-Dec-2026, user decision to continue with this version; strategies/iron_fly/analysis/filter_study.py -> output/iron_fly/filter_study_mon_w700.xlsx;
+TP 15% / SL 15% of capital; n / net / max DD, 2021–26 | 2019–20). No filter 69 / ₹70,350 / −₹14,230 | 23 / −₹28,873 / −₹41,368. 10-DAY MOVE: ±1% 17 / ₹60,667 / −₹7,617; ±1.5% ₹88,747 / −₹10,874; ±1.75% ₹101,170 / −₹10,874; ±2% 37 /
+₹108,024 / −₹7,617 (daily-marked −₹11,975, PF 5.79, 0.5-pt slip ₹99,664, 1 losing year 2022 −₹1.1k) | 13 / ₹18,048 / −₹26,725; ±2.25% ₹103,254 / −₹8,282; ±2.5% ₹95,494 / −₹14,158; ±3% ₹87,837. Both sides needed (rise > 2% 25 tr
+−₹18,382; fall < −2% 7 tr −₹19,292). Random same-size subsets beat it < 0.1% of the time (net), 0.6% (DD) – but the line came from the condor on the SAME months. VIX LEVEL: no useful line – >= 13 ₹31,793, >= 15 ₹16,267 / −₹17,596,
+>= 18 −₹3,237; < 15 ₹54,082 / −₹19,219; < 18 ₹73,587; < 25 ₹73,902; luck p 0.1–0.9; the opposite of the calendar (high VIX does NOT help the fly). BOTH: ±2% & VIX >= 12 26 / ₹76,740 / −₹5,481 (drops only trade 30 among the big
+losers), ±2% & VIX < 18 30 / ₹93,703 / −₹7,617 – less profit, no real DD gain. Exits with ±2%: 10/15 to none all ₹104–109k / −₹6.8k…−₹7.6k; TP2 SL2 ₹13,223. 2019–20 losers with the filter: 2002 −₹13.1k (COVID), 1910 −₹10.8k, 1909 −₹10.4k.
+VERSUS THE CONDOR RULE, SAME 37 MONTHS: fly ₹108,024 / −₹7,617 vs IC ₹90,668 / −₹5,523; P&L corr 0.78, fly better in 20 of 37, both win 26, both lose 6 → a substitute, not diversification. Condor's thin-credit 300-pt months (19): fly ₹59,359 (worst −₹7.6k)
+vs IC ₹26,667 (−₹5.5k); rich 400-pt months (18): fly ₹48,665 vs IC ₹64,000 (seen after the fact – not a tested rule). Fly max loss at lot 65 avg ₹12.3k, up to ₹17.0k. Not adopted.
+
+IRON FLY IN THE CONDOR'S THIN-CREDIT MONTHS (13-Dec-2026, user request; strategies/iron_fly/analysis/fly_condor_combination.py -> output/iron_fly/fly_condor_combination.xlsx; fly = Monday, 700-pt, TP15 SL15; condor months only, 2021–26 37 tr,
+net / DD | 2019–20 4 tr). A condor rule ₹90,668 / −₹5,523 | ₹7,040 / −₹1,986. C FLY WHEN THE 400-PT CREDIT IS 40–45%, 400-PT CONDOR WHEN >= 45% ₹123,360 / −₹7,617 / PF 7.74 / 1 losing year (2022 −₹2.2k) / slip ₹115,000 | ₹16,339 / −₹1,986 (fly in only 2).
+B fly in all 37 ₹108,024 / −₹7,617; D reverse (fly in rich, 300-pt in thin) ₹75,332 / −₹5,902; G 400-pt condor in thin months too ₹99,355 / −₹6,976; E = C + fly in calm months with credit < 40% (9 months, all 2019–20) 2019–20 ₹19,900 / −₹23,592 → keep the
+160-pt floor. Whole adopted rulebook with C: 2021–26 ₹153,663 → ₹186,355, DD −₹5,523 → −₹7,617; 2019–20 ₹37,022 → ₹46,321. Thin months (19): fly better in 13; 2021–23 ₹14.5k vs ₹4.4k, 2024–26 ₹44.8k vs ₹22.3k; credit line 44–46% plateau (₹121–123k), 42–43.5%
+₹104–111k. Random choice of 19 months matches the net 0.1% of the time, the drawdown 87% (no DD benefit). DD = trade 30 (Jun-2023, credit 40.05%, fly stop −₹7,617). Fly max loss in thin months ≈ ₹13.1k at lot 65 ≈ the 400-pt condor's ₹13.6k (300-pt ≈ ₹10k).
+CAVEAT: split noticed on the same 37 months; 2 out-of-sample trades. Candidate for the shadow log in thin months; not adopted – user's decision.
+
+IRON FLY TP 30% / SL 50% OF THE NET CREDIT (15-Dec-2026, user request; Monday, 700-pt, cached data; 2021–26 n / net / DD / daily DD | 2019–20 net / DD). |10d| <= 2%: 37 / ₹108,234 / −₹6,827 / −₹11,185 / 3 targets
+0 stops | 13 / ₹14,711 / −₹22,197 (TP15 SL15 of capital ₹108,024 / −₹7,617; no TP/SL ₹106,651 / −₹6,827). No filter ₹65,190 / −₹16,731. Thin-month combination ₹123,570 / −₹6,827; whole rulebook ₹186,565 / −₹6,827. WHY it equals
+'hold': the credit is ≈ 510 pts on a 700-pt fly, so max loss ≈ 190 pts while a 50% stop is ≈ 255 pts – the stop can only fire when the credit < 467 pts (never in the filtered months);
+the 30% target (≈ 153 pts ≈ ₹10k at lot 65) needs NIFTY pinned near the sold strike (3 of 37). Grid TP 20–50% × SL 30–100%: ₹105.9–115.2k, DD −₹6.8k / −₹7.6k – flat. Same lesson as the
+40Δ condor: % of credit does not fit a structure whose credit is most of the width. Not adopted.
+
+IRON FLY TARGET / STOP AS % OF THE NET CREDIT – GRID (15-Dec-2026, user: "choose a better TP and SL based on credit received"; strategies/iron_fly/analysis/tp_sl_credit_study.py ->
+output/iron_fly/tp_sl_credit_study_mon_w700.xlsx; Monday, 700-pt, |10d| <= 2%; target 10–40% / none × stop 10–35% / none; 2021–26 37 tr, 2019–20 13). Credit avg 510 pts (439–562), max loss avg 190 pts
+= 38% of credit (25–60%); P&L at the 18-DTE exit avg 10% of credit; highest 15:16 mark median 16%, max 35% → targets above 30% hardly fire, stops above ~35% cannot. STOPS ALL HURT (no target;
+2021–26 net / DD | 2019–20 net): SL 10% ₹73,114 / −₹9,819 | −₹16,613; 15% ₹82,500 / −₹8,516 | −₹15,214; 20% ₹87,731 / −₹8,516 | −₹7,643; 25% ₹98,159 / −₹8,047 | −₹7,643; 30% ₹105,861 / −₹7,617 | ₹8,133; none
+₹106,651 / −₹6,827 | ₹14,531. SL 15% stopped 10 trades 2019–26: −₹73.2k vs −₹19.3k if held (6 recovered) – the 700-pt hedges already cap the loss. TARGETS (no stop; 2021–26 net / DD | 2021–23 | 2024–26 |
+2019–20 net / DD | estimated prices 2021–26 / 2019–20): 10% ₹76,150; 15% ₹100,960 / −₹6,827 | ₹26,489 | ₹74,472 | ₹22,004 / −₹17,077 | ₹100,220 / ₹24,227; 20% ₹115,239 / −₹6,827 | ₹35,765 | ₹79,474 |
+₹20,786 / −₹22,197 | ₹97,334 / ₹17,707; 25% ₹107,877 | 2019–20 ₹9,937; 30% ₹108,234 | ₹14,711; hold ₹106,651 / −₹6,827 | ₹31,565 | ₹75,086 | ₹14,531 / −₹22,197 | ₹97,679 / ₹11,039. Walk-forward: best on
+2021–23 = TP 20% → 2024–26 +₹4.4k, 2019–20 +₹6.3k over hold; best on 2019–20 = TP 15% → 2021–26 −₹5.7k. CHOSEN: TARGET 20% OF THE NET CREDIT (≈ 102 pts ≈ ₹6.6k at lot 65), NO STOP (max loss ≈ 190 pts
+≈ ₹12.3k at lot 65, up to ₹17.0k – the role the condor's 100% stop plays): 2021–26 37 / ₹115,239 / −₹6,827 / daily −₹11,185 / win 81% / PF 7.49 / 14 targets / 1 losing year (2022 −₹1.1k) / 0.5-pt slip ₹106,879;
+2019–20 13 / ₹20,786 / −₹22,197 (worst 2002, Feb-2020 COVID, −₹17,077 vs −₹13,121 with the 15%-of-capital stop). Beats 15% of capital (₹108,024 / −₹7,617 | ₹18,048 / −₹26,725) on all four and needs
+no margin estimate. Gain over holding is small and rests on 3 trades that touched +20% then lost (2009 +₹9.7k, 67 +₹8.8k, 7 +₹6.4k vs 8 trimmed winners −₹13.9k) – inside the price noise (real vs
+estimated ≈ ₹18k). Thin-month combination ₹124,506 / −₹6,827 (fly ₹60,505 vs 300-pt IC ₹26,667, 13 of 19); whole rulebook ₹187,501 / −₹6,827. Not adopted – user's decision.
+
+IRON FLY TP 15% vs 20% OF THE CREDIT, EVERY CYCLE 2021–26 (15-Dec-2026, user request; strategies/iron_fly/analysis/full_period_tp15_tp20.py -> output/iron_fly/IF_full_period_2021_2026_tp15_tp20.xlsx
+(trade by trade with the rulebook's trade per month); Monday, 700-pt, no stop; 69 cycles by entry year (Dec-2022 entry no data); n / net / closed DD / daily DD / win / targets / PF / losing years /
+0.5-pt slip). EVERY MONTH: TP15 69 / ₹54,612 / −₹16,246 / −₹17,806 / 64% / 29 / 1.50 / 3 / ₹39,352; TP20 ₹70,762 / −₹16,246 / −₹17,806 / 64% / 17 / 1.65 / 1 / ₹55,502; hold ₹64,093 / −₹16,246 / −₹22,092 /
+61% / 1.57 / 2; worst −₹12,455 (Nov-2026 expiry). |10d| <= 2% (37): TP15 ₹100,960 / −₹6,827 / −₹11,185 / 81% / 21 / 6.69 / 1 / ₹92,600; TP20 ₹115,239 / −₹6,827 / −₹11,185 / 81% / 14 / 7.49 / 1 / ₹106,879;
+hold ₹106,651 / 76% / 5.90. By entry year with the filter (TP15 / TP20 / hold): 2021 ₹15.2k / ₹18.3k / ₹11.9k; 2022 −₹1.1k all; 2023 ₹12.4k / ₹18.5k / ₹20.8k; 2024 ₹12.1k / ₹14.2k / ₹14.6k; 2025 ₹40.9k /
+₹40.8k / ₹44.8k; 2026 ₹21.5k / ₹24.5k / ₹15.7k. TP20 beats TP15 in 14 of 37 months, TP15 in 2 (Aug-2025 +₹5.5k, Jul-2026), 21 equal – 15% trims too many winners. TP20 vs hold: 4 better (Sep-2026
++₹8.8k, Aug-2021 +₹6.4k), 6 worse (Aug-2023 −₹2.8k …), 27 equal; hold wins 2023–25. Filter-skipped months (32): TP20 −₹44,478 (Nov-2026 −₹12,455, Dec-2023 −₹11,507, Mar-2026 −₹9,702, Sep-2021 −₹8,436)
+→ the filter is essential. Rulebook with the fly in the 300-pt condor months: TP15 ₹183,135, TP20 ₹187,501, hold ₹184,983, all DD −₹6,827 (no fly ₹153,663 / −₹5,523). Keep TP 20%.
+
+IC vs IRON FLY BY CREDIT TIER – WHY 400-PT IC IN RICH MONTHS AND THE FLY IN THIN MONTHS (15-Dec-2026, user question; strategies/iron_fly/analysis/ic_vs_if_by_tier.py ->
+output/iron_fly/IC_vs_IF_by_credit_tier.xlsx; fly = Monday 700-pt, TP 20% of credit, no stop; 2021–26). RICH (400-pt credit >= 180 pts, 18 months): VIX 16.0, |NIFTY move| entry → exit 1.75%; IC400 ₹64,001 /
+15 W / worst = DD −₹1,558 vs fly ₹54,735 / 14 W / −₹3,257; avg max loss ₹11,541 vs ₹9,786 → net ÷ avg max loss 5.5× vs 5.6× (equal efficiency); IC break-even 3.66% away vs fly 2.58%; IC better in calm
+months too (< 1%: ₹30.5k vs ₹26.4k; 1–2%: ₹29.9k vs ₹24.9k). THIN (160–180 pts, 19 months): VIX 12.8, |move| 1.80% (same as rich); IC300 ₹26,667 / 14 W / −₹5,523 vs fly ₹60,505 / 16 W / −₹6,827; avg max loss
+₹9,256 vs ₹11,539 → 2.9× vs 5.2×; IC300 sold strikes only 2.32% away, credit 140 pts; fly break-even 2.35%, credit 499 pts; fly better < 1% (₹39.5k vs ₹25.7k), 1–2% (₹24.5k vs ₹14.8k), > 3% (−₹4.4k vs
+−₹13.5k – mostly Sep-2026, fly target before the fall); IC400 in thin months ₹35,354 – still far below the fly. The tier is a volatility tier: rich OTM premium → condor; cheap OTM premium → the ATM fly
+harvests more decay for a similar break-even. corr(400-pt credit ratio, fly − IC) −0.33. 2019–20 (2 + 2 months): rich IC ₹3,822 vs fly ₹1,970; thin IC ₹3,218 vs fly ₹10,725 (same direction, tiny).
+Split noticed on the same months – candidate for the shadow log only. Trade by trade in the 300-pt condor months (thin_months_trade_by_trade.py -> IF_vs_IC300_trade_by_trade_tp20_slnone_credit.xlsx):
+2021–26 IC 14 W / 5 L vs fly 16 W / 3 L; fly better in 13 of 19; both won 13, fly won / IC lost 3 (Dec-2021, Aug-2025, Sep-2026), IC won / fly lost 1 (Dec-2024, −₹117), both lost 2 (Nov-2022,
+Jul-2023 – the fly lost more: −₹5,481 / −₹6,827 vs −₹3,654 / −₹3,731); fly targets 9 vs IC 6; 2019–20 both won both (fly ₹10,725 vs ₹3,218).
+
+DOUBLE CALENDAR vs IRON FLY 2021–26 (15-Dec-2026, user request; strategies/iron_fly/analysis/dc_vs_if_2021_2026.py -> output/iron_fly/DC_vs_IF_2021_2026.xlsx; DC = rule C's DC 43 → 18,
+TP 50% / SL 100% of debit, VIX-centred strikes (every-month trades from dc_filter_study.py, match the rulebook in all 13 DC months); fly = Monday 700-pt, TP 20% of credit, no stop, 18 DTE;
+entry years 2021–26). A) THE 13 RULE C DC MONTHS (VIX 15.5–25.4, all |10d| > 2%): DC 13 W / 0 L ₹52,521 (worst +₹365) vs fly 7 W / 6 L −₹9,089 (worst −₹6,448, DD −₹14,768); DC better in 11
+(fly only Mar-2021, Sep-2022); fly lost in Jun-2021, Apr-2022, Aug-2022, Mar-2024, Jun-2024, May-2025 (NIFTY moved 3.0–7.7% after entry) while the DC still won → keep the DC there.
+B) EVERY MONTH BOTH PRICED (66): DC ₹38,692 / DD −₹24,877 vs fly ₹79,414 / −₹16,246, monthly P&L correlation −0.01. MAP (n / DC / fly): VIX >= 15 & |10d| > 2% 15 / ₹54,727 (14 W) / −₹17,677 → DC;
+VIX >= 15 & |10d| <= 2% 14 / ₹13,424 / ₹33,943 (rich condor months – the 400-pt IC is better still); VIX < 15 & |10d| <= 2% 23 / ₹3,159 / ₹81,296 → fly (thin condor months); VIX < 15 & |10d| > 2% 14 /
+−₹32,617 / −₹18,148 → no trade. Own filters: DC VIX >= 15 29 / ₹68,151 / −₹5,490; fly |10d| <= 2% 37 / ₹115,239 / −₹6,827. Confirms the rulebook's split: DC in high-VIX skipped months, condor or fly in calm months.
+
+IRON FLY TIME EXIT 18 vs 11 vs 4 DTE (15-Dec-2026, user request; 1,125 Breeze calls (candles to 4 DTE, 0 errors); strategies/iron_fly/analysis/exit_dte_study.py ->
+output/iron_fly/exit_dte_study_mon_w700.xlsx; Monday 700-pt; 11 DTE = the Friday 11 days before a Tuesday expiry (13 for Thursday expiries), 4 DTE = the Friday before (6); the same
+92 cycles priced at every exit day; |10d| <= 2%, n / net / closed DD / daily DD / worst / PF). 2021–26 (37): TP 20% of credit, no stop: 18 ₹1,15,239 / −₹6,827 / −₹11,185 / −₹6,827 / 7.49;
+11 ₹1,22,790 / −₹14,951 / −₹18,864 / −₹10,057 / 3.45; 4 ₹1,15,255 / −₹13,169 / −₹18,255 / −₹13,169 / 2.71. Hold: 18 ₹1,06,651 / −₹6,827; 11 ₹1,11,669 / −₹16,348; 4 ₹1,17,010 / −₹18,056 / daily
+−₹28,431. 2019–20 (13): TP 20% 18 ₹20,786 / −₹22,197; 11 −₹3,173 / −₹33,562; 4 −₹12,706 / −₹41,062; hold 18 ₹14,531; 11 ₹8,219; 4 ₹14,021 / −₹33,304. Every month 2021–26 TP 20%: 18 ₹70,762 /
+−₹16,246; 11 ₹43,850 / −₹44,936; 4 ₹98,093 / −₹37,901 (2019–20 −₹13,356 / −₹54,913 / −₹93,654). Holding 18 → 11 DTE (filter months 2019–26, 50 tr): 26 better / 24 worse, net −₹1,294; 18 → 4:
+27 / 23, +₹9,848 – a coin flip with bigger swings (worst: Feb-2019 entry −₹16.6k / −₹18.6k, Sep-2019 −₹13.4k, Dec-2025 entry −₹19.1k at 4 DTE). Best-looking 11 DTE TP 20% + SL 25% of credit
+₹1,31,838 / −₹9,813 in 2021–26 but 2019–20 −₹3,773 / −₹37,555 – fitted. Rulebook with the fly in the 300-pt months: 18 ₹1,87,501 / −₹6,827; 11 ₹1,75,991 / −₹10,057; 4 ₹1,58,802 / −₹13,169.
+VERDICT: keep 18 DTE – later exits add targets but the losers run deeper (worst trade ×1.5–2, drawdown ×2) and 2019–20 turns negative; same as the condor (the profit is made before
+18 DTE). Not adopted; do not re-test.
+
+RULEBOOK NOW vs FLY IN PLACE OF THE 300-PT CONDOR (15-Dec-2026, user request; strategies/iron_fly/analysis/rulebook_with_fly_summary.py ->
+output/iron_fly/rulebook_current_vs_fly_2019_2026.xlsx; fly = Monday 700-pt, TP 20% of credit, no stop, 18 DTE, swapped into all 21 300-pt months (19 in 2021–26); periods
+by entry year, closed-trade DD in exit order; n / net / max DD / worst / win % / PF / 0.5-pt slippage / % a year on ₹1.5L). 2021–26: now 59 / ₹1,53,663 / −₹5,523 /
+−₹5,523 (Sep-2026 IC300) / 81% / 7.38 / ₹1,41,443 / 18.1%; with fly 59 / ₹1,87,501 / −₹6,827 / −₹6,827 (Jul-2023 fly) / 85% / 10.02 / ₹1,75,281 / 22.1%. 2019–26: now 74 /
+₹1,90,685 / −₹5,523 / 84% / 8.32 / ₹1,74,715 / 16.6%; with fly 74 / ₹2,32,029 / −₹6,827 / 86% / 11.19 / ₹2,16,059 / 20.3%. 2019–20 ₹37,022 → ₹44,529 (DD −₹1,986 both; 2 flies).
+Swapped months: condor ₹29,885 (16 W / 5 L) → fly ₹71,229 (18 / 3), fly better in 15 of 21; by entry year the fly version is ahead every year except 2022 (−₹2.9k). Risk:
+fly max loss avg ₹11.5k (max ₹15.4k) in 2021–26 vs the 300-pt condor's ₹9.3k (₹12.5k); at lot 65 ≈ ₹13.6k vs ₹10.4k; 2019–20 flies ₹21–23k at lot 75 (700 pts was wide for
+the credit at NIFTY 11–12k). Fly worst open marks −₹8.7k (Feb-2020 expiry, ended +₹7.3k), −₹8.3k (Apr-2025, +₹3.7k), −₹7.9k (Jul-2023, −₹6.8k). Split found on the same 2021–26
+months – the fly stays a shadow log until the 6–12-month review.
 
 CALENDAR + WING 15Δ SOLD, 300-PT WING (8-Dec-2026, user request; CW_DELTA=0.15 CW_WING=300, delta band 0.09–0.21, round-100 strikes, 43 → 18 DTE, 2 sold lots per side; 61 of 81 cycles priced
 (20 without a usable 15Δ round strike); output/calendar_wing/CW_backtest_w300_d15.xlsx; n / net / max DD / worst / losing years). Debit avg 102 pts, model max profit 51 pts, model worst case −456 pts.

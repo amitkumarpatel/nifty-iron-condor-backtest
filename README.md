@@ -91,6 +91,13 @@ journal columns `vix_entry`, `nifty_entry`, `margin_rs`, `back_expiry`, `exit_bi
 change printed by `filter` – a note, not a rule; last column); account drawdown review line ₹15,000 per lot
 (`FWD_DD_REVIEW_RS`); NIFTY level check vs 22,500 at ±20% (`FWD_LEVEL_*`). Section 7 has the tests behind it.
 
+**Iron fly shadow log – added 15-Dec-2026 (user's decision; logged, not traded).** In a month the rule trades the **300-point condor**, also price and
+log an iron fly: sell the call and put at the round-100 strike nearest NIFTY at 11:16, buy both wings 700 points out; target 20% of its own credit,
+no stop (the wings cap the loss at ≈ 700 − credit ≈ 190 points), same 15:16 check, 18-DTE exit and 1 lot; backtest fallback strikes. Config
+`FWD_IF_*`; `strikes` prints the fly and its shadow row (`structure` IF), `check` handles it. Backtest in those 19 months 2021–26: fly ₹60,505
+(16 W / 3 L) vs the 300-point condor ₹26,667 (14 W / 5 L); 2019–20 ₹10,725 vs ₹3,218 (2 months). The split was found on the same months – compare
+at the 6–12-month review. Details: `strategies/iron_fly/README.md`.
+
 This is the version being paper traded from the October-2026 cycle. It adds a credit test and wider hedges
 to the rules of §1. Everything not listed here (Monday 11:16 entry, ~30-delta sold strikes, next-month expiry,
 one check a day at 15:16, stop at 100% of credit, time exit at expiry − 18 days, 1 lot, fallback strikes) is
@@ -254,6 +261,7 @@ Sep-2026. Details and tables for each point are in §7.
 | VIX filters, 5/20-day moves, 50/200-day averages, range, credit size | No reliable signal |
 | Election / Budget / US-election filters | Elections: judgement call only. Budget months were all winners – never skip them |
 | Shift strikes with the trend, close only the tested side, lock in profit | All worse or no drawdown benefit |
+| Monthly iron fly (ATM sold, 1,000 / 700-pt hedges), every month, 2% target and stop | **No.** −₹10.2k / −₹14.4k (2021–26): 2% is daily noise. Wide or no target/stop, Monday: ₹126k / DD −₹30k (1,000 pts), ₹64k / −₹16k (700 pts), both lose in 2019–20. Monday beats Friday 15:16. With the ±2% 10-day filter the 700-pt Monday fly made ₹108k / DD −₹7.6k vs the condor rule's ₹90.7k / −₹5.5k in the same 37 months (2019–20 DD −₹26.7k); VIX level adds nothing; best exit = target 20% of the net credit, no stop (₹115k / −₹6.8k; every credit stop hurt); time exit at 11 or 4 DTE worse (drawdown ×2, 2019–20 negative) – keep 18 – see `strategies/iron_fly/README.md` |
 | Entry day | Monday 11:16 best. Wednesday much worse. Previous-Friday 15:16 roll ≈ Monday only with the filter on live NIFTY, and it does not work with the gap-up exit |
 | Collateral overlay (Liquidcase + index fund) and benchmarks (18-Nov-2026) | Rulebook ≈ 11%/yr vs bond 8.06%; plan with pledged collateral 17.3%/yr but DD −6.9% (index fund); liquid-only −3.75%. Trend-timed Nifty (200-DMA) lost to buy-and-hold. See §7 |
 | Double calendar instead of the condor in the condor months (11-Dec-2026; all 37 months 2021–26) | **No – the DC's drawdown is far higher there.** IC ₹90.7k / closed DD −₹5.5k / daily-marked −₹8.0k / worst −₹5.5k vs DC ₹16.6k / −₹22.4k / −₹25.5k / worst −₹12.0k (15 losers vs 8; Sep-2026 DC −₹9.4k vs IC −₹5.5k). The DC's clean record in rule C (19 of 19 won) comes from the months it is used in (condor skipped, VIX ≥ 15); in calm months it loses on falls and on IV drops. Far-month entry prices are often hours old (18 of 37 DC entries) – re-priced at real trades DC ₹30.1k / −₹16.9k, same verdict. `strategies/double_calendar/analysis/ic_vs_dc_in_ic_months.py` |
