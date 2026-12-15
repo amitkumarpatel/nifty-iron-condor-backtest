@@ -23,6 +23,11 @@ fall > 2% after entry cost 70–86% of it in the backtest); other VIX < 15 month
 otherwise only the double calendar's fallback. Rulebook with the call calendar 2019–26: ₹1,90,685, drawdown −₹5,523. Backtest 2019–26 (1 lot, after costs; small sample, thresholds fitted – not a
 forecast): ₹1,77,265, max drawdown −₹5,523 (2021–26 ₹1,43,188; 2019–20 ₹34,077) against ₹1,15,668 / −₹7,675 for the earlier IC + put spread.
 Only 19 double-calendar trades decide it and live far-month fills are untested – paper-trade it first.
+Iron fly shadow log (15-Dec-2026, user's decision): in a month the rule trades the **300-point condor** (thin credit), also price and log an
+iron fly – sell the call and put at the round-100 strike nearest NIFTY, buy both wings 700 points out; target 20% of its own credit, **no stop**
+(the wings cap the loss at about 700 − credit ≈ 190 points), same 15:16 check and 18-DTE time exit. It is **not traded**. Backtest in those
+19 months 2021–26: fly ₹60,505 (16 won / 3 lost) vs the 300-point condor ₹26,667 (14 / 5); chosen on the same months, so it is compared at the
+6–12-month review before anything changes.
 Batman (ratio spreads) was tested on 13-Nov-2026 and NOT adopted – the condor makes more for the same or less drawdown.
 Covered call on NIFTYBEES (16Δ call at 43 DTE, skip after a 10-day rise > 2%, TP 50%) was tested on 19-Nov-2026 and NOT adopted – ₹1,20,820 over
 2019–26 but only ≈ 1% a year on the ≈ ₹15–17L of BEES one lot needs. Do not propose it unless the user asks.
@@ -70,6 +75,8 @@ LEVEL CHECK (NIFTY's distance from 22,500; at ±20% tell the user to re-check wi
   passes it falls back to the 20-delta/200 put spread. Journal: `structure` DC, `back_expiry`.
 - A call-calendar month (VIX < 15 after a 10-day rise > +2%) needs the same `--back-chain` / `--back-expiry`; the script prices the call side
   only (journal `structure` CC, put legs empty). No fair price → no trade. Always also note the 200-pt put spread it prints as the shadow line.
+- A 300-point condor month: the script also prices the **iron fly shadow** and prints a second line, the SHADOW JOURNAL LINE (trade_id
+  ending in `S`, `structure` IF, `rule_decision` SHADOW). Save it as its own row. It is never the trade.
 - Show the user the decision, the legs, the credit, the target, the stop and the time-exit date.
 - Pass on every WARNING and CLOSE CALL line. A credit that does not rise with the width, or a far strike priced above a nearer
   one, means a stale price: check it in the broker.
@@ -80,8 +87,9 @@ LEVEL CHECK (NIFTY's distance from 22,500; at ±20% tell the user to re-check wi
 **4. Daily check at 15:16** – the user pastes the journal line and the four current leg prices (from Kite quotes or typed in;
 0 for the call legs of a put spread):
 `check --row "<journal line>" --now "sce,bce,spe,bpe" [--open O --prev-close P] [--closed "x,y,..."]`
-(double calendar: sce/spe = the sold front-month legs, bce/bpe = the bought back-month legs; call calendar: "sce,bce,0,0"; `--closed` = the rupee results of the closed paper
-trades so far, for the account line)
+(double calendar: sce/spe = the sold front-month legs, bce/bpe = the bought back-month legs; call calendar: "sce,bce,0,0"; iron fly shadow row:
+the four prices as usual – the script sees `structure` IF and uses its 20% target with no stop; `--closed` = the rupee results of the closed paper
+trades so far, for the account line; shadow rows get no account line)
 - Report the P&L (points, % of credit, ₹) and the ACTION: HOLD, STOPLOSS, TARGET or TIME.
 - One check a day at 15:16; stop first, then target, then time exit.
 - A gap-up of 1% or more is logged only (the exit rule is off).
@@ -97,6 +105,7 @@ leg and per fill (the backtest assumes 0.5 pt) and the result as % of margin.
 
 ## Rules to keep
 
+- The iron fly is a shadow line only: log it, check it daily, never present it as this month's trade.
 - No adjustments, re-entry, extra lots or extra filters. Do not trade the double calendar in a 5-day-filter month or when VIX < 15; the call calendar only when VIX < 15 after a 10-day rise > +2%. If the user deviates, say so and note it as a deviation in the journal
   line's `notes`.
 - One month proves nothing; the backtest is not a forecast.

@@ -56,6 +56,24 @@ Adopted on 10-Oct-2026, finalised on 11-Oct-2026 (one ±2% limit for all widths)
   (`FWD_DD_REVIEW_RS`, 10% of ₹1.5L – the user may change it); `strikes` prints NIFTY's distance from **22,500** and warns at ±20%
   (`FWD_LEVEL_*`) – then re-check widths and credit lines. `check` prints the account line every day.
 
+### Iron fly shadow log – 300-point condor months (added 15-Dec-2026, user's decision)
+
+In a month the rule trades the **300-point condor** (step 2: thin credit, 160–180 points), also price and log an **iron fly**. It is a shadow
+line: **never traded**, never part of the account.
+
+| Rule | Value |
+|---|---|
+| Legs | sell the call and the put at the **round-100 strike nearest NIFTY** at 11:16; buy the call **700 points** higher and the put 700 points lower |
+| Fallback | as in the backtest: the next round centre (nearest to NIFTY first), then a wing 100 further / 100 nearer / 50 further / 50 nearer; a wing needs a bid, an ask and a price below its sold leg |
+| Target / stop | **+20% of its own net credit; no stop** – the wings cap the loss at about 700 − credit ≈ 190 points (≈ ₹12k at lot 65, up to ≈ ₹17k) |
+| Check, exit, size | same as the condor: 15:16 check incl. the entry day, time exit at expiry − 18 days, 1 lot |
+| Config | `FWD_IF_SHADOW_WIDTHS` = [300], `FWD_IF_WING`, `FWD_IF_STEP`, `FWD_IF_TP_FRACTION`, `FWD_IF_SL_FRACTION` (None), `FWD_IF_CENTRE_SHIFTS`, `FWD_IF_WING_SHIFTS` |
+
+Why: in the 19 months 2021–26 the rule traded at 300 points, the fly made ₹60,505 (16 won / 3 lost, worst −₹6,827) against the 300-point condor's
+₹26,667 (14 / 5, worst −₹5,523); 2019–20 two months ₹10,725 vs ₹3,218. In the rich-credit months the 400-point condor stays better, and in the
+double-calendar months the fly lost (strategies/iron_fly/README.md). The split was noticed on the same months – compare the logged fly with the
+condor at the 6–12-month review before changing anything.
+
 The sections below describe the 27-Oct-2026 put-spread rule; under rule C the put spread is only the fallback (step 4) or a shadow line (steps 5–6).
 
 ### Combined rulebook at a glance (condor + put spread, 27-Oct-2026; figures corrected 29-Oct-2026) – superseded for steps 3–4 by rule C above
@@ -460,6 +478,10 @@ Then:
 - A call calendar row: `structure` = CC, `sell_ce` = `buy_ce` = the call strike, `sell_pe` / `buy_pe` and their prices empty, `expiry` = the sold (front) expiry, `back_expiry` = the bought expiry, `paper_px_sell_ce` / `paper_px_buy_ce` = the two prices, `move_5d_pct` filled. Daily `check`: `--sce` front price, `--bce` back price, no put prices.
 - A put credit spread row (rule C fallback, or a shadow row in a VIX < 15 month – including every call-calendar month – with `rule_decision` = SHADOW): leave `sell_ce` / `buy_ce` and their prices empty, fill `sell_pe` / `buy_pe`, `structure` = PCS, `hedge_width` = 200, `move_5d_pct`, `pcs_credit_200_pts` and `pcs_credit_300_pts`. For a condor row, `structure` = IC.
 - If the earlier rule would have acted differently (traded when this rule skips, or a 300-point condor when this rule takes the 400-point condor), add the shadow row for its 300-point condor.
+- A 300-point condor month: `strikes` also prints the **IRON FLY – SHADOW LOG** block (four legs with bid/ask, credit, target, maximum loss). Add a
+  shadow row: `trade_id` = the cycle id + `S`, `rule_decision` = SHADOW, `structure` = IF, `hedge_width` = 700, `sell_ce` = `sell_pe` = the centre
+  strike, `buy_ce` / `buy_pe` = the wings, `paper_px_*` and `bidask_*` from that block, plus the cycle's filter / VIX columns. (No other shadow row
+  is needed in such a month: the earlier rule also trades the 300-point condor.)
 
 Paper fills are optimistic. Always record real bid and ask (`bidask_*` as "bid/ask") at entry and `exit_bidask_*` at exit next to the fills, so `fills` and `account` can measure the real slippage against the backtest's 0.5 pt per leg (improvement 1).
 
@@ -473,7 +495,7 @@ python .claude/skills/nifty-ic-forward-test/scripts/ic_tools.py check --trade-id
   --open <NIFTY open today> --prev-close <previous close> --log
 ```
 
-Prices are the 15:16 prices of the four legs. For a double calendar pass `--sce` / `--spe` = the sold (front-month) legs and `--bce` / `--bpe` = the bought (back-month) legs: the script sees `structure` = DC and uses P&L = value now − debit, target +50% and stop −100% of the debit. For a put credit spread leave out `--sce` / `--bce`: the script sees the empty call legs in the journal row and uses the spread's own 50% target and 100% stop. The script reads the hedge width from the journal row and uses the matching profit target (60% for a condor 400 points wide or more). It prints credit, P&L, the target and stop levels and one action:
+Prices are the 15:16 prices of the four legs. For a double calendar pass `--sce` / `--spe` = the sold (front-month) legs and `--bce` / `--bpe` = the bought (back-month) legs: the script sees `structure` = DC and uses P&L = value now − debit, target +50% and stop −100% of the debit. For a put credit spread leave out `--sce` / `--bce`: the script sees the empty call legs in the journal row and uses the spread's own 50% target and 100% stop. For the iron fly shadow row pass its four prices as usual: the script sees `structure` = IF and uses the 20% target with no stop (and prints no account line, as for every shadow row). The script reads the hedge width from the journal row and uses the matching profit target (60% for a condor 400 points wide or more). It prints credit, P&L, the target and stop levels and one action:
 
 | Action | Meaning |
 | --- | --- |

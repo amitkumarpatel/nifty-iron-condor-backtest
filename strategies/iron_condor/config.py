@@ -77,6 +77,21 @@ FWD_CC_MIN_RISE_PCT     = 2.0
 FWD_CC_MIN_5D_PCT       = None
 FWD_CC_TP_FRACTION      = 0.50
 FWD_CC_SL_FRACTION      = 1.00
+# ---- IRON FLY SHADOW LOG (15-Dec-2026, user's decision; logged, NOT traded): in a month the rule trades a condor whose width is in
+#   FWD_IF_SHADOW_WIDTHS (the 300-pt, thin-credit months: 400-pt credit 160-180 pts), also price and log an iron fly: sell the call and put
+#   at the round-FWD_IF_STEP strike nearest NIFTY at entry, buy both wings FWD_IF_WING points out; target FWD_IF_TP_FRACTION of its own
+#   net credit, NO stop (FWD_IF_SL_FRACTION None - the wings cap the loss at ~ wing - credit, ~190 pts), same 15:16 check and 18-DTE exit.
+#   Fallback as in the backtest (strategies/iron_fly): next round centre (FWD_IF_CENTRE_SHIFTS, nearest to NIFTY first), then a wing
+#   FWD_IF_WING_SHIFTS nearer / further. Backtest 2021-26, the 19 300-pt months: fly Rs 60,505 (16 W / 3 L, worst -6,827) vs the 300-pt
+#   condor Rs 26,667 (14 W / 5 L, worst -5,523); 2019-20 2 months Rs 10,725 vs Rs 3,218. Split chosen on the same months - compare at
+#   the 6-12-month review (strategies/iron_fly/README.md).
+FWD_IF_SHADOW_WIDTHS    = [300]
+FWD_IF_WING             = 700
+FWD_IF_STEP             = 100
+FWD_IF_TP_FRACTION      = 0.20
+FWD_IF_SL_FRACTION      = None
+FWD_IF_CENTRE_SHIFTS    = [0, 100, -100]
+FWD_IF_WING_SHIFTS      = [0, 100, -100, 50, -50]
 # ---- forward-test monitoring (28-Nov-2026, user request: improvements 1, 6, 7) - warnings and logging only ----
 # NIFTY level check (improvement 7): widths and credit lines were judged near FWD_LEVEL_REF_NIFTY (README section 7, % widths entry);
 # `strikes` warns when NIFTY is FWD_LEVEL_REVIEW_PCT or more away -> re-check widths / credit lines.

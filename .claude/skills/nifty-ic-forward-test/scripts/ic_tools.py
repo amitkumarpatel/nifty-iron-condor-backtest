@@ -10,7 +10,8 @@ Run from the repo root (the folder that contains strategies/ and shared/):
     python .../ic_tools.py strikes --expiry YYYY-MM-DD [--delta 0.30] [--save FILE]
     python .../ic_tools.py check --trade-id N [--sce P --bce P] --spe P --bpe P
                                  [--date D] [--open X --prev-close Y] [--log]
-                                 (put credit spread: journal row with sell_ce/buy_ce empty; leave out --sce/--bce)
+                                 (put credit spread: journal row with sell_ce/buy_ce empty; leave out --sce/--bce;
+                                  iron fly shadow row: structure IF, the same four prices - target 20% of credit, no stop)
     python .../ic_tools.py fills --trade-id N        (slippage of the paper fills vs the bid/ask mid, return on margin)
     python .../ic_tools.py account                    (closed trades, drawdown vs the review line, average slippage, margins)
     python .../ic_tools.py export-ref --trade-id N
@@ -40,7 +41,9 @@ REQUIRED = ["SKIP_IF_10D_MOVE_PCT", "TREND_LOOKBACK_DAYS", "HEDGE_WIDTH", "TP_FR
 OPTIONAL = ["GAP_UP_EXIT_PCT", "MUHURAT_DAYS", "EXTRA_HOLIDAYS", "NSE_HOLIDAYS"]
 MONITOR = ["FWD_DC_MIN_VIX", "FWD_DC_DELTA", "FWD_DC_DELTA_BAND", "FWD_DC_TP_FRACTION", "FWD_DC_SL_FRACTION",
            "FWD_DC_MAX_SPREAD_PCT", "FWD_LEVEL_REF_NIFTY", "FWD_LEVEL_REVIEW_PCT", "FWD_CAPITAL_PER_LOT", "FWD_DD_REVIEW_RS",
-           "FWD_BACKTEST_SLIP_PTS", "FWD_CC_MIN_RISE_PCT", "FWD_CC_MIN_5D_PCT", "FWD_CC_TP_FRACTION", "FWD_CC_SL_FRACTION"]
+           "FWD_BACKTEST_SLIP_PTS", "FWD_CC_MIN_RISE_PCT", "FWD_CC_MIN_5D_PCT", "FWD_CC_TP_FRACTION", "FWD_CC_SL_FRACTION",
+           "FWD_IF_SHADOW_WIDTHS", "FWD_IF_WING", "FWD_IF_STEP", "FWD_IF_TP_FRACTION", "FWD_IF_SL_FRACTION",
+           "FWD_IF_CENTRE_SHIFTS", "FWD_IF_WING_SHIFTS"]
 FWD = ["FWD_SIGNAL_WIDTH", "FWD_WIDE_WIDTHS", "FWD_WIDE_MOVE_PCT", "FWD_WIDE_MIN_CREDIT_PCT", "FWD_NARROW_MOVE_PCT",
        "FWD_MIN_CREDIT_PCT", "FWD_WIDE_TP_FRACTION", "FWD_PCS_DELTA", "FWD_PCS_WIDTHS", "FWD_PCS_ALT_WIDTHS",
        "FWD_PCS_RISE_PCT", "FWD_PCS_MIN_5D_PCT", "FWD_PCS_TP_FRACTION"]
@@ -312,7 +315,53 @@ def fwd_text(cfg):
         f"guards: pause and review if the account drawdown reaches Rs {mon(cfg, 'FWD_DD_REVIEW_RS', 15000):,} per lot; re-check widths "
         f"when NIFTY is {mon(cfg, 'FWD_LEVEL_REVIEW_PCT', 20.0):g}% from {mon(cfg, 'FWD_LEVEL_REF_NIFTY', 22500):,}",
         f"shadow-log every month: the earlier rule ({n}-pt condor if |10-day move| <= {cfg.SKIP_IF_10D_MOVE_PCT}%)",
-    ]
+    ] + ([fly_text(cfg)] if if_widths(cfg) else [])
+
+
+def if_widths(cfg):
+    """Condor widths whose months get the iron-fly shadow row (FWD_IF_SHADOW_WIDTHS; empty = off)."""
+    return [int(w) for w in (mon(cfg, "FWD_IF_SHADOW_WIDTHS", []) or [])]
+
+
+def fly_text(cfg):
+    slf = mon(cfg, "FWD_IF_SL_FRACTION", None)
+    return (f"shadow-log in {'/'.join(map(str, if_widths(cfg)))}-pt condor months (15-Dec-2026, NOT traded): iron fly - sell the call and put "
+            f"at the round-{mon(cfg, 'FWD_IF_STEP', 100)} strike nearest NIFTY, buy both wings {mon(cfg, 'FWD_IF_WING', 700)} pts out; "
+            f"target {mon(cfg, 'FWD_IF_TP_FRACTION', 0.2):.0%} of its credit, "
+            + (f"stop {float(slf):.0%}" if slf is not None else "no stop (the wings cap the loss)")
+            + ", same 15:16 check and time exit")
+
+
+def fly_legs(cfg, chain, spot):
+    """Iron fly for the shadow log (FWD_IF_*): sold call + put at the round strike nearest NIFTY, wings FWD_IF_WING points out.
+    Same fallback as the backtest (strategies/iron_fly/engine.pick): the next round centre, nearest to NIFTY first, then a wing
+    FWD_IF_WING_SHIFTS nearer / further. A wing needs a bid, an ask and a price below its sold leg.
+    Returns ([(journal leg name, quote)] in sell_ce, buy_ce, sell_pe, buy_pe order, notes) or (None, notes)."""
+    step, wing = int(mon(cfg, "FWD_IF_STEP", 100)), int(mon(cfg, "FWD_IF_WING", 700))
+    base, notes = int(round(spot / step) * step), []
+    for s in sorted(mon(cfg, "FWD_IF_CENTRE_SHIFTS", [0, 100, -100]), key=lambda s: abs(base + s - spot)):
+        k = base + s
+        sold = {o: chain.get((k, o)) for o in ("CE", "PE")}
+        if not all(q and q["px"] for q in sold.values()):
+            notes.append(f"centre {k}: a sold leg has no price")
+            continue
+        legs = {"sell_ce": sold["CE"], "sell_pe": sold["PE"]}
+        for opt, sgn, name in (("CE", 1, "buy_ce"), ("PE", -1, "buy_pe")):
+            for w in mon(cfg, "FWD_IF_WING_SHIFTS", [0, 100, -100, 50, -50]):
+                q = chain.get((k + sgn * (wing + w), opt))
+                if q and q["px"] and q["bid"] > 0 and q["ask"] > 0 and q["px"] < sold[opt]["px"]:
+                    legs[name] = q
+                    if w:
+                        notes.append(f"{opt} wing {wing} pts out has no usable price -> {wing + w} pts ({q['strike']})")
+                    break
+            else:
+                notes.append(f"centre {k}: no usable {opt} wing near {wing} pts")
+                break
+        if len(legs) == 4:
+            if s:
+                notes.append(f"centre moved {s:+d} pts to {k}: the nearest round strike had no price")
+            return [(n, legs[n]) for n in ("sell_ce", "buy_ce", "sell_pe", "buy_pe")], notes
+    return None, notes
 
 
 def fwd_band(cfg, move):
@@ -322,7 +371,8 @@ def fwd_band(cfg, move):
     rich, floor = cfg.FWD_WIDE_MIN_CREDIT_PCT * w / 100, cfg.FWD_MIN_CREDIT_PCT * w / 100
     if m <= cfg.FWD_NARROW_MOVE_PCT:
         return (f"TRADE - width decided at entry by the {w}-pt condor credit: >= {rich:.0f} pts -> {wide_label(cfg)}, "
-                f"{floor:.0f}-{rich:.0f} pts -> {int(cfg.HEDGE_WIDTH)}-pt, below {floor:.0f} pts -> skip")
+                f"{floor:.0f}-{rich:.0f} pts -> {int(cfg.HEDGE_WIDTH)}-pt"
+                + (" (+ iron fly shadow log)" if int(cfg.HEDGE_WIDTH) in if_widths(cfg) else "") + f", below {floor:.0f} pts -> skip")
     if m <= cfg.FWD_WIDE_MOVE_PCT:
         return f"TRADE ONLY IF RICH - {wide_label(cfg)} if the {w}-pt condor credit is >= {rich:.0f} pts at entry, else skip"
     return f"SKIP - 10-day move beyond +/-{cfg.FWD_WIDE_MOVE_PCT}%"
@@ -830,6 +880,37 @@ def cmd_strikes(cfg, a):
         role = " - CHOSEN" if widths and w in widths else (" (shadow log / earlier rule)" if w == narrow else " (not chosen)")
         role += " - also the credit test" if w == signal else ""
         saved += [(w, r) for r in report(w, legs_x, notes_x, tp_fraction(cfg, w), f"{w}-pt condor{role}")]
+    fw = if_widths(cfg)
+    if fw and (widths is None or set(widths) & set(fw)):     # iron fly shadow log in the 300-pt condor months (15-Dec-2026)
+        rows_f, notes_f = fly_legs(cfg, chain, spot)
+        wing = int(mon(cfg, "FWD_IF_WING", 700))
+        title = (f"IRON FLY - SHADOW LOG, NOT TRADED (wings {wing} pts)" if widths else
+                 f"iron fly (wings {wing} pts) - shadow-log it only if the decision is the {'/'.join(map(str, fw))}-pt condor")
+        if rows_f is None:
+            print(f"\n{title}: cannot be priced - {'; '.join(notes_f)}")
+        else:
+            print(f"\n{title}:")
+            print("  leg      strike    delta      bid      ask    price   note")
+            for name, q in rows_f:
+                dl = f"{q['delta']:6.3f}" if q["delta"] else "     -"
+                print(f"  {name:8} {q['strike']:6d}   {dl} {q['bid']:8.2f} {q['ask']:8.2f} {q['px']:8.2f}   {q['flag']}")
+            for n in notes_f:
+                print(f"NOTE: {n}")
+            q = dict(rows_f)
+            cr = q["sell_ce"]["px"] + q["sell_pe"]["px"] - q["buy_ce"]["px"] - q["buy_pe"]["px"]
+            worst = q["sell_ce"]["bid"] + q["sell_pe"]["bid"] - q["buy_ce"]["ask"] - q["buy_pe"]["ask"]
+            wmax = max(q["buy_ce"]["strike"] - q["sell_ce"]["strike"], q["sell_pe"]["strike"] - q["buy_pe"]["strike"])
+            tpf, qty = float(mon(cfg, "FWD_IF_TP_FRACTION", 0.2)), lot_size(exp)
+            slf = mon(cfg, "FWD_IF_SL_FRACTION", None)
+            print(f"credit {cr:.2f} pts; selling at bid and buying at ask {worst:.2f} pts (slippage {cr - worst:.2f} pts)")
+            print(f"target +{tpf * cr:.2f} pts ({tpf:.0%} of credit), "
+                  + (f"stop -{float(slf) * cr:.2f} pts" if slf is not None else "no stop")
+                  + f", max loss at expiry {wmax - cr:.2f} pts; lot size {qty} -> credit Rs {cr * qty:,.0f}, target Rs {tpf * cr * qty:,.0f}, "
+                  f"max loss Rs {(wmax - cr) * qty:,.0f}")
+            if widths:
+                print("journal: a shadow row - trade_id = the cycle id + 'S', rule_decision SHADOW, structure IF, hedge_width "
+                      f"{wing}, the four strikes and 11:16 prices above; run the daily check for it too (target {tpf:.0%}, no stop)")
+            saved += [(f"IF{wing}", r) for r in rows_f]
     print("\nThese are the strikes the rules point to, not an instruction to trade. NSE's website chain can lag "
           "a few minutes; confirm live prices in the broker terminal before paper-filling.")
     if a.save:
@@ -861,6 +942,7 @@ def cmd_check(cfg, a):
     pcs = not str(t.get("sell_ce", "")).strip()      # put credit spread: no call legs in the journal row
     dc = is_dc(t) or is_cc(t)                        # calendars: buy_* = the same strikes in back_expiry (CC: call legs only)
     cc = is_cc(t)
+    fly = is_if(t)                                   # iron fly shadow row: target FWD_IF_TP_FRACTION, no stop
     if cc:
         pcs = False
     if not cc and (a.spe is None or a.bpe is None):
@@ -882,9 +964,10 @@ def cmd_check(cfg, a):
         width, tpf = float(t["sell_pe"]) - float(t["buy_pe"]), float(cfg.FWD_PCS_TP_FRACTION)
     else:
         width = max(float(t["buy_ce"]) - float(t["sell_ce"]), float(t["sell_pe"]) - float(t["buy_pe"]))
-        tpf = tp_fraction(cfg, width)                # 60% for the wide condor, TP_FRACTION otherwise
+        tpf = float(mon(cfg, "FWD_IF_TP_FRACTION", 0.2)) if fly else tp_fraction(cfg, width)   # 60% for the wide condor
     if not dc:
-        tp, sl = tpf * credit, -float(cfg.SL_FRACTION) * credit
+        slf = mon(cfg, "FWD_IF_SL_FRACTION", None) if fly else cfg.SL_FRACTION                 # iron fly: no stop
+        tp, sl = tpf * credit, (None if slf is None else -float(slf) * credit)
     ex = time_exit_date(cfg, d(t["expiry"]), holidays(cfg, a.holiday))
 
     if a.open is not None and not a.prev_close:      # previous close from NSE when not given
@@ -900,7 +983,7 @@ def cmd_check(cfg, a):
     gap_rule_on = bool(gap_lim) and not entry_day
 
     # README order: stop-loss -> target -> time exit; gap-up exit only if switched on.
-    if pnl <= sl:
+    if sl is not None and pnl <= sl:
         action = "STOPLOSS"
     elif pnl >= tp:
         action = "TARGET"
@@ -918,7 +1001,12 @@ def cmd_check(cfg, a):
     else:
         print(f"trade {a.trade_id} on {today}: credit {credit:.2f}  cost-to-close {to_close:.2f}  "
               f"P&L {pnl:+.2f} pts ({pct:+.0f}% of credit)")
-        print(f"{width:.0f}-pt {'put credit spread' if pcs else 'condor'}: target {tp:+.2f} ({tpf:.0%}), stop {sl:+.2f}, time exit date {ex}")
+        if fly:
+            print(f"iron fly, wings {width:.0f} pts (SHADOW LOG, not traded): target {tp:+.2f} ({tpf:.0%} of credit), "
+                  + (f"stop {sl:+.2f}" if sl is not None else f"no stop - max loss at expiry {width - credit:.2f} pts")
+                  + f", time exit date {ex}")
+        else:
+            print(f"{width:.0f}-pt {'put credit spread' if pcs else 'condor'}: target {tp:+.2f} ({tpf:.0%}), stop {sl:+.2f}, time exit date {ex}")
     if gap_pct is not None:
         state = "ON" if gap_rule_on else "OFF - log only"
         print(f"gap {gap_pct:+.2f}% vs prev close; gap-up >= {threshold}%: {'YES' if gap_flag else 'no'} "
@@ -948,6 +1036,10 @@ def is_dc(t):
 
 def is_cc(t):
     return str(t.get("structure", "")).strip().upper().startswith("CC")
+
+
+def is_if(t):
+    return str(t.get("structure", "")).strip().upper().startswith("IF")
 
 
 def is_shadow(t):
@@ -1076,8 +1168,8 @@ def cmd_account(cfg, a):
 
 def cmd_export_ref(cfg, a):
     t = find_trade(a.trade_id)
-    if not str(t.get("sell_ce", "")).strip() or is_dc(t) or is_cc(t):
-        sys.exit("Put credit spread / calendar - the backtest reference files hold condors only; keep it in the journal.")
+    if not str(t.get("sell_ce", "")).strip() or is_dc(t) or is_cc(t) or is_if(t):
+        sys.exit("Put credit spread / calendar / iron fly - the backtest reference files hold condors only; keep it in the journal.")
     if any(not t.get(k) for k in ("exit_date", *EXIT_PX)):
         sys.exit("Fill exit_date and the four exit_px_* columns for this trade first.")
     e, x = [float(t[k]) for k in ENTRY_PX], [float(t[k]) for k in EXIT_PX]
